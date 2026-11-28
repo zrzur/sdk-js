@@ -3,7 +3,11 @@ import { batch } from "solid-js";
 
 import { ReactiveSet } from "@solid-primitives/set";
 
-import type { ServerMessage, VoiceEvent } from "../../core/protocol.js";
+import type {
+  DesignEvent,
+  ServerMessage,
+  VoiceEvent,
+} from "../../core/protocol.js";
 import type { Client } from "../Client.js";
 import { MessageEmbed } from "../classes/MessageEmbed.js";
 import { ServerRole } from "../classes/ServerRole.js";
@@ -47,21 +51,63 @@ export async function handleEvent(
           }
         }
 
+        // A reconnect without a page reload keeps what it knew. Ready is
+        // the truth: what is known is refreshed, and a server or room it
+        // leaves out is gone (owner report 2026-11-28: a member still saw
+        // staff rooms after losing access while he was away, with the
+        // rights they had when they were briefly open)
         if (event.servers) {
+          const listed = new Set<string>();
           for (const server of event.servers) {
+            listed.add(server._id);
+            if (refresh(client, client.servers, "server", server._id, server))
+              continue;
             client.servers.getOrCreate(server._id, server);
+          }
+          for (const server of client.servers.toList()) {
+            if (
+              !listed.has(server.id) &&
+              !client.servers.isPartial(server.id)
+            ) {
+              client.serverEvents.forgetServer(server.id);
+              server.$delete();
+            }
           }
         }
 
         if (event.members) {
           for (const member of event.members) {
+            if (refreshMember(client, member)) continue;
             client.serverMembers.getOrCreate(member._id, member);
           }
         }
 
         if (event.channels) {
+          const listed = new Set<string>();
           for (const channel of event.channels) {
+            listed.add(channel._id);
+            if (
+              refresh(client, client.channels, "channel", channel._id, channel)
+            )
+              continue;
             client.channels.getOrCreate(channel._id, channel);
+          }
+          // server rooms only: direct messages and groups are left alone,
+          // and a thread goes with its room (threads are fetched as needed)
+          const gone: string[] = [];
+          client.channels.forEach((channel, id) => {
+            if (client.channels.isPartial(id) || !channel.serverId) return;
+            if (channel.parentId) {
+              if (!listed.has(channel.parentId) && !listed.has(id))
+                gone.push(id);
+            } else if (!listed.has(id)) gone.push(id);
+          });
+          for (const id of gone) {
+            client.emit(
+              "channelDelete",
+              client.channels.getUnderlyingObject(id),
+            );
+            client.channels.delete(id);
           }
         }
 
@@ -383,6 +429,15 @@ export async function handleEvent(
                 changes["icon"] = undefined;
                 break;
             }
+            // slow mode and voice settings turned off
+            switch (remove as string) {
+              case "Slowmode":
+                changes["slowmode"] = 0;
+                break;
+              case "Voice":
+                changes["voice"] = undefined;
+                break;
+            }
           }
         }
 
@@ -496,6 +551,23 @@ export async function handleEvent(
           }
 
           client.servers.getOrCreate(event.server._id, event.server, true);
+
+          // the server's own emoji and who is in its voice rooms, as Ready
+          // gives them for servers you were in already
+          for (const emoji of event.emojis ?? []) {
+            client.emojis.getOrCreate(emoji._id, emoji);
+          }
+          for (const state of event.voice_states ?? []) {
+            const channel = client.channels.get(state.id);
+            if (!channel) continue;
+            channel.voiceParticipants.clear();
+            for (const participant of state.participants) {
+              channel.voiceParticipants.set(
+                participant.id,
+                new VoiceParticipant(client, participant),
+              );
+            }
+          }
         });
       }
       break;
@@ -542,6 +614,12 @@ export async function handleEvent(
               case "VanityInvite":
                 changes["vanityInvite"] = undefined;
                 break;
+              case "Tickets":
+                changes["tickets"] = undefined;
+                break;
+              case "RulesScreening":
+                changes["rulesScreeningSince"] = undefined;
+                break;
             }
           }
         }
@@ -564,10 +642,16 @@ export async function handleEvent(
       const server = client.servers.getOrPartial(event.id);
       if (server) {
         const role = server.roles.get(event.role_id);
+        // a colour or icon taken away comes as a clear, not in the data
+        const cleared: Record<string, null> = {};
+        for (const field of (event as { clear?: string[] }).clear ?? []) {
+          if (field === "Colour") cleared.colour = null;
+          if (field === "Icon") cleared.icon = null;
+        }
         server.roles.set(
           event.role_id,
           role
-            ? role.with(event.data)
+            ? role.with({ ...event.data, ...cleared } as typeof event.data)
             : new ServerRole(client, server.id, event.role_id, {
                 _id: event.role_id,
                 name: "",
@@ -623,10 +707,19 @@ export async function handleEvent(
 
         client.emit(
           "serverMemberJoin",
-          client.serverMembers.getOrCreate(id, {
-            _id: id,
-            joined_at: new Date().toUTCString(),
-          }),
+          // the server sends the whole member: the roles given on joining
+          // show at once (their colour, their place in the list)
+          client.serverMembers.getOrCreate(
+            id,
+            (
+              event as {
+                member?: Parameters<typeof client.serverMembers.getOrCreate>[1];
+              }
+            ).member ?? {
+              _id: id,
+              joined_at: new Date().toUTCString(),
+            },
+          ),
         );
       }
       break;
@@ -750,6 +843,9 @@ export async function handleEvent(
                 changes["style"] = undefined;
                 break;
             }
+            if ((remove as string) === "DisplayName") {
+              changes["displayName"] = undefined;
+            }
           }
           if (cleared) {
             changes["status"] = { ...cleared, ...(newStatus ?? {}) };
@@ -850,6 +946,17 @@ export async function handleEvent(
     case "EmojiCreate": {
       if (!client.emojis.has(event._id)) {
         client.emojis.getOrCreate(event._id, event, true);
+      }
+      break;
+    }
+    case "EmojiUpdate": {
+      // a renamed emoji: the picker, completion and settings follow
+      const update = event as unknown as { id: string; data: object };
+      if (client.emojis.getOrPartial(update.id)) {
+        client.emojis.updateUnderlyingObject(
+          update.id,
+          hydrate("emoji", update.data as never, client, false),
+        );
       }
       break;
     }
@@ -970,5 +1077,56 @@ export async function handleEvent(
     default:
       if (/^(S(tage|oundboard)|Voice(CallUpdate|RingEnd)$)/.test(event.type))
         client.emit("voiceEvent", event as VoiceEvent);
+      // the Designs gallery keeps its own list
+      else if (event.type.startsWith("CommunityItem"))
+        client.emit("designEvent", event as DesignEvent);
   }
+}
+
+/**
+ * Replace a known object's data with a fresh full copy (Ready), keeping the
+ * object the app already holds. False when it is not known yet.
+ */
+function refresh(
+  client: Client,
+  collection: {
+    has(id: string): boolean;
+    isPartial(id: string): boolean;
+    getUnderlyingObject(id: string): object;
+    updateUnderlyingObject: (id: string, value: never) => void;
+  },
+  type: "server" | "channel",
+  id: string,
+  data: object,
+): boolean {
+  if (!collection.has(id) || collection.isPartial(id)) return false;
+  const next = hydrate(type, data as never, client, true) as Record<
+    string,
+    unknown
+  >;
+  // what the fresh copy leaves out was taken away (a cleared override)
+  for (const key of Object.keys(collection.getUnderlyingObject(id))) {
+    if (!(key in next)) next[key] = undefined;
+  }
+  collection.updateUnderlyingObject(id, next as never);
+  return true;
+}
+
+/** The same for a member, whose key is { server, user } */
+function refreshMember(
+  client: Client,
+  member: { _id: { server: string; user: string } },
+): boolean {
+  const id = member._id.server + member._id.user;
+  if (!client.serverMembers.has(id) || client.serverMembers.isPartial(id))
+    return false;
+  const next = hydrate("serverMember", member as never, client, true) as Record<
+    string,
+    unknown
+  >;
+  for (const k of Object.keys(client.serverMembers.getUnderlyingObject(id))) {
+    if (!(k in next)) next[k] = undefined;
+  }
+  client.serverMembers.updateUnderlyingObject(id, next as never);
+  return true;
 }
