@@ -628,6 +628,8 @@
     },
     {
       "path": "src/solid/events/v1.ts",
+      "sha256": "40a5cffbc1852369c135e8e15a02fc48e9f3652319ff7fbea671843301aca265",
+      "bytes": 34790,
       "sha256": "b03a74983127c8c030f226fc427263cc118b116b83f5ac0d587b8fbf312241e5",
       "bytes": 31665,
       "category": "product-source-or-build-manifest"
@@ -981,9 +983,9 @@
       "category": "synthetic-test-source-or-fixture"
     },
     {
-      "path": "test/unit/rpc.test.mjs",
-      "sha256": "ffbb8755eec34cfa147214a902ed1410541008dbb3c32de4388e8f70e5e76d09",
-      "bytes": 2563,
+      "path": "test/unit/ready-refresh.test.mjs",
+      "sha256": "f1927d2742b061c5034b4f80aa95ed89928f9ef9584f72cf7c6bec9de2572de2",
+      "bytes": 3353,
       "category": "synthetic-test-source-or-fixture"
     },
     {
