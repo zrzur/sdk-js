@@ -91,6 +91,7 @@ export type APIRoutes =
   | { method: "get"; path: `/oauth2/authorized`; template: "/oauth2/authorized"; parts: 2; params: undefined; response: operations["resources_authorized_apps"]["responses"][200]["content"]["application/json"] }
   | { method: "delete"; path: `/oauth2/authorized/${string}`; template: "/oauth2/authorized/{application_id}"; parts: 3; params: undefined; response: undefined }
   | { method: "put"; path: `/channels/${string}/ack/${string}`; template: "/channels/{target}/ack/{message}"; parts: 4; params: undefined; response: undefined }
+  | { method: "post"; path: `/channels/${string}/accept_request`; template: "/channels/{target}/accept_request"; parts: 3; params: undefined; response: undefined }
   | { method: "get"; path: `/channels/${string}`; template: "/channels/{target}"; parts: 2; params: undefined; response: operations["channel_fetch_fetch"]["responses"][200]["content"]["application/json"] }
   | { method: "delete"; path: `/channels/${string}`; template: "/channels/{target}"; parts: 2; params: (NonNullable<operations["channel_delete_delete"]["parameters"]["query"]>); response: undefined }
   | { method: "patch"; path: `/channels/${string}`; template: "/channels/{target}"; parts: 2; params: (NonNullable<operations["channel_edit_edit"]["requestBody"]>["content"]["application/json"]); response: operations["channel_edit_edit"]["responses"][200]["content"]["application/json"] }

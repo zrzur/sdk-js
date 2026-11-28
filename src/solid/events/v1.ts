@@ -437,6 +437,10 @@ export async function handleEvent(
               case "Voice":
                 changes["voice"] = undefined;
                 break;
+              // a message request was accepted
+              case "RequestFor":
+                changes["requestFor"] = undefined;
+                break;
             }
           }
         }

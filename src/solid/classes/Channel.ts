@@ -418,6 +418,37 @@ export class Channel {
   }
 
   /**
+   * A message request: ID of the recipient who has not accepted this direct
+   * message yet (it was started by someone who is not their friend)
+   */
+  get requestFor(): string | undefined {
+    return this.#collection.getUnderlyingObject(this.id).requestFor;
+  }
+
+  /**
+   * Whether this direct message is a message request for the current user
+   */
+  get isMessageRequest(): boolean {
+    return (
+      this.type === "DirectMessage" &&
+      !!this.requestFor &&
+      this.requestFor === this.#collection.client.user?.id
+    );
+  }
+
+  /**
+   * Accept a message request: the conversation joins the other ones.
+   * Declining is closing it ({@link delete}) or blocking the person.
+   * @requires `DirectMessage`
+   */
+  async acceptRequest(): Promise<void> {
+    await this.#collection.client.api.post(
+      `/channels/${this.id as ""}/accept_request`,
+    );
+    this.#collection.updateUnderlyingObject(this.id, "requestFor", undefined);
+  }
+
+  /**
    * Last message sent in this channel
    */
   get lastMessage(): Message | undefined {
