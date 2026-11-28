@@ -628,8 +628,8 @@
     },
     {
       "path": "src/solid/events/v1.ts",
-      "sha256": "7754407666ab7605f26eb160fa879a22f4e660a2878cd947cf43211d7f7779c0",
-      "bytes": 31621,
+      "sha256": "40a5cffbc1852369c135e8e15a02fc48e9f3652319ff7fbea671843301aca265",
+      "bytes": 34790,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -978,6 +978,12 @@
       "path": "test/unit/ratelimit-per-resource.test.mjs",
       "sha256": "daeda3f8df240ef784325773fd7c5815075379964e7add48f46e56226ee2adb8",
       "bytes": 1777,
+      "category": "synthetic-test-source-or-fixture"
+    },
+    {
+      "path": "test/unit/ready-refresh.test.mjs",
+      "sha256": "f1927d2742b061c5034b4f80aa95ed89928f9ef9584f72cf7c6bec9de2572de2",
+      "bytes": 3353,
       "category": "synthetic-test-source-or-fixture"
     },
     {
