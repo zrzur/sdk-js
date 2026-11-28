@@ -51,21 +51,52 @@ export async function handleEvent(
           }
         }
 
+        // A reconnect without a page reload keeps what it knew. Ready is
+        // the truth: what is known is refreshed, and a server or room it
+        // leaves out is gone (owner report 2026-11-28: a member still saw
+        // staff rooms after losing access while he was away, with the
+        // rights they had when they were briefly open)
         if (event.servers) {
+          const listed = new Set<string>();
           for (const server of event.servers) {
+            listed.add(server._id);
+            if (refresh(client, client.servers, "server", server._id, server)) continue;
             client.servers.getOrCreate(server._id, server);
+          }
+          for (const server of client.servers.toList()) {
+            if (!listed.has(server.id) && !client.servers.isPartial(server.id)) {
+              client.serverEvents.forgetServer(server.id);
+              server.$delete();
+            }
           }
         }
 
         if (event.members) {
           for (const member of event.members) {
+            if (refreshMember(client, member)) continue;
             client.serverMembers.getOrCreate(member._id, member);
           }
         }
 
         if (event.channels) {
+          const listed = new Set<string>();
           for (const channel of event.channels) {
+            listed.add(channel._id);
+            if (refresh(client, client.channels, "channel", channel._id, channel)) continue;
             client.channels.getOrCreate(channel._id, channel);
+          }
+          // server rooms only: direct messages and groups are left alone,
+          // and a thread goes with its room (threads are fetched as needed)
+          const gone: string[] = [];
+          client.channels.forEach((channel, id) => {
+            if (client.channels.isPartial(id) || !channel.serverId) return;
+            if (channel.parentId) {
+              if (!listed.has(channel.parentId) && !listed.has(id)) gone.push(id);
+            } else if (!listed.has(id)) gone.push(id);
+          });
+          for (const id of gone) {
+            client.emit("channelDelete", client.channels.getUnderlyingObject(id));
+            client.channels.delete(id);
           }
         }
 
@@ -1036,4 +1067,42 @@ export async function handleEvent(
       else if (event.type.startsWith("CommunityItem"))
         client.emit("designEvent", event as DesignEvent);
   }
+}
+
+/**
+ * Replace a known object's data with a fresh full copy (Ready), keeping the
+ * object the app already holds. False when it is not known yet.
+ */
+function refresh(
+  client: Client,
+  collection: {
+    has(id: string): boolean;
+    isPartial(id: string): boolean;
+    getUnderlyingObject(id: string): object;
+    updateUnderlyingObject: (id: string, value: never) => void;
+  },
+  type: "server" | "channel",
+  id: string,
+  data: object,
+): boolean {
+  if (!collection.has(id) || collection.isPartial(id)) return false;
+  const next = hydrate(type, data as never, client, true) as Record<string, unknown>;
+  // what the fresh copy leaves out was taken away (a cleared override)
+  for (const key of Object.keys(collection.getUnderlyingObject(id))) {
+    if (!(key in next)) next[key] = undefined;
+  }
+  collection.updateUnderlyingObject(id, next as never);
+  return true;
+}
+
+/** The same for a member, whose key is { server, user } */
+function refreshMember(client: Client, member: { _id: { server: string; user: string } }): boolean {
+  const id = member._id.server + member._id.user;
+  if (!client.serverMembers.has(id) || client.serverMembers.isPartial(id)) return false;
+  const next = hydrate("serverMember", member as never, client, true) as Record<string, unknown>;
+  for (const k of Object.keys(client.serverMembers.getUnderlyingObject(id))) {
+    if (!(k in next)) next[k] = undefined;
+  }
+  client.serverMembers.updateUnderlyingObject(id, next as never);
+  return true;
 }
