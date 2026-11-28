@@ -60,11 +60,15 @@ export async function handleEvent(
           const listed = new Set<string>();
           for (const server of event.servers) {
             listed.add(server._id);
-            if (refresh(client, client.servers, "server", server._id, server)) continue;
+            if (refresh(client, client.servers, "server", server._id, server))
+              continue;
             client.servers.getOrCreate(server._id, server);
           }
           for (const server of client.servers.toList()) {
-            if (!listed.has(server.id) && !client.servers.isPartial(server.id)) {
+            if (
+              !listed.has(server.id) &&
+              !client.servers.isPartial(server.id)
+            ) {
               client.serverEvents.forgetServer(server.id);
               server.$delete();
             }
@@ -82,7 +86,10 @@ export async function handleEvent(
           const listed = new Set<string>();
           for (const channel of event.channels) {
             listed.add(channel._id);
-            if (refresh(client, client.channels, "channel", channel._id, channel)) continue;
+            if (
+              refresh(client, client.channels, "channel", channel._id, channel)
+            )
+              continue;
             client.channels.getOrCreate(channel._id, channel);
           }
           // server rooms only: direct messages and groups are left alone,
@@ -91,11 +98,15 @@ export async function handleEvent(
           client.channels.forEach((channel, id) => {
             if (client.channels.isPartial(id) || !channel.serverId) return;
             if (channel.parentId) {
-              if (!listed.has(channel.parentId) && !listed.has(id)) gone.push(id);
+              if (!listed.has(channel.parentId) && !listed.has(id))
+                gone.push(id);
             } else if (!listed.has(id)) gone.push(id);
           });
           for (const id of gone) {
-            client.emit("channelDelete", client.channels.getUnderlyingObject(id));
+            client.emit(
+              "channelDelete",
+              client.channels.getUnderlyingObject(id),
+            );
             client.channels.delete(id);
           }
         }
@@ -1089,7 +1100,10 @@ function refresh(
   data: object,
 ): boolean {
   if (!collection.has(id) || collection.isPartial(id)) return false;
-  const next = hydrate(type, data as never, client, true) as Record<string, unknown>;
+  const next = hydrate(type, data as never, client, true) as Record<
+    string,
+    unknown
+  >;
   // what the fresh copy leaves out was taken away (a cleared override)
   for (const key of Object.keys(collection.getUnderlyingObject(id))) {
     if (!(key in next)) next[key] = undefined;
@@ -1099,10 +1113,17 @@ function refresh(
 }
 
 /** The same for a member, whose key is { server, user } */
-function refreshMember(client: Client, member: { _id: { server: string; user: string } }): boolean {
+function refreshMember(
+  client: Client,
+  member: { _id: { server: string; user: string } },
+): boolean {
   const id = member._id.server + member._id.user;
-  if (!client.serverMembers.has(id) || client.serverMembers.isPartial(id)) return false;
-  const next = hydrate("serverMember", member as never, client, true) as Record<string, unknown>;
+  if (!client.serverMembers.has(id) || client.serverMembers.isPartial(id))
+    return false;
+  const next = hydrate("serverMember", member as never, client, true) as Record<
+    string,
+    unknown
+  >;
   for (const k of Object.keys(client.serverMembers.getUnderlyingObject(id))) {
     if (!(k in next)) next[k] = undefined;
   }
