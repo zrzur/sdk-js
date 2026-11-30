@@ -230,6 +230,24 @@ export function dispatch(
             ...data,
           } as APITypes.Message);
       emit("messageUpdate", old, updated);
+      // clearing every reaction comes as an update with no reactions left
+      const before = old.raw.reactions ?? {};
+      if (
+        packet.type === "MessageUpdate" &&
+        packet.data.reactions &&
+        !Object.keys(packet.data.reactions).length &&
+        Object.keys(before).length
+      )
+        emit(
+          "messageReactionRemoveAll",
+          updated,
+          new Collection(
+            Object.keys(before).map((emoji) => [
+              emoji,
+              new MessageReaction(old, emoji),
+            ]),
+          ),
+        );
       return;
     }
     case "MessageDelete": {

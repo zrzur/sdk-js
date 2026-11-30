@@ -74,9 +74,15 @@ import type {
   SendableEmbed,
   User,
 } from "./types.js";
-import { warnUnsupported } from "./unsupported.js";
+import { onUnsupported, warnUnsupported } from "./unsupported.js";
 
 type EventListener = (...args: never[]) => unknown;
+
+/** The audit-log reason header, when there is a reason */
+const reasonConfig = (reason?: string) =>
+  reason
+    ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
+    : undefined;
 /** discord.js event names that go to `#eventListeners` */
 const DJS_EVENTS = new Set<string>(
   Object.values(DiscordEvents).filter(
@@ -240,6 +246,7 @@ export class Client {
   #onceWrappers = new Map<string, Map<EventListener, EventListener>>();
   #token?: string;
   #lastClose = { code: 1006, reason: "" };
+  #stopWarnings?: () => void;
   #interactionListeners = new Set<(interaction: Interaction) => unknown>();
   #startListeners = new Set<(interaction: Interaction) => unknown>();
   #readyResolvers: (() => void)[] = [];
@@ -253,6 +260,7 @@ export class Client {
     awaitModalSubmit: (options) => this.awaitModalSubmit(options),
     client: this,
     waitForReply: (id, ms) => this.#waitForReply(id, ms),
+    knownReply: (id) => this.#replies.get(id),
   };
   /** Channel messages that answered an interaction, by interaction id (the latest few hundred) */
   #replies = new Map<string, MessageStructure>();
@@ -322,6 +330,8 @@ export class Client {
       resume: true,
     });
     this.#wire(this.gateway);
+    // Discord features Zrzur lacks are told as discord.js's "warn" too
+    this.#stopWarnings = onUnsupported((message) => this.emit("warn", message));
     this.messages = new MessageManager(this.rest);
     this.members = new MemberManager(this.rest);
     this.roles = new RoleManager(this.rest);
@@ -342,8 +352,10 @@ export class Client {
     // without a listener an error event would throw; a refused intent is
     // told through login() and `DisallowedIntents` instead
     gateway.on("error", (error) => {
-      if ((error as { type?: string }).type !== "MissingIntent")
+      if ((error as { type?: string }).type !== "MissingIntent") {
+        this.emit("shardError", error, 0);
         this.#report(error);
+      }
     });
     gateway.on("close", (code, reason) => {
       this.#lastClose = { code, reason };
@@ -352,6 +364,7 @@ export class Client {
       }
     });
     gateway.on("state", (state) => {
+      this.emit("debug", `[gateway] ${ConnectionState[state]}`);
       if (state === ConnectionState.Connecting && this.readyAt)
         this.emit("shardReconnecting", 0);
       if (state !== ConnectionState.Disconnected) return;
@@ -359,6 +372,8 @@ export class Client {
       // the gateway gave up (e.g. a token refused again and again): a
       // login() still waiting for Ready fails instead of waiting for ever
       if (gateway.closed) {
+        // discord.js: the session can't be resumed and won't come back
+        if (this.readyAt) this.emit("invalidated");
         const last = gateway.lastError;
         const type =
           last?.type === "server"
@@ -932,6 +947,7 @@ export class Client {
     ])
       collector.stop("clientDestroy");
     this.readyAt = null;
+    this.#stopWarnings?.();
   }
 
   // --- discord.js-style structures (used by them; not part of the public API) ---
@@ -1077,6 +1093,7 @@ export class Client {
     guildId: string,
     channelId: string,
     categoryId: string | null,
+    reason?: string,
   ) {
     return inTurn(`categories:${guildId}`, async () => {
       const server = await this.rest.get(`/servers/${guildId}`);
@@ -1089,23 +1106,29 @@ export class Client {
         if (!target) throw new Error("Unknown category");
         target.channels.push(channelId);
       }
-      const updated = await this.rest.req("patch", `/servers/${guildId}`, {
-        categories,
-      });
+      const updated = await this.rest.raw<APITypes.Server>(
+        "patch",
+        `/servers/${guildId}`,
+        { categories },
+        reasonConfig(reason),
+      );
       this.guilds.cache.get(guildId)?._patch(updated);
     });
   }
 
   /** @internal Delete a category; its channels stay, outside any category */
-  _deleteCategory(guildId: string, categoryId: string) {
+  _deleteCategory(guildId: string, categoryId: string, reason?: string) {
     return inTurn(`categories:${guildId}`, async () => {
       const server = await this.rest.get(`/servers/${guildId}`);
       const categories = (server.categories ?? []).filter(
         (c) => c.id !== categoryId,
       );
-      const updated = await this.rest.req("patch", `/servers/${guildId}`, {
-        categories,
-      });
+      const updated = await this.rest.raw<APITypes.Server>(
+        "patch",
+        `/servers/${guildId}`,
+        { categories },
+        reasonConfig(reason),
+      );
       this.guilds.cache.get(guildId)?._patch(updated);
     });
   }
@@ -1300,7 +1323,10 @@ export class Client {
             .setPresence(this.options.presence)
             .catch((error) => this.#report(error));
       } else {
+        // after a fresh start (no resume) every server is there again
         this.emit("shardReady", 0, undefined);
+        for (const guild of this.guilds.cache.values())
+          this.emit("guildAvailable", guild);
       }
       this.#readyRejecters.splice(0);
       for (const resolve of this.#readyResolvers.splice(0)) resolve();

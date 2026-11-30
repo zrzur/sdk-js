@@ -845,8 +845,15 @@ export class GuildEmoji extends Base<APITypes.Emoji> {
     return this.url;
   }
   /** Zrzur emojis can't be renamed; delete and add again */
-  async delete(_reason?: string) {
-    await this.client.rest.delete(`/custom/emoji/${this.id}`);
+  async delete(reason?: string) {
+    await this.client.rest.raw(
+      "delete",
+      `/custom/emoji/${this.id}`,
+      undefined,
+      reason
+        ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
+        : undefined,
+    );
     return this;
   }
   /** `:id:`, how Zrzur writes a custom emoji */

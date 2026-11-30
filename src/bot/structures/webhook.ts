@@ -137,11 +137,13 @@ export class Webhook {
     return this.token;
   }
   /** Post through the webhook (files go up with the webhook's own token) */
-  send(options: string | WebhookMessageCreateOptions) {
-    return new WebhookClient(
+  async send(options: string | WebhookMessageCreateOptions) {
+    const sent = await new WebhookClient(
       { id: this.id, token: this.#token() },
-      { api: this.client.rest.baseURL },
+      { api: this.client.rest.baseURL, fetch: this.client.options.fetch },
     ).send(options);
+    // discord.js's Message (the webhook client alone gives the API's JSON, as discord.js does)
+    return this.client._message(sent);
   }
   async edit(options: {
     name?: string;
@@ -157,8 +159,15 @@ export class Webhook {
     Object.assign(this.data, data);
     return this;
   }
-  async delete(_reason?: string) {
-    await this.client.webhooks.delete(this.id);
+  async delete(reason?: string) {
+    await this.client.rest.raw(
+      "delete",
+      `/webhooks/${this.id}`,
+      undefined,
+      reason
+        ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
+        : undefined,
+    );
   }
   fetchMessage(messageId: string) {
     return this.client.webhooks.fetchMessage(

@@ -77,6 +77,8 @@ export interface InteractionContext {
   client?: Client;
   /** The channel message an interaction's answer became */
   waitForReply?(interactionId: string, ms: number): Promise<MessageStructure>;
+  /** The channel message of an answer, if the gateway already brought it */
+  knownReply?(interactionId: string): MessageStructure | undefined;
 }
 
 export interface AwaitModalOptions {
@@ -940,7 +942,10 @@ export class Interaction {
     // after deferUpdate the answer is the component's own message
     if (this.#deferred && this.#ephemeral === null) this.#remember(data);
     this.#replied = true;
-    return result;
+    // discord.js gives the message; Zrzur's edit answers nothing, so it is
+    // the answer's channel message when the gateway already brought it
+    return (result ??
+      this.context?.knownReply?.(this.raw._id)) as typeof result;
   }
 }
 
