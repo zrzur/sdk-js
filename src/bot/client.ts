@@ -7,7 +7,7 @@ import {
 } from "../core/Gateway.js";
 import type { RemovalIntention, ServerMessage } from "../core/protocol.js";
 
-import { type EmbedBuilder, resolve } from "./builders.js";
+import { type EmbedBuilder, resolve, toCommandJSON } from "./builders.js";
 import { type CollectorOptions, InteractionCollector } from "./collector.js";
 import { type ComponentInput, toBlocks } from "./components.js";
 import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
@@ -604,7 +604,7 @@ export class Client {
     options: { serverId?: string } = {},
   ) {
     const id = this.#selfId();
-    const body = commands.map(resolve);
+    const body = commands.map(toCommandJSON);
     return options.serverId
       ? this.rest.put(
           `/applications/${id}/servers/${options.serverId}/commands`,
@@ -629,7 +629,7 @@ export class Client {
     options: { serverId?: string } = {},
   ) {
     const id = this.#selfId();
-    const body = resolve(command);
+    const body = toCommandJSON(command);
     return options.serverId
       ? this.rest.post(
           `/applications/${id}/servers/${options.serverId}/commands`,
