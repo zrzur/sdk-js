@@ -71,6 +71,7 @@ import type {
   Member,
   Message,
   OptionChoice,
+  RawInteraction,
   SendableEmbed,
   User,
 } from "./types.js";
@@ -1133,6 +1134,34 @@ export class Client {
     });
   }
 
+  /**
+   * The person behind an interaction (and those it refers to) go into the
+   * caches, so `member.user`, `member.displayName` and `guild.members.cache`
+   * know them even without the GuildMembers intent
+   */
+  #cacheInteractionPeople(raw: RawInteraction) {
+    try {
+      if (raw.user) this.users._add(raw.user);
+      const guild = raw.server_id
+        ? this.guilds.cache.get(raw.server_id)
+        : undefined;
+      if (guild && raw.member) guild.members._add(raw.member);
+      for (const resolved of [
+        raw.command?.resolved,
+        raw.component?.resolved,
+        raw.modal?.resolved,
+      ]) {
+        for (const user of Object.values(resolved?.users ?? {}))
+          this.users._add(user);
+        if (guild)
+          for (const member of Object.values(resolved?.members ?? {}))
+            if (member?._id?.user) guild.members._add(member);
+      }
+    } catch (error) {
+      this.#report(error);
+    }
+  }
+
   /** Reject every login() still waiting for Ready */
   #failLogin(error: Error) {
     this.#readyResolvers.splice(0);
@@ -1332,6 +1361,7 @@ export class Client {
       for (const resolve of this.#readyResolvers.splice(0)) resolve();
     }
     if (packet.type === "InteractionCreate") {
+      this.#cacheInteractionPeople(packet.interaction);
       const interaction = new Interaction(
         packet.interaction,
         this.rest,

@@ -279,3 +279,27 @@ test("webhook messages, audit-log reasons on emoji and webhook removal", async (
   assert.equal(fetch.calls.at(-1).headers["x-audit-log-reason"], "old");
   client.destroy();
 });
+
+test("the person behind an interaction is cached: member.displayName and member.user work", async () => {
+  // found live: "Hello !" for a member the bot had never seen
+  const { client, push } = await startBot();
+  const STRANGER = id(980);
+  let seen;
+  client.once(Events.InteractionCreate, (i) => {
+    seen = [i.member.displayName, i.member.user.username, client.users.cache.has(STRANGER), i.guild.members.cache.has(STRANGER)];
+  });
+  push({
+    type: "InteractionCreate",
+    interaction: {
+      _id: id(981), version: 1, application_id: BOT, type: "Command", token: "T",
+      user: user(STRANGER, { username: "stranger", display_name: "Stranger" }),
+      member: member(STRANGER),
+      server_id: SERVER, channel_id: GENERAL, user_permissions: 0, app_permissions: 0,
+      respond_by: new Date(Date.now() + 3000).toISOString(), expires_at: new Date(Date.now() + 900000).toISOString(),
+      command: { id: id(982), name: "x", type: "ChatInput", version: "1" },
+    },
+  });
+  await tick();
+  assert.deepEqual(seen, ["Stranger", "stranger", true, true]);
+  client.destroy();
+});
