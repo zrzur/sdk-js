@@ -430,8 +430,8 @@
     },
     {
       "path": "src/bot/client.ts",
-      "sha256": "38bfe944955db0878873edc0ae9ae83c55c830d961592a6579c62927da26c4c2",
-      "bytes": 48238,
+      "sha256": "87be64093a9f1abc01d0bc917f50d6abb4a4842c630f4f1d40e682dcd9ba594e",
+      "bytes": 49254,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1114,8 +1114,8 @@
     },
     {
       "path": "test/unit/djs-review-fixes.test.mjs",
-      "sha256": "b7bcced38982f130124e79a5352101b7b9dfee70b92b9d6fc75593d295956b94",
-      "bytes": 12226,
+      "sha256": "8fae1cb12a5ace8d171e1738284066ed06e3bcc184d3357a5376c3557e0ff76f",
+      "bytes": 13317,
       "category": "synthetic-test-source-or-fixture"
     },
     {
