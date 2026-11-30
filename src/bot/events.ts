@@ -195,6 +195,7 @@ export function dispatch(
       const message = client._message(data as APITypes.Message);
       const channel = client.channels.cache.get(message.channelId);
       channel?._patch({ last_message_id: message.id } as never);
+      client._noteReply(message);
       emit("messageCreate", message);
       for (const collector of [...client._collectors().messages])
         void collector.offer(message);

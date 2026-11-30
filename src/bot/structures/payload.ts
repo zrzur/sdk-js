@@ -257,14 +257,13 @@ function replaceRefs(value: unknown, ids: Map<string, string>): unknown {
 }
 
 /**
- * The API body for a message. `edit` leaves out what an edit can't change
- * (replies, files, polls).
+ * The API body for a message, without uploading files (for interaction
+ * answers, which carry none, and for messages without files)
  */
-export async function prepareMessage(
-  rest: API,
+export function prepareMessageSync(
   input: MessagePayload,
   options: { edit?: boolean; interaction?: boolean } = {},
-): Promise<PreparedMessage> {
+) {
   const message: MessageCreateOptions =
     typeof input === "string" ? { content: input } : { ...input };
   const flags = flagsOf(message.flags);
@@ -282,14 +281,6 @@ export async function prepareMessage(
       "allowedMentions",
       "Zrzur bot messages have no mention filter (only repliedUser applies); write mentions only where they should ping",
     );
-
-  const embeds = (message.embeds ?? []).map(toEmbed);
-  const blocks = message.components ? toBlocks(message.components) : undefined;
-  const body: Record<string, unknown> = {};
-  if (message.content !== undefined) body.content = message.content ?? "";
-  if (message.embeds) body.embeds = embeds;
-  if (blocks) body.components = blocks;
-
   const files = message.files ?? [];
   if (files.length && options.interaction)
     throw new Error(
@@ -298,35 +289,13 @@ export async function prepareMessage(
   if (files.length && options.edit)
     throw new Error("Zrzur can't add files to a message by editing it");
 
-  if (files.length) {
-    const read = await Promise.all(files.map(readFile));
-    const { inEmbeds, inBlocks } = attachmentRefs(embeds, blocks ?? []);
-    const attachmentIds = new Map<string, string>();
-    const embedIds = new Map<string, string>();
-    const attachments: string[] = [];
-    for (const file of read) {
-      // a file only an embed shows is claimed by the embed, not attached
-      if (inEmbeds.has(file.name))
-        embedIds.set(
-          file.name,
-          await rest.uploadFile("attachments", file.data, file.name, file.type),
-        );
-      if (!inEmbeds.has(file.name) || inBlocks.has(file.name)) {
-        const id = await rest.uploadFile(
-          "attachments",
-          file.data,
-          file.name,
-          file.type,
-        );
-        attachmentIds.set(file.name, id);
-        attachments.push(id);
-      }
-    }
-    if (attachments.length) body.attachments = attachments;
-    if (body.embeds) body.embeds = replaceRefs(body.embeds, embedIds);
-    if (body.components)
-      body.components = replaceRefs(body.components, attachmentIds);
-  } else {
+  const embeds = (message.embeds ?? []).map(toEmbed);
+  const blocks = message.components ? toBlocks(message.components) : undefined;
+  const body: Record<string, unknown> = {};
+  if (message.content !== undefined) body.content = message.content ?? "";
+  if (message.embeds) body.embeds = embeds;
+  if (blocks) body.components = blocks;
+  if (!files.length) {
     // no files: an attachment:// reference can't be filled
     if (body.embeds) replaceRefs(body.embeds, new Map());
     if (body.components) replaceRefs(body.components, new Map());
@@ -365,10 +334,56 @@ export async function prepareMessage(
     );
   return {
     body,
+    embeds,
+    blocks,
+    files,
     suppressEmbeds:
       (flags & MessageFlags.SuppressEmbeds) === MessageFlags.SuppressEmbeds,
     ephemeral: (flags & MessageFlags.Ephemeral) === MessageFlags.Ephemeral,
   };
+}
+
+/**
+ * The API body for a message, with its files uploaded. `edit` leaves out
+ * what an edit can't change (replies, files, polls).
+ */
+export async function prepareMessage(
+  rest: API,
+  input: MessagePayload,
+  options: { edit?: boolean; interaction?: boolean } = {},
+): Promise<PreparedMessage> {
+  const { body, embeds, blocks, files, suppressEmbeds, ephemeral } =
+    prepareMessageSync(input, options);
+  if (files.length) {
+    const read = await Promise.all(files.map(readFile));
+    const { inEmbeds, inBlocks } = attachmentRefs(embeds, blocks ?? []);
+    const attachmentIds = new Map<string, string>();
+    const embedIds = new Map<string, string>();
+    const attachments: string[] = [];
+    for (const file of read) {
+      // a file only an embed shows is claimed by the embed, not attached
+      if (inEmbeds.has(file.name))
+        embedIds.set(
+          file.name,
+          await rest.uploadFile("attachments", file.data, file.name, file.type),
+        );
+      if (!inEmbeds.has(file.name) || inBlocks.has(file.name)) {
+        const id = await rest.uploadFile(
+          "attachments",
+          file.data,
+          file.name,
+          file.type,
+        );
+        attachmentIds.set(file.name, id);
+        attachments.push(id);
+      }
+    }
+    if (attachments.length) body.attachments = attachments;
+    if (body.embeds) body.embeds = replaceRefs(body.embeds, embedIds);
+    if (body.components)
+      body.components = replaceRefs(body.components, attachmentIds);
+  }
+  return { body, suppressEmbeds, ephemeral };
 }
 
 const POLL_HOURS = [1, 4, 8, 24, 72, 168, 336];

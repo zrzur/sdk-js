@@ -243,7 +243,50 @@ export class Client {
     components: (id) => this.#componentsOf.get(id),
     remember: (id, components) => this.#remember(id, components),
     awaitModalSubmit: (options) => this.awaitModalSubmit(options),
+    client: this,
+    waitForReply: (id, ms) => this.#waitForReply(id, ms),
   };
+  /** Channel messages that answered an interaction, by interaction id (the latest few hundred) */
+  #replies = new Map<string, MessageStructure>();
+  #replyWaiters = new Map<string, ((message: MessageStructure) => void)[]>();
+
+  /** @internal A message the gateway brought that answers an interaction */
+  _noteReply(message: MessageStructure) {
+    const interactionId = message.raw.interaction?._id;
+    if (!interactionId) return;
+    this.#replies.set(interactionId, message);
+    if (this.#replies.size > 300)
+      this.#replies.delete(this.#replies.keys().next().value!);
+    for (const resolve of this.#replyWaiters.get(interactionId) ?? [])
+      resolve(message);
+    this.#replyWaiters.delete(interactionId);
+  }
+
+  #waitForReply(interactionId: string, ms: number) {
+    const known = this.#replies.get(interactionId);
+    if (known) return Promise.resolve(known);
+    return new Promise<MessageStructure>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const list = this.#replyWaiters.get(interactionId) ?? [];
+        this.#replyWaiters.set(
+          interactionId,
+          list.filter((r) => r !== done),
+        );
+        reject(
+          new Error(
+            "The answer's message did not arrive (is the bot in the channel, with the Messages intent?)",
+          ),
+        );
+      }, ms);
+      const done = (message: MessageStructure) => {
+        clearTimeout(timer);
+        resolve(message);
+      };
+      let list = this.#replyWaiters.get(interactionId);
+      if (!list) this.#replyWaiters.set(interactionId, (list = []));
+      list.push(done);
+    });
+  }
 
   constructor(options: BotOptions = {}) {
     this.options = options;
