@@ -3,12 +3,12 @@ import { JSONParse, JSONStringify } from "json-with-bigint";
 import { pathResolve, queryParams } from "../api/params.js";
 import type { APIRoutes } from "../api/routes.js";
 
-import { ApiError } from "./errors.js";
+import { ApiError, redact } from "./errors.js";
 
 export type { APIRoutes } from "../api/routes.js";
 
-type Methods = APIRoutes["method"];
-type PickRoutes<Method extends Methods> = APIRoutes & { method: Method };
+export type Methods = APIRoutes["method"];
+export type PickRoutes<Method extends Methods> = APIRoutes & { method: Method };
 
 type Count<
   Str extends string,
@@ -58,7 +58,7 @@ type Matching<
   : never;
 
 /** Parameters are optional when the route takes none or only optional ones */
-type Args<Params> = [Params] extends [undefined]
+export type Args<Params> = [Params] extends [undefined]
   ? [params?: undefined, config?: RequestOptions]
   : undefined extends Params
     ? [params?: Params, config?: RequestOptions]
@@ -107,6 +107,29 @@ export interface APIOptions {
   fetch?: typeof fetch;
 }
 
+/** A 429 the client received (for `REST`'s `rateLimited` event) */
+export interface RateLimitInfo {
+  method: string;
+  /** Path of the request (tokens replaced by `***`) */
+  path: string;
+  /** The server's bucket name, if it sent one */
+  bucket?: string;
+  /** Milliseconds to wait */
+  retryAfter: number;
+  global: boolean;
+  /** Requests the bucket allows per window, if the server said */
+  limit?: number;
+}
+
+/** What `API` tells listeners about (set by `REST`) */
+export interface APIHooks {
+  rateLimited?(info: RateLimitInfo): void;
+  response?(
+    request: { method: string; path: string },
+    response: Response,
+  ): void;
+}
+
 /**
  * Request options
  */
@@ -151,6 +174,9 @@ export class API {
 
   /** Until when every request waits after the global limit (ms since epoch) */
   #pausedUntil = 0;
+
+  /** Listeners for rate limits and responses (used by `REST`) */
+  hooks: APIHooks = {};
 
   constructor(options: APIOptions) {
     if (!options?.baseURL) {
@@ -290,6 +316,12 @@ export class API {
       });
 
       this.#noteBucket(route, response);
+      this.#tell(() =>
+        this.hooks.response?.(
+          { method: method.toUpperCase(), path: redact(path) },
+          response,
+        ),
+      );
       if (response.ok) {
         const type = config?.responseType ?? "json";
         if (type !== "json") return await response[type]();
@@ -311,6 +343,21 @@ export class API {
         (typeof errorBody.retry_after === "number" && errorBody.retry_after > 0
           ? errorBody.retry_after
           : undefined);
+      if (response.status === 429 && retryAfter) {
+        const limit = Number(response.headers.get("x-ratelimit-limit"));
+        this.#tell(() =>
+          this.hooks.rateLimited?.({
+            method: method.toUpperCase(),
+            path: redact(path),
+            bucket: response.headers.get("x-ratelimit-bucket") ?? undefined,
+            retryAfter,
+            global:
+              response.headers.get("x-ratelimit-global") === "true" ||
+              errorBody.global === true,
+            limit: Number.isFinite(limit) && limit > 0 ? limit : undefined,
+          }),
+        );
+      }
       if (
         await this.#waitOut(
           response,
@@ -329,6 +376,15 @@ export class API {
         errorBody,
         retryAfter,
       );
+    }
+  }
+
+  /** A listener that throws must not break the request */
+  #tell(call: () => void) {
+    try {
+      call();
+    } catch {
+      // ignored
     }
   }
 

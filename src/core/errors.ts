@@ -22,6 +22,19 @@ export class ApiError extends Error {
   /** The error body as the server sent it */
   readonly body: Record<string, unknown>;
 
+  /**
+   * The error type again, under discord.js's name: compare it with
+   * `RESTJSONErrorCodes` (`error.code === RESTJSONErrorCodes.UnknownMessage`)
+   */
+  get code(): string {
+    return this.type;
+  }
+
+  /** The error body (discord.js's name) */
+  get rawError(): Record<string, unknown> {
+    return this.body;
+  }
+
   constructor(
     status: number,
     method: string,
@@ -37,7 +50,9 @@ export class ApiError extends Error {
     super(
       `${method} ${redact(path)} failed with ${status} ${type}${detail ? `: ${detail}` : ""}`,
     );
-    Object.assign(this, body);
+    // `code` and `rawError` are getters here; a body field of that name stays in `body`
+    const { code: _code, rawError: _rawError, ...fields } = body;
+    Object.assign(this, fields);
     this.name = "ApiError";
     this.status = status;
     this.type = type;

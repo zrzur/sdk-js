@@ -1,5 +1,4 @@
 import type { DataEditApplicationCommand } from "../api/types.js";
-import { API } from "../core/API.js";
 import {
   CLOSE_DISALLOWED_INTENTS,
   ConnectionState,
@@ -11,6 +10,7 @@ import type { RemovalIntention, ServerMessage } from "../core/protocol.js";
 import { type EmbedBuilder, resolve } from "./builders.js";
 import { type CollectorOptions, InteractionCollector } from "./collector.js";
 import { type ComponentInput, toBlocks } from "./components.js";
+import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
 import { InteractionCollectorError } from "./errors.js";
 import {
   type InteractionHandlerOptions,
@@ -33,6 +33,7 @@ import {
   VoiceManager,
   WebhookManager,
 } from "./managers.js";
+import { REST } from "./rest.js";
 import type {
   CommandDefinition,
   ComponentBlock,
@@ -44,9 +45,7 @@ import type {
 } from "./types.js";
 import { intentBits } from "./types.js";
 
-/** Zrzur's own addresses; a self-hosted server passes its own */
-export const DEFAULT_API_URL = "https://api.zrzur.com";
-export const DEFAULT_WS_URL = "wss://events.zrzur.com";
+export { DEFAULT_API_URL, DEFAULT_WS_URL };
 
 export interface BotOptions {
   /** Bot token, or pass it to `login(token)`; read it from the environment, never hard-code it */
@@ -114,8 +113,11 @@ export interface SendOptions {
  * ```
  */
 export class Client {
-  /** HTTP client of the API (typed routes, rate limits) */
-  readonly rest: API;
+  /**
+   * HTTP client of the API (typed routes, rate limits). Also takes the
+   * discord.js form: `client.rest.put(Routes.applicationCommands(id), { body })`.
+   */
+  readonly rest: REST;
   readonly gateway: Gateway;
   /** Send, edit, delete, react to and pin messages */
   readonly messages: MessageManager;
@@ -161,7 +163,7 @@ export class Client {
   };
 
   constructor(private readonly options: BotOptions = {}) {
-    this.rest = new API({
+    this.rest = new REST({
       baseURL: options.apiUrl ?? DEFAULT_API_URL,
       authentication: options.token ? { bot: options.token } : {},
       fetch: options.fetch,

@@ -61,6 +61,8 @@ export {
   toModal,
 } from "./components.js";
 export {
+  DiscordAPIError,
+  RESTJSONErrorCodes,
   InteractionAlreadyRepliedError,
   InteractionCollectorError,
   InteractionNotRepliedError,
@@ -105,3 +107,29 @@ export {
 export { API, type APIOptions } from "../core/API.js";
 export { ERROR_CODES, type ErrorCode } from "../api/error-codes.js";
 export * from "./types.js";
+export { Collection, type ReadonlyCollection } from "./collection.js";
+export {
+  BitField,
+  type BitFieldResolvable,
+  GatewayIntentBits,
+  type GatewayIntentsString,
+  IntentsBitField,
+  type IntentsResolvable,
+  PermissionFlagsBits,
+  type PermissionResolvable,
+  PermissionsBitField,
+  type PermissionsString,
+  UNSUPPORTED_INTENTS,
+  UNSUPPORTED_PERMISSIONS,
+} from "./bitfield.js";
+export {
+  type RESTOptions,
+  type RateLimitData,
+  type RawFile,
+  type RequestData,
+  REST,
+  RESTEvents,
+  Routes,
+  isRequestData,
+} from "./rest.js";
+export * from "./formatters.js";
