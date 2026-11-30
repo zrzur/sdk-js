@@ -917,6 +917,12 @@ export class Client {
     this.gateway.close();
     for (const collector of [...this.#collectors])
       collector.stop("clientDestroy");
+    for (const collector of [
+      ...this.#messageCollectors,
+      ...this.#reactionCollectors,
+    ])
+      collector.stop("clientDestroy");
+    this.readyAt = null;
   }
 
   // --- discord.js-style structures (used by them; not part of the public API) ---

@@ -133,6 +133,13 @@ test("guild channels, categories and parents", async () => {
   const forum = client.channels.cache.get(FORUM);
   assert.deepEqual(forum.availableTags, [{ id: "t1", name: "Bug", emoji: { id: null, name: "🐛" }, moderated: false }]);
   assert.equal(guild.systemChannel, general);
+  // managers and caches stay out of the JSON
+  void guild.members;
+  void general.permissionOverwrites;
+  void general.messages;
+  assert.deepEqual(JSON.parse(JSON.stringify(guild)), guild.raw);
+  assert.deepEqual(JSON.parse(JSON.stringify(general)), general.raw);
+  assert.deepEqual(Object.keys(guild), []);
   client.destroy();
 });
 

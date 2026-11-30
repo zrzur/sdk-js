@@ -18,7 +18,14 @@ import type { Client } from "../client.js";
 import { Collection } from "../collection.js";
 import { type ColorInput, hexColor } from "../layout-builders.js";
 
-import { Base, type Resolvable, hidden, idOf, ulidTimestamp } from "./base.js";
+import {
+  Base,
+  type Resolvable,
+  hidden,
+  idOf,
+  lazy,
+  ulidTimestamp,
+} from "./base.js";
 import type { GuildBasedChannel } from "./channel.js";
 import type { MessagePayload } from "./payload.js";
 import type { User } from "./user.js";
@@ -121,25 +128,29 @@ export class Guild extends Base<APIServer> {
   }
 
   get members() {
-    return (this._members ??= new GuildMemberManager(this));
+    return lazy(this, "_members", () => new GuildMemberManager(this));
   }
   get roles() {
-    return (this._roles ??= new GuildRoleManager(this));
+    return lazy(this, "_roles", () => new GuildRoleManager(this));
   }
   get channels() {
-    return (this._channels ??= new GuildChannelManager(this));
+    return lazy(this, "_channels", () => new GuildChannelManager(this));
   }
   get emojis() {
-    return (this._emojis ??= new GuildEmojiManager(this));
+    return lazy(this, "_emojis", () => new GuildEmojiManager(this));
   }
   get bans() {
-    return (this._bans ??= new GuildBanManager(this));
+    return lazy(this, "_bans", () => new GuildBanManager(this));
   }
   get invites() {
-    return (this._invites ??= new GuildInviteManager(this));
+    return lazy(this, "_invites", () => new GuildInviteManager(this));
   }
   get commands() {
-    return (this._commands ??= new GuildApplicationCommandManager(this));
+    return lazy(
+      this,
+      "_commands",
+      () => new GuildApplicationCommandManager(this),
+    );
   }
 
   fetchOwner() {

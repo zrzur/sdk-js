@@ -26,6 +26,13 @@ export function hidden(target: object, key: string, value: unknown) {
   });
 }
 
+/** A hidden property made on first use (managers of a structure) */
+export function lazy<T>(target: object, key: string, make: () => T): T {
+  const record = target as Record<string, T>;
+  if (record[key] === undefined) hidden(target, key, make());
+  return record[key];
+}
+
 /**
  * A structure built from an API object. Structures keep their state in
  * hidden properties (not `#private` ones), so a copy made for an update

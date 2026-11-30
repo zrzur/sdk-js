@@ -19,7 +19,14 @@ import type { MessageCollector } from "../collectors.js";
 import { ChannelType } from "../component-builders.js";
 import { warnUnsupported } from "../unsupported.js";
 
-import { Base, type Resolvable, hidden, idOf, ulidTimestamp } from "./base.js";
+import {
+  Base,
+  type Resolvable,
+  hidden,
+  idOf,
+  lazy,
+  ulidTimestamp,
+} from "./base.js";
 import {
   type Guild,
   GuildMember,
@@ -510,9 +517,11 @@ export abstract class GuildChannel<
     return this.client.guilds._get(this.guildId);
   }
   get permissionOverwrites() {
-    return (this._overwrites ??= new PermissionOverwriteManager(
-      this as unknown as GuildChannel,
-    ));
+    return lazy(
+      this,
+      "_overwrites",
+      () => new PermissionOverwriteManager(this as unknown as GuildChannel),
+    );
   }
   abstract _overrides(): {
     default_permissions?: Override | null;
@@ -630,9 +639,11 @@ class ServerTextChannelBase extends GuildChannel<APITextChannel> {
     return this.raw.announcement ?? false;
   }
   get threads() {
-    return (this._threads ??= new GuildTextThreadManager(
-      this as unknown as TextChannel,
-    ));
+    return lazy(
+      this,
+      "_threads",
+      () => new GuildTextThreadManager(this as unknown as TextChannel),
+    );
   }
   _overrides() {
     return this.raw;
