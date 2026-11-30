@@ -8,11 +8,11 @@ import type { MessagePayload } from "./payload.js";
 /** Read through a variable so bundlers for browsers leave it alone */
 const NODE_FS = "node:fs/promises";
 
-/** discord.js's statuses */
+/** Presence statuses */
 export type PresenceStatus =
   "online" | "idle" | "dnd" | "invisible" | "offline";
 
-/** discord.js's activity types; Zrzur shows the text only */
+/** Activity types; Zrzur shows the text only */
 export const ActivityType = {
   Playing: 0,
   Streaming: 1,
@@ -31,7 +31,7 @@ const TO_ZRZUR: Record<string, APITypes.Presence> = {
   offline: "Invisible",
 };
 
-/** Zrzur's presence in discord.js's words (Focus and Busy are both `dnd`) */
+/** Zrzur's presence as a status (Focus and Busy are both `dnd`) */
 export function statusOf(
   user: Pick<APITypes.User, "online" | "status">,
 ): PresenceStatus {
@@ -54,7 +54,7 @@ export class Presence {
   constructor(
     readonly user: User,
     readonly status: PresenceStatus,
-    /** The status text as a custom activity, as discord.js shows it */
+    /** The status text as a custom activity */
     readonly activities: {
       name: string;
       type: ActivityType;
@@ -89,7 +89,7 @@ export class User extends Base<APITypes.User> {
   get discriminator() {
     return this.raw.discriminator;
   }
-  /** The display name the user chose (discord.js's `globalName`) */
+  /** The display name the user chose (`globalName`) */
   get globalName() {
     return this.raw.display_name ?? null;
   }

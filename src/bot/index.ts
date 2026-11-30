@@ -4,7 +4,7 @@ export {
   ApplicationIntegrationType,
   Colors,
   ContextMenuCommandBuilder,
-  type DiscordEmbedData,
+  type EmbedData,
   EMBED_LIMITS,
   EmbedBuilder,
   InteractionContextType,
@@ -97,7 +97,6 @@ export {
   toModal,
 } from "./components.js";
 export {
-  DiscordAPIError,
   RESTJSONErrorCodes,
   InteractionAlreadyRepliedError,
   InteractionCollectorError,

@@ -1,4 +1,4 @@
-// The commands of the example bot, with discord.js's builders.
+// The commands of the example bot, built with SlashCommandBuilder.
 
 import {
   ApplicationCommandType,

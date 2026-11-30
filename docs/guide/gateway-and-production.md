@@ -44,8 +44,8 @@ interactions service), not the gateway.
 
 ## Voice
 
-Zrzur's voice runs on [LiveKit](https://livekit.io), not on Discord's
-voice protocol. `@discordjs/voice` does not work.
+Zrzur's voice runs on [LiveKit](https://livekit.io). Use a LiveKit client;
+libraries for other voice protocols do not work.
 
 The SDK gives you a ticket for a voice channel. Connect with any LiveKit
 client, for example `@livekit/rtc-node`:
@@ -102,10 +102,10 @@ process.on("SIGTERM", () => {
 - Buttons on old messages still send interactions. Use custom ids that carry what you need (`ticket:close:42`) rather than state in memory.
 - `interaction.message.components` is empty for messages sent before the restart until you fetch them.
 
-## Differences from Discord
+## Zrzur specifics
 
 - No sharding and no `ShardingManager`.
-- Voice is LiveKit. `@discordjs/voice` and voice receive do not work; use a LiveKit client with a ticket from `client.voice.join()`.
+- Voice is LiveKit. Other voice libraries and voice receive do not work; use a LiveKit client with a ticket from `client.voice.join()`.
 - Bots can't disconnect members from voice.
 - `shardResume` always reports 0 replayed events.
 - The `invalidated`, `shardError`, `warn` and `debug` events are never emitted.

@@ -50,7 +50,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 ## Options
 
-`interaction.options` is discord.js's option resolver:
+`interaction.options` reads the options the user filled in:
 
 ```js
 const member = interaction.options.getMember("member"); // GuildMember or null
@@ -145,7 +145,7 @@ Zrzur's answer to the callback does not include the message. The SDK waits
 - for a private answer the message is `null`, and `fetchReply()` throws;
 - after `deferReply`, `resource.message` is always `null`.
 
-`fetchReply: true` (the older discord.js option) resolves with the message
+`fetchReply: true` (the older option) resolves with the message
 directly.
 
 `followUp` and `editReply` resolve with the message as the API returns it
@@ -275,7 +275,7 @@ client.autocomplete("city", "name", (i) => [{ name: "Cairo", value: "cairo" }]);
 - `component(matcher, handler)` and `modal(matcher, handler)` take a string, a `RegExp` or a function. A string that ends in `:` matches every custom id that starts with it.
 - `autocomplete(command, option, handler)` returns the choices; the router calls `respond` for you.
 
-## Differences from Discord
+## Zrzur specifics
 
 - Interaction answers and follow-ups carry no files. Passing `files` throws. Answer first, then `interaction.channel.send({ files })`.
 - `allowedMentions` other than `repliedUser` is not supported. It warns once.

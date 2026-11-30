@@ -76,7 +76,6 @@
     "gateway",
     "websocket",
     "slash-commands",
-    "discord.js-compatible",
     "typescript"
   ],
   "homepage": "https://github.com/zrzur/sdk-js#readme",

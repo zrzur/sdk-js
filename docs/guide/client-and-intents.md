@@ -24,21 +24,21 @@ await client.login(process.env.ZRZUR_BOT_TOKEN);
 |---|---|
 | `intents` | What the gateway sends you. A list of `GatewayIntentBits`, an `IntentsBitField`, or a number. Left out, the bot gets every free intent. See below. |
 | `presence` | The presence set once the bot is ready (`{ status, activities }`). See [Presence](presence.md). |
-| `partials` | Accepted so discord.js code runs. It changes nothing: objects that are not cached always arrive as partials. |
+| `partials` | Accepted, but it changes nothing: objects that are not cached always arrive as partials. |
 | `messageCacheSize` | Messages kept per channel. Default 200. |
 | `apiUrl` | Address of the API. Default `https://api.zrzur.com`. |
 | `wsUrl` | Address of the gateway. Default `wss://events.zrzur.com`. |
 | `cdnUrl` | Address of the file server, for avatar, icon and file links. Default `https://cdn.zrzur.com`. |
-| `rest` | discord.js's REST options: `{ api, retries, timeout }`. `api` is the same as `apiUrl`. `retries` is how often a short 429 is retried (default 2). `timeout` is in milliseconds (default: none). |
+| `rest` | REST options: `{ api, retries, timeout }`. `api` is the same as `apiUrl`. `retries` is how often a short 429 is retried (default 2). `timeout` is in milliseconds (default: none). |
 | `onError` | `(error, interaction?) => void`. Called when a listener or handler throws. Default: `console.error`. See [Events](events.md#errors). |
 | `token` | The token, if you do not pass it to `login()`. Read it from the environment. |
 | `fetch`, `WebSocket` | Custom implementations, for other runtimes and tests. |
 
 ## Gateway intents
 
-Intents say which events the gateway sends. Use the discord.js names. Their
-values are Zrzur's bits. Zrzur has fewer intents than Discord, so several
-names share one bit.
+Intents say which events the gateway sends. Use the `GatewayIntentBits`
+names; their values are Zrzur's bits. Zrzur has 9 intents, so several names
+share one bit.
 
 | `GatewayIntentBits` name | Zrzur intent | Bit value | Privileged |
 |---|---|---|---|
@@ -70,9 +70,9 @@ Rules:
 - A privileged intent must be switched on for the bot in the Developer Portal. If it is not, `login()` rejects with an error that says so. The gateway does not retry.
 - Without `MessageContent`, messages arrive without text, embeds, files or components. The bot's own messages, its DMs and messages that mention it still arrive whole.
 - `AutoModerationConfiguration` and `AutoModerationExecution` do not exist on Zrzur. Naming them throws a `RangeError`.
-- A number copied from Discord (such as `33281`) has bits Zrzur does not use. It throws a `RangeError`. Use the names.
+- A number with bits Zrzur does not use (such as `33281`) throws a `RangeError`. Use the names.
 
-`IntentsBitField` works like discord.js's:
+`IntentsBitField` holds a set of intents:
 
 ```js
 import { IntentsBitField } from "@zrzur/sdk/bot";
@@ -133,10 +133,10 @@ const member = await guild.members.fetch(userId);
 
 ### Objects from 2.1.0 methods
 
-`client.channels.fetch()` and `client.users.fetch()` return the discord.js
-structure with the API's fields still on it. Code written for 2.1.0 reads
-the same values as before. Where a name is both an API field and a
-discord.js property, the API field wins. Two names are affected:
+`client.channels.fetch()` and `client.users.fetch()` return the structure
+(`TextChannel`, `User`, …) with the API's fields still on it. Code written
+for 2.1.0 reads the same values as before. Where a name is both an API field
+and a structure property, the API field wins. Two names are affected:
 
 - `channel.parent` on a fetched channel is the API's id string. Use `channel.parentId`, or read the channel from `guild.channels.cache`.
 - `user.avatar` on a fetched user is the API's file object. Use `user.displayAvatarURL()`.
@@ -159,11 +159,11 @@ These managers take ids and return the API's JSON. They are unchanged:
 `client.send(channelId, msg)`, `client.editMessage(...)`, `client.setStatus(text, presence)`
 and `client.typing(channelId)` are also still there.
 
-## Differences from Discord
+## Zrzur specifics
 
-- Zrzur has 9 intents, not 20. Several discord.js names share one bit, so asking for `GuildInvites` also gives every other Servers event.
+- Zrzur has 9 intents. Several `GatewayIntentBits` names share one bit, so asking for `GuildInvites` also gives every other Servers event.
 - There is no AutoModeration intent.
-- Numeric Discord intent values are refused.
+- Intent numbers with bits Zrzur does not use are refused.
 - `partials` changes nothing.
 - There is no sharding: `client.ws.shards` always holds shard `0`.
 - `client.application.commands.set(list)` sets global commands only. For one server use `guild.commands.set(list)`.

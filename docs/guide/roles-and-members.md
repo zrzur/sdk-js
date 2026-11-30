@@ -68,7 +68,7 @@ console.log(member.displayName, member.roles.cache.map((r) => r.name));
 `member.roles` is two things at once:
 
 - the array of role ids, as in 2.1.0 (`member.roles.includes(id)`, `member.roles.length`, `JSON.stringify` and `Array.isArray` are unchanged);
-- discord.js's role manager.
+- a role manager (`cache`, `highest`, `add`, `remove`, …).
 
 ```js
 member.roles.cache; // Collection of Role, including @everyone
@@ -82,7 +82,7 @@ await member.roles.set([roleA]);
 ```
 
 `add`, `remove` and `set` send the member's whole new role list. The bot
-needs `AssignRoles` (not `ManageRoles`), and the member must rank below the
+needs `AssignRoles` (`ManageRoles` is not enough), and the member must rank below the
 bot.
 
 ### Can the bot act on a member?
@@ -146,7 +146,7 @@ const role = guild.roles.cache.find((r) => r.name === "Moderator");
 | `color`, `hexColor` | The color as a number and as `#rrggbb`. `0` when the role has none, or when its color is not a plain color. |
 | `colour` | Zrzur only: the color as written. It may be a gradient. |
 | `rawPosition` | Zrzur's rank. Smaller is higher. |
-| `position` | discord.js's order: a larger position is higher. `@everyone` is 0. |
+| `position` | The rank as a position: a larger position is higher. `@everyone` is 0. |
 | `permissions`, `deniedPermissions` | What it allows and denies server-wide. |
 | `members` | Cached members with the role. |
 | `editable` | Whether the bot can change it. |
@@ -158,7 +158,7 @@ const role = guild.roles.cache.find((r) => r.name === "Moderator");
 | `edit({ name, color, hoist, permissions, position, icon: null, reason })` | |
 | `setName`, `setColor(color)`, `setHoist` | `setColor(null)` removes the color. |
 | `setPermissions(allow, deny?)` | See [Permissions](permissions.md#role-permissions). |
-| `setPosition(position)` | A larger number is higher, as in discord.js. |
+| `setPosition(position)` | A larger number is higher, as in `position`. |
 | `comparePositionTo(role)` | Positive when this role is higher. |
 | `delete(reason?)` | |
 | `toString()` | `<%id>`, Zrzur's role mention. |
@@ -231,9 +231,9 @@ await client.members.permissions(serverId, userId); // bigint, as the API comput
 await client.members.canManage(serverId, userId); // owner or Manage Server
 ```
 
-## Differences from Discord
+## Zrzur specifics
 
-- Roles are ordered by rank: a lower rank number is a higher role. `position` converts it to discord.js's order. `rawPosition` is the rank.
+- Roles are ordered by rank: a lower rank number is a higher role. `position` turns it into a position where larger is higher. `rawPosition` is the rank.
 - There is no `@everyone` role. `guild.roles.everyone` stands for the server's default permissions. Its id is the server's id.
 - Roles can deny permissions server-wide.
 - Giving roles needs `AssignRoles`.

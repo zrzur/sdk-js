@@ -1,14 +1,13 @@
 /**
- * Message formatting helpers with discord.js's names, writing Zrzur's
- * markdown. Most of it is the same as Discord's. The differences are role
- * mentions (`<%id>` on Zrzur, not `<@&id>`), custom emojis (`:id:`) and two
- * extra timestamp styles (`s` and `S`).
+ * Message formatting helpers, writing Zrzur's markdown: bold, italic,
+ * code, mentions (role mentions are `<%id>`), custom emojis (`:id:`) and
+ * timestamps (including the `s` and `S` styles).
  */
 
 export const bold = <T extends string>(text: T) => `**${text}**` as const;
 export const italic = <T extends string>(text: T) => `_${text}_` as const;
 export const underline = <T extends string>(text: T) => `__${text}__` as const;
-/** @deprecated discord.js's old name of `underline` */
+/** @deprecated Old name of `underline` */
 export const underscore = underline;
 export const strikethrough = <T extends string>(text: T) =>
   `~~${text}~~` as const;

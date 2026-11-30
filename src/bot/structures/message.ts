@@ -1,4 +1,4 @@
-/** Messages in the discord.js shape */
+/** Messages */
 import type * as APITypes from "../../api/types.js";
 import type { Client } from "../client.js";
 import { Collection } from "../collection.js";
@@ -12,7 +12,7 @@ import type { User } from "./user.js";
 
 export type APIMessage = APITypes.Message;
 
-/** discord.js's message types that Zrzur has */
+/** Message types that Zrzur has */
 export const MessageType = {
   Default: 0,
   /** A system message (someone joined, left, renamed the channel, …) */
@@ -474,7 +474,7 @@ export class Message extends Base<APIMessage> {
         }
       : null;
   }
-  /** @deprecated discord.js's older name of `interactionMetadata` */
+  /** @deprecated Older name of `interactionMetadata` */
   get interaction() {
     return this.interactionMetadata;
   }

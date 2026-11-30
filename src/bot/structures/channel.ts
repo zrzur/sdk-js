@@ -1,5 +1,5 @@
 /**
- * Channels in the discord.js shape. Zrzur has text channels (which can
+ * Channels. Zrzur has text channels (which can
  * also be voice channels, forums or threads), direct messages and groups.
  * Categories are not channels on Zrzur but parts of the server; they are
  * shown here as `CategoryChannel` so `channel.parent` works.
@@ -123,12 +123,12 @@ export class ChannelMessageManager {
   resolveId(message: Resolvable) {
     return idOf(message);
   }
-  /** Keep a message (up to 200 per channel, as discord.js does) */
+  /** Keep a message (up to 200 per channel by default) */
   _add(message: Message) {
     this.cache.delete(message.id);
     this.cache.set(message.id, message);
     const limit = this.client.options.messageCacheSize ?? 200;
-    // a negative size keeps every message, as in discord.js
+    // a negative size keeps every message
     while (limit >= 0 && this.cache.size > limit && this.cache.size)
       this.cache.delete(this.cache.firstKey()!);
     return message;
@@ -208,7 +208,7 @@ export class ChannelMessageManager {
       const message = this.client._message(data);
       return [message.id, message] as [string, Message];
     });
-    // newest first, as discord.js returns them
+    // newest first
     messages.sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0));
     return new Collection(messages);
   }
@@ -222,7 +222,7 @@ export class ChannelMessageManager {
       }),
     );
   }
-  /** @deprecated discord.js's older name of `fetchPins` */
+  /** @deprecated Older name of `fetchPins` */
   fetchPinned() {
     return this.fetchPins();
   }
@@ -343,7 +343,7 @@ export class PermissionOverwrites {
   constructor(
     readonly channel: GuildChannel,
     readonly id: string,
-    /** 0 for a role (or everyone), 1 for a member, as in discord.js */
+    /** 0 for a role (or everyone), 1 for a member */
     readonly type: 0 | 1,
     private readonly pair: Override,
   ) {}
@@ -1084,7 +1084,7 @@ export class ThreadChannel extends ServerTextChannelBase {
   }
 }
 
-/** A Zrzur category, shown as discord.js's category channel */
+/** A Zrzur category, shown as a category channel */
 export class CategoryChannel extends GuildChannel<
   APITypes.Category & { _id: string; server: string }
 > {

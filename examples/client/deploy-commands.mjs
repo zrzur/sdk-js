@@ -1,6 +1,6 @@
-// Register the bot's slash commands, as discord.js's guide does it.
+// Register the bot's slash commands with REST and Routes.
 //
-//   ZRZUR_BOT_TOKEN=... ZRZUR_BOT_ID=... node examples/discordjs/deploy-commands.mjs
+//   ZRZUR_BOT_TOKEN=... ZRZUR_BOT_ID=... node examples/client/deploy-commands.mjs
 //   (ZRZUR_SERVER_ID=... registers them for one server only, at once)
 
 import { REST, Routes } from "@zrzur/sdk/bot";

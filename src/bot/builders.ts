@@ -56,8 +56,8 @@ function webAddress(what: string, url: string, max = 256) {
   return limited(what, url, max);
 }
 
-/** An embed in Discord's shape, as `EmbedBuilder.from` accepts it */
-export interface DiscordEmbedData {
+/** An embed as plain JSON (`color`, `image.url`), as `EmbedBuilder.from` accepts it */
+export interface EmbedData {
   title?: string;
   description?: string;
   url?: string;
@@ -70,7 +70,7 @@ export interface DiscordEmbedData {
   fields?: { name: string; value: string; inline?: boolean }[];
 }
 
-/** discord.js's colour names, as numbers for `setColor` */
+/** Colour names, as numbers for `setColor` */
 export const Colors = {
   Default: 0x000000,
   White: 0xffffff,
@@ -143,23 +143,23 @@ export class EmbedBuilder {
   #data: SendableEmbed = {};
 
   /** An embed from JSON or from another builder (`EmbedBuilder.from(message.embeds[0])`) */
-  constructor(data: SendableEmbed | DiscordEmbedData = {}) {
+  constructor(data: SendableEmbed | EmbedData = {}) {
     this.#load(data);
   }
 
-  static from(other: EmbedBuilder | SendableEmbed | DiscordEmbedData) {
+  static from(other: EmbedBuilder | SendableEmbed | EmbedData) {
     return new EmbedBuilder(
       other instanceof EmbedBuilder ? other.toJSON() : other,
     );
   }
 
-  /** The embed as JSON so far (discord.js's `.data`) */
+  /** The embed as JSON so far (`.data`) */
   get data(): Readonly<SendableEmbed> {
     return this.toJSON();
   }
 
-  #load(data: SendableEmbed | DiscordEmbedData) {
-    const d = data as SendableEmbed & DiscordEmbedData;
+  #load(data: SendableEmbed | EmbedData) {
+    const d = data as SendableEmbed & EmbedData;
     if (d.title) this.setTitle(d.title);
     if (d.description) this.setDescription(d.description);
     if (d.url) this.setURL(d.url);
@@ -188,7 +188,7 @@ export class EmbedBuilder {
     if (d.timestamp) this.setTimestamp(new Date(d.timestamp));
   }
 
-  // discord.js names
+  // setter names (`setTitle`, …)
 
   setTitle(title: string | null) {
     if (title === null) delete this.#data.title;

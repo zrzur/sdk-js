@@ -23,14 +23,14 @@ export class ApiError extends Error {
   readonly body: Record<string, unknown>;
 
   /**
-   * The error type again, under discord.js's name: compare it with
+   * The error type again, as `code`: compare it with
    * `RESTJSONErrorCodes` (`error.code === RESTJSONErrorCodes.UnknownMessage`)
    */
   get code(): string {
     return this.type;
   }
 
-  /** The error body (discord.js's name) */
+  /** The error body (same as `body`) */
   get rawError(): Record<string, unknown> {
     return this.body;
   }

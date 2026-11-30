@@ -34,7 +34,7 @@ await rest.delete(Routes.guildMember(serverId, userId), { reason: "Spam" });
 ### Methods
 
 `get`, `post`, `put`, `patch` and `delete` take a route and request data.
-`request({ fullRoute, method, ...data })` is the discord.js form.
+`request({ fullRoute, method, ...data })` takes the route and method in the request data.
 
 ### Request data
 
@@ -55,7 +55,7 @@ shape.
 ### The 2.1.0 form
 
 The old form `rest.put(path, body)` still works. The SDK reads the second
-argument as discord.js request data only when it is a plain object whose
+argument as request data only when it is a plain object whose
 keys are all request-data keys, with `body`, `files`, `reason`, `headers`,
 `auth` or a `URLSearchParams` `query` among them. No Zrzur route a bot may
 call takes a body of that shape.
@@ -65,7 +65,7 @@ The typed 2.1.0 helpers are also there: `rest.req(method, path, body)` and
 
 ## Routes
 
-Each helper returns a Zrzur path. Discord's "guild" is a Zrzur server.
+Each helper returns a Zrzur path. A "guild" in a helper's name is a Zrzur server.
 
 | Helper | Zrzur path |
 |---|---|
@@ -117,22 +117,21 @@ Each helper returns a Zrzur path. Discord's "guild" is a Zrzur server.
 | `webhook(id, token?)` | `/webhooks/{id}` or `/webhooks/{id}/{token}` |
 | `root()` | `/` (the API's own description: file server, gateway, limits) |
 
-Emojis in reaction paths are URL-encoded for you. discord.js helpers with
-no Zrzur route are not there, so a typo or a missing route fails to compile
+Emojis in reaction paths are URL-encoded for you. There are helpers only
+for routes Zrzur has, so a typo or a missing route fails to compile
 in TypeScript instead of failing at run time.
 
 ## Errors
 
-Every failed request throws an `ApiError`. `DiscordAPIError` is the same
-class under discord.js's name.
+Every failed request throws an `ApiError`.
 
 ```js
-import { DiscordAPIError, RESTJSONErrorCodes } from "@zrzur/sdk/bot";
+import { ApiError, RESTJSONErrorCodes } from "@zrzur/sdk/bot";
 
 try {
   await channel.messages.fetch(messageId);
 } catch (error) {
-  if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) {
+  if (error instanceof ApiError && error.code === RESTJSONErrorCodes.UnknownMessage) {
     console.log("That message is gone");
   } else throw error;
 }
@@ -188,7 +187,7 @@ Zrzur's errors have names, not numbers. So each value of
 
 Several names share `NotFound`, so `code` alone can't tell an unknown
 member from an unknown emoji. `ERROR_CODES` lists every Zrzur type,
-including the ones Discord has no name for (`InteractionExpired`,
+including the ones with no `RESTJSONErrorCodes` name (`InteractionExpired`,
 `ApplicationNotInstalled`, `TooManyFollowups`, …).
 
 Other errors the SDK throws:
@@ -198,7 +197,7 @@ Other errors the SDK throws:
 | `InteractionAlreadyRepliedError` | An interaction was answered twice. |
 | `InteractionNotRepliedError` | `editReply`, `followUp` or `deleteReply` before the first answer. |
 | `InteractionCollectorError` | An `await…` collector ended without collecting anything. Has `reason`. |
-| `RangeError` | A Discord-only permission or intent name, a Discord intent number, a builder limit. |
+| `RangeError` | A permission or intent name Zrzur does not have, an intent number with bits Zrzur does not use, a builder limit. |
 | `TypeError` | A builder is missing a required part; a wrong option type. |
 
 ## Rate limits
@@ -227,17 +226,17 @@ client.rest.on(RESTEvents.Response, (request, response) => {
 });
 ```
 
-`rateLimited` gets discord.js's `RateLimitData`: `method`, `url`, `route`,
+`rateLimited` gets a `RateLimitData`: `method`, `url`, `route`,
 `hash` (the bucket), `global`, `timeToReset`, `retryAfter`, `limit`,
 `majorParameter`, `sublimitTimeout` (always 0) and `scope`. It fires for
 each 429 the server sends.
 
 `RESTEvents.Debug` (`restDebug`) is listed but never emitted.
 
-## Differences from Discord
+## Zrzur specifics
 
-- Paths are Zrzur's. Use `Routes`; don't copy Discord paths.
-- Error codes are strings (Zrzur types), not numbers. Several discord.js names map to `NotFound`.
+- Paths are Zrzur's. Use `Routes` rather than writing paths by hand.
+- Error codes are strings (Zrzur types), not numbers. Several `RESTJSONErrorCodes` names map to `NotFound`.
 - There is no API version in paths.
 - `rateLimited` fires only on a real 429, not when the SDK waits ahead of time.
-- Some discord.js `Routes` helpers do not exist because Zrzur has no such route.
+- `Routes` has helpers only for routes Zrzur has.

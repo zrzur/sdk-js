@@ -24,14 +24,11 @@ export class InteractionCollectorError extends Error {
   }
 }
 
-/** discord.js's name of `ApiError` */
-export { ApiError as DiscordAPIError } from "../core/errors.js";
-
 /**
- * Error codes under discord.js's names. Zrzur's errors are named, not
- * numbered, so each value is the Zrzur `type`: `error.code ===
- * RESTJSONErrorCodes.UnknownMessage` works as in discord.js. Codes Discord
- * has and Zrzur doesn't are not here; every Zrzur code is in `ERROR_CODES`.
+ * Error codes by name. Zrzur's errors are named, not numbered, so each
+ * value is the Zrzur `type`: `error.code ===
+ * RESTJSONErrorCodes.UnknownMessage` works. Every Zrzur code is in
+ * `ERROR_CODES`.
  */
 export const RESTJSONErrorCodes = {
   UnknownApplication: "UnknownApplication",

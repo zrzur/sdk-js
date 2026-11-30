@@ -29,9 +29,9 @@ const client = new Client({
 });
 ```
 
-### How discord.js statuses map to Zrzur
+### How statuses map to Zrzur
 
-| discord.js `status` | Zrzur presence |
+| `status` | Zrzur presence |
 |---|---|
 | `online` | Online |
 | `idle` | Idle |
@@ -107,7 +107,7 @@ client.on(Events.PresenceUpdate, (oldPresence, newPresence) => {
 `GuildPresences` is privileged. Switch it on in the Developer Portal.
 Without it, users look offline.
 
-## Differences from Discord
+## Zrzur specifics
 
 - No activity types, URLs, timestamps, assets or buttons for bots. The status text is all others see.
 - `offline` and `invisible` are both Zrzur's Invisible.

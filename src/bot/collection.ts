@@ -1,7 +1,6 @@
 /**
- * `Collection`: a `Map` with the helpers of discord.js (`@discordjs/collection`
- * 1.x, the version discord.js v14 uses): `find`, `filter`, `map`, `first`,
- * `random`, `sort`, … Every cache in the bot library is one, and it is still
+ * `Collection`: a `Map` with extra helpers: `find`, `filter`, `map`,
+ * `first`, `random`, `sort`, … Every cache in the bot library is one, and it is still
  * a `Map`, so `get`, `has`, `size` and `for…of` work as usual.
  */
 export class Collection<K, V> extends Map<K, V> {

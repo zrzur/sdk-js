@@ -1,4 +1,4 @@
-// discord.js-compatible foundation: Collection, bit fields, intents,
+// Client foundation: Collection, bit fields, intents,
 // permissions, REST + Routes, formatters and error codes.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,7 +7,6 @@ import { test } from "node:test";
 import {
   ApiError,
   Collection,
-  DiscordAPIError,
   ERROR_CODES,
   GatewayIntentBits,
   Intents,
@@ -34,7 +33,7 @@ import { Permission } from "../../lib/index.js";
 
 // --- Collection ---------------------------------------------------------
 
-test("Collection is a Map with the discord.js helpers", () => {
+test("Collection is a Map with the extra helpers", () => {
   const c = new Collection([
     ["a", 1],
     ["b", 2],
@@ -107,7 +106,7 @@ test("Collection is a Map with the discord.js helpers", () => {
 
 // --- permissions ----------------------------------------------------------
 
-test("every discord.js permission name maps to the Zrzur bit of the same action", () => {
+test("every permission name maps to the Zrzur bit of the same action", () => {
   const expected = {
     CreateInstantInvite: "InviteOthers",
     KickMembers: "KickMembers",
@@ -166,12 +165,12 @@ test("every discord.js permission name maps to the Zrzur bit of the same action"
   const reachable = new Set(Object.values(PermissionFlagsBits));
   for (const [name, bit] of Object.entries(Permission)) {
     if (name === "GrantAllSafe") continue;
-    assert.ok(reachable.has(bit), `Zrzur's ${name} has no discord.js-style name`);
+    assert.ok(reachable.has(bit), `Zrzur's ${name} has no flag name`);
   }
   assert.ok(Object.isFrozen(PermissionFlagsBits));
 });
 
-test("PermissionsBitField works like discord.js's", () => {
+test("PermissionsBitField works as a bit field", () => {
   const p = new PermissionsBitField([
     PermissionFlagsBits.SendMessages,
     "ViewChannel",
@@ -226,7 +225,7 @@ test("a frozen field returns new fields from add and remove", () => {
   assert.ok(frozen.has("ViewChannel"));
 });
 
-test("Discord-only permission names throw an error that says what to do", () => {
+test("unsupported permission names throw an error that says what to do", () => {
   for (const name of Object.keys(UNSUPPORTED_PERMISSIONS)) {
     assert.throws(
       () => new PermissionsBitField(name),
@@ -248,7 +247,7 @@ test("the numeric Permissions of 2.1.0 are unchanged", () => {
 
 // --- intents ----------------------------------------------------------------
 
-test("GatewayIntentBits uses discord.js names and Zrzur bits", () => {
+test("GatewayIntentBits uses flag names and Zrzur bits", () => {
   assert.equal(GatewayIntentBits.Guilds, Intents.Servers);
   assert.equal(GatewayIntentBits.GuildMessages, Intents.ServerMessages);
   assert.equal(GatewayIntentBits.DirectMessages, Intents.DirectMessages);
@@ -265,7 +264,7 @@ test("GatewayIntentBits uses discord.js names and Zrzur bits", () => {
     assert.ok(known.has(bit), `${name} is not a Zrzur intent`);
 });
 
-test("IntentsBitField resolves lists and refuses Discord numbers", () => {
+test("IntentsBitField resolves lists and refuses unknown bits", () => {
   const field = new IntentsBitField([
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
@@ -274,7 +273,7 @@ test("IntentsBitField resolves lists and refuses Discord numbers", () => {
   assert.equal(field.bitfield, 1 | 2 | 1024);
   assert.ok(field.has("Guilds"));
   assert.equal(new IntentsBitField(63).bitfield, 63);
-  // GuildMessages on Discord is 1 << 9: not a Zrzur bit
+  // 1 << 9 is not a Zrzur intent bit
   assert.throws(() => new IntentsBitField(1 << 9), /Name intents/);
   assert.throws(
     () => new IntentsBitField("AutoModerationExecution"),
@@ -410,7 +409,7 @@ test("rest.request({ fullRoute, method, body }) works", async () => {
   assert.deepEqual(JSON.parse(calls[0].body), { name: "x" });
 });
 
-test("no Zrzur route a bot may call takes a body that looks like discord.js RequestData", () => {
+test("no Zrzur route a bot may call takes a body that looks like RequestData", () => {
   const doc = JSON.parse(readFileSync(new URL("../../api/openapi.json", import.meta.url)));
   const schemas = doc.components.schemas;
   // routes that refuse bots (IsBot) may have such bodies
@@ -523,11 +522,10 @@ test("formatters write Zrzur markdown", () => {
   assert.equal(chatInputApplicationCommandMention("config", "roles", "ID"), "</config roles:ID>");
 });
 
-test("ApiError has discord.js's code and RESTJSONErrorCodes are real Zrzur codes", () => {
+test("ApiError has a code and RESTJSONErrorCodes are real Zrzur codes", () => {
   const error = new ApiError(404, "GET", "/channels/x/messages/y", { type: "UnknownMessage" });
   assert.equal(error.code, RESTJSONErrorCodes.UnknownMessage);
   assert.deepEqual(error.rawError, { type: "UnknownMessage" });
-  assert.equal(DiscordAPIError, ApiError);
   for (const [name, code] of Object.entries(RESTJSONErrorCodes))
     assert.ok(ERROR_CODES.includes(code), `${name} → ${code} is not a Zrzur error code`);
   // a body with a field called code doesn't break the error

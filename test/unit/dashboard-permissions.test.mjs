@@ -73,7 +73,7 @@ test("Administrator gives everything; a timeout leaves only viewing", () => {
   assert.equal(timedOut, DEFAULT_PERMISSION_SERVER & ALLOW_IN_TIMEOUT);
 });
 
-test("Zrzur bits are not Discord's: Manage Server is 1 << 1", () => {
+test("Zrzur's own bits: Manage Server is 1 << 1", () => {
   assert.equal(Permissions.ManageServer, 2);
   assert.notEqual(Permissions.ManageServer, 0x20);
   assert.equal(Permissions.Administrator, 2 ** 46);

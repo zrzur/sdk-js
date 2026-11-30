@@ -67,7 +67,7 @@ async function execute(
       embeds: (body.embeds as Record<string, unknown>[] | undefined)?.map(
         webhookEmbed,
       ),
-      // the webhook route takes Discord's flag values
+      // the webhook route takes the `MessageFlags` values
       flags:
         flags &
           (MessageFlags.SuppressEmbeds | MessageFlags.SuppressNotifications) ||
@@ -142,7 +142,7 @@ export class Webhook {
       { id: this.id, token: this.#token() },
       { api: this.client.rest.baseURL, fetch: this.client.options.fetch },
     ).send(options);
-    // discord.js's Message (the webhook client alone gives the API's JSON, as discord.js does)
+    // a Message structure (the webhook client alone gives the API's JSON)
     return this.client._message(sent);
   }
   async edit(options: {
@@ -301,6 +301,6 @@ export class WebhookClient {
       `/webhooks/${this.id}/${this.token}/messages/${messageId}`,
     );
   }
-  /** Nothing to close: kept for discord.js code that calls it */
+  /** Nothing to close: kept for code that calls it */
   destroy() {}
 }

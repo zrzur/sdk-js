@@ -40,7 +40,7 @@ modal, and you can't answer a submitted form with another form.
 | Method | Notes |
 |---|---|
 | `setCustomId(id)`, `setTitle(title)` | Both required. |
-| `addLabelComponents(...labels)` | Labelled fields (the current discord.js form). |
+| `addLabelComponents(...labels)` | Labelled fields (the current form). |
 | `addTextDisplayComponents(...texts)` | Paragraphs of text (`TextDisplayBuilder`). |
 | `addComponents(...rows)`, `addActionRowComponents(...rows)` | The older form: rows with one `TextInputBuilder` each. The input's `setLabel` is the label. |
 | `setComponents(...parts)`, `setLabelComponents(...labels)`, `spliceLabelComponents(i, n, ...labels)` | Replace parts. |
@@ -224,7 +224,7 @@ await interaction.showModal({
 client.modal("feedback", (i) => i.reply(`Thanks: ${i.field("text")}`));
 ```
 
-## Differences from Discord
+## Zrzur specifics
 
 - Selected users, roles, channels and mentionables come back as arrays of ids, not as collections of structures.
 - `CheckboxBuilder`, `CheckboxGroupBuilder` and `RadioGroupBuilder` exist on Zrzur. `setFileTypes` on `FileUploadBuilder` is Zrzur only.

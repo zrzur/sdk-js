@@ -412,7 +412,7 @@ test("permission checks on an interaction", async () => {
   const { bot } = await readyBot([]);
   let checks;
   bot.on("interactionCreate", (i) => {
-    // memberPermissions is discord.js's bit field since 2.2.0, and still a
+    // memberPermissions is a bit field since 2.2.0, and still a
     // number in arithmetic and JSON as in 2.1.0
     checks = [
       Number(i.memberPermissions),

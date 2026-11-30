@@ -62,7 +62,7 @@ test("a 2.1.0 bot: router, listeners and managers behave as before", async () =>
 
   const seen = [];
   client.command("hello", async (i) => {
-    // same values and JSON as 2.1.0 (the objects now have discord.js's methods too)
+    // same values and JSON as 2.1.0 (the objects now have the structures' methods too)
     seen.push(["command", i.option("name"), i.user._id, Array.isArray(i.member.roles), JSON.parse(JSON.stringify(i.member))]);
     await i.reply({ content: "Hello!", ephemeral: true });
   });

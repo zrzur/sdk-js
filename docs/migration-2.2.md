@@ -1,6 +1,6 @@
 # Moving from 2.1 to 2.2
 
-2.2.0 adds a discord.js-compatible layer to `@zrzur/sdk/bot`. Nothing is removed or renamed, and nothing is deprecated: a bot built on 2.1.0 runs on 2.2.0 unchanged. You can move to the discord.js style one piece at a time, or not at all.
+2.2.0 adds the `Client` API to `@zrzur/sdk/bot`: events with structures, managers and caches, builders with setters, `REST` and `Routes`. Nothing is removed or renamed, and nothing is deprecated: a bot built on 2.1.0 runs on 2.2.0 unchanged. You can move to the new style one piece at a time, or not at all.
 
 ## What stays exactly the same
 
@@ -13,7 +13,7 @@
 
 ## What gained something
 
-These 2.1.0 objects now carry discord.js's structure as well. Every field they had keeps its value, and `JSON.stringify` writes the same JSON:
+These 2.1.0 objects are now structures as well. Every field they had keeps its value, and `JSON.stringify` writes the same JSON:
 
 | 2.1.0 | Now also |
 |---|---|
@@ -26,7 +26,7 @@ These 2.1.0 objects now carry discord.js's structure as well. Every field they h
 | `interaction.users`, `.members`, `.roles`, `.channels` | `Collection`s (still `Map`s) of structures |
 | `interaction.memberPermissions`, `.appPermissions` | `PermissionsBitField`s: `.has(PermissionFlagsBits.BanMembers)`. In arithmetic and JSON they are still the number (`i.memberPermissions & Permissions.X` works) |
 | `client.rest` | a `REST`: `client.rest.put(Routes.applicationCommands(id), { body })` works as well as `client.rest.put(path, body)` |
-| `Events` | the full list of discord.js event names (it was `{ InteractionCreate }`) |
+| `Events` | the full list of event names (it was `{ InteractionCreate }`) |
 | `ChannelType` | every kind (`DM`, `GroupDM`, `GuildCategory`, `PublicThread`, `GuildForum`); the old values are unchanged |
 | `MessageFlags` | `IsComponentsV2` (accepted; layout blocks need no flag) |
 | `ApiError` | `code` (the same as `type`) and `rawError` (the same as `body`) |
@@ -39,7 +39,7 @@ These 2.1.0 objects now carry discord.js's structure as well. Every field they h
 - **Permissions.** `typeof interaction.memberPermissions` is `"object"`, not `"number"`. Comparing with `===` to a number needs `Number(...)` first.
 - **Intents.** Interactions always arrive now. If your bot passed `intents` without `Intents.Interactions`, interaction events now reach it; with no handlers, nothing changes.
 - **Ready.** `login()` now fills the caches (`client.guilds.cache`, …) from `Ready` before it resolves.
-- **TypeScript only.** In `@zrzur/sdk/bot`, the type names `Message`, `User`, `Role` and `Webhook` now name the discord.js-style classes. The API types are `APIMessage`, `APIUser`, `APIRole` and `APIWebhook`. If you annotated 2.1.0 objects with the old names, rename the annotations. JavaScript is not affected, and `Member`, `Presence` and the other type names are unchanged.
+- **TypeScript only.** In `@zrzur/sdk/bot`, the type names `Message`, `User`, `Role` and `Webhook` now name the structure classes. The API types are `APIMessage`, `APIUser`, `APIRole` and `APIWebhook`. If you annotated 2.1.0 objects with the old names, rename the annotations. JavaScript is not affected, and `Member`, `Presence` and the other type names are unchanged.
 - **Build.** The TypeScript target module is `es2022`; the output is still plain ESM.
 
 ## Mixing the two styles
@@ -51,7 +51,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds, Intents.ServerMe
 
 client.command("hello", (i) => i.reply("Hello!")); // 2.1.0
 client.on(Events.MessageCreate, async (message) => {
-  // discord.js style
+  // 2.2.0 events
   if (message.content === "!ping") await message.reply("pong");
 });
 

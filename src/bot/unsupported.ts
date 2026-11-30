@@ -1,5 +1,5 @@
 /**
- * Discord features Zrzur doesn't have, used by ported code. Where ignoring
+ * Options Zrzur doesn't have. Where ignoring
  * one can't make the bot do something its author didn't intend (a command
  * context, a mention filter, an activity type), the SDK accepts it and
  * warns once per feature with `process.emitWarning` (code
@@ -8,7 +8,7 @@
 const warned = new Set<string>();
 const listeners = new Set<(message: string) => void>();
 
-/** Hear every warning (each `Client` emits them as discord.js's `warn`); returns a stop function */
+/** Hear every warning (each `Client` emits them as `warn`); returns a stop function */
 export function onUnsupported(listener: (message: string) => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);

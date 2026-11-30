@@ -1,7 +1,7 @@
 # Slash commands
 
-Zrzur has slash commands, user commands and message commands, as Discord
-does. They can be global or for one server.
+Zrzur has slash commands, user commands and message commands. They can be
+global or for one server.
 
 ## SlashCommandBuilder
 
@@ -10,7 +10,7 @@ does. They can be global or for one server.
 ```js
 import { PermissionFlagsBits, Permissions, SlashCommandBuilder } from "@zrzur/sdk/bot";
 
-// discord.js style
+// setter style
 const ban = new SlashCommandBuilder()
   .setName("ban")
   .setDescription("Ban a member")
@@ -29,7 +29,7 @@ Command names are lowercase letters of any script, digits, `-` and `_`.
 
 ### Builder methods
 
-| discord.js method | Short form (2.1.0) | Notes |
+| Method | Short form (2.1.0) | Notes |
 |---|---|---|
 | `setName(name)` | `new SlashCommandBuilder(name, …)` | |
 | `setDescription(text)` | `new SlashCommandBuilder(…, text)` | Required. |
@@ -37,14 +37,14 @@ Command names are lowercase letters of any script, digits, `-` and `_`.
 | `setDescriptionLocalization(locale, text)`, `setDescriptionLocalizations(map)` | `describe(map)` | |
 | `setDefaultMemberPermissions(perms)` | `permissions(bits)` | Hides the command from members who lack the permissions. Takes `PermissionFlagsBits` values, a `PermissionsBitField`, a number, a string or `null`. `null` shows it to everyone; `0` to administrators only. The server checks again on use. |
 | `setNSFW(nsfw = true)` | `nsfw(value = true)` | |
-| `setDMPermission()`, `setContexts()`, `setIntegrationTypes()` | none | Accepted so ported code runs. They warn once and send nothing. |
+| `setDMPermission()`, `setContexts()`, `setIntegrationTypes()` | none | Accepted, but Zrzur has no such settings. They warn once and send nothing. |
 | `addSubcommand(fn)` | `subcommand(name, desc, fn?)` | |
 | `addSubcommandGroup(fn)` | `subcommandGroup(name, desc, fn)` | |
 | `toJSON()` | | Throws if the name or description is missing. |
 
 ## Options
 
-| discord.js method | Short form | Option builder |
+| Method | Short form | Option builder |
 |---|---|---|
 | `addStringOption` | `string(name, desc, extra?)` | `SlashCommandStringOption` |
 | `addIntegerOption` | `integer(…)` | `SlashCommandIntegerOption` |
@@ -166,11 +166,11 @@ const userInfo2 = contextCommand("User", "User info");
 ```
 
 `setType` is required. It takes `ApplicationCommandType.User`, `.Message`,
-or discord.js's numbers `2` and `3`. The builder also has
+or the numbers `2` and `3`. The builder also has
 `setNameLocalization(s)`, `setDefaultMemberPermissions` and `setNSFW`.
 
 `ApplicationCommandType` and `ApplicationCommandOptionType` hold Zrzur's
-wire names (`"ChatInput"`, `"String"`, …), not Discord's numbers.
+wire names (`"ChatInput"`, `"String"`, …), not numbers.
 
 ## Registering
 
@@ -208,18 +208,18 @@ Other command methods:
 | `deleteCommand(id, { serverId? })` | `delete(id)` | `delete(id)` |
 | `fetchCommand(id, { serverId? })` | | |
 
-### JSON copied from Discord
+### Plain command JSON
 
-`toCommandJSON(json)` (used by every method above) fixes plain command JSON
-written for Discord:
+`toCommandJSON(json)` (used by every method above) turns plain command JSON
+in other shapes into Zrzur's:
 
 - numeric `type` values become Zrzur's names;
 - bigint or string `default_member_permissions` become a number;
 - `channel_types` `0` and `2` become `Text` and `Voice`; other values throw;
 - `dm_permission`, `contexts` and `integration_types` are dropped with a warning.
 
-Permission numbers copied from Discord mean other permissions on Zrzur. Use
-`PermissionFlagsBits` names. See [Permissions](permissions.md).
+Permission numbers from other permission schemes mean other permissions on
+Zrzur. Use `PermissionFlagsBits` names. See [Permissions](permissions.md).
 
 ## Limits
 
@@ -233,10 +233,10 @@ Permission numbers copied from Discord mean other permissions on Zrzur. Use
 The builder throws at once when you pass a limit. Other rules (name length
 and characters) are checked by the server.
 
-## Differences from Discord
+## Zrzur specifics
 
 - No command contexts, DM permission or integration types. Commands work wherever the bot is. The three setters warn and send nothing.
 - Channel options can only be limited to text (`ChannelType.GuildText`) and voice (`ChannelType.GuildVoice`) channels. Other channel types throw.
 - `ApplicationCommandType` and `ApplicationCommandOptionType` values are strings, not numbers.
-- Permission bits are Zrzur's. A Discord permission number means another permission.
+- Permission bits are Zrzur's. Use `PermissionFlagsBits` names, not numbers from elsewhere.
 - `client.application.commands.set(list)` takes no server id; use `guild.commands.set(list)`.

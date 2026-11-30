@@ -5,7 +5,7 @@
 
 `@zrzur/sdk` is the official library for building [Zrzur](https://zrzur.com) bots and apps in JavaScript and TypeScript.
 
-- **discord.js-compatible.** The bot entry point, `@zrzur/sdk/bot`, uses the names and shapes of discord.js v14: `Client`, `GatewayIntentBits`, `Events`, `REST` and `Routes`, `SlashCommandBuilder`, `EmbedBuilder`, buttons, menus and modals, collectors, `PermissionFlagsBits`, caches and managers. If you know discord.js you already know this library. Porting a bot usually means changing the import. Where Zrzur works differently or lacks a feature, the library and the [porting guide](docs/porting-from-discord-js.md) say so.
+- **A complete bot client.** The bot entry point, `@zrzur/sdk/bot`, gives you `Client`, `GatewayIntentBits`, `Events`, `REST` and `Routes`, `SlashCommandBuilder`, `EmbedBuilder`, buttons, menus and modals, collectors, `PermissionFlagsBits`, caches and managers. Options Zrzur does not have warn once or throw, and say what to use instead; the [guide](docs/guide/README.md) lists them on each page.
 - **The whole platform.** It covers messages, embeds, buttons and menus, layout blocks, modals, slash and context menu commands, and autocomplete. It also covers roles and permissions, moderation, channels, threads and forums, reactions, emojis, DMs, webhooks, presence, polls and interactions over HTTP.
 - **Typed and reliable.** Every API route is typed from Zrzur's OpenAPI document. Rate limits are respected and the gateway resumes after a drop, so missed events arrive.
 - **Also for apps.** The reactive client the Zrzur app is built on is `@zrzur/sdk/solid`.
@@ -87,9 +87,8 @@ The 2.1.0 style, with `client.command("ping", (i) => i.reply("Pong!"))`, `client
 ## Links
 
 - [Guide](docs/guide/README.md): every feature, and how to build a complete bot.
-- [Porting from discord.js](docs/porting-from-discord-js.md): what is the same, what differs, and what Zrzur doesn't have.
 - [Examples](examples/):
-  - discord.js style: [`examples/discordjs/`](examples/discordjs/).
+  - The `Client` API: [`examples/client/`](examples/client/).
   - 2.1.0 style: moderation, tickets, polls, roles, welcome messages, interactions over HTTP.
   - Without this library, in JavaScript and Python.
 - [Zrzur developer documentation](https://developers.zrzur.com): the Bot API, gateway, rate limits and errors.
@@ -99,7 +98,7 @@ The 2.1.0 style, with `client.command("ping", (i) => i.reply("Pong!"))`, `client
 
 | Import | What | SolidJS |
 |---|---|---|
-| `@zrzur/sdk/bot` | Bots: the discord.js-compatible client, builders, structures, REST, plus the 2.1.0 router and managers | no |
+| `@zrzur/sdk/bot` | Bots: the `Client`, builders, structures, REST, plus the 2.1.0 router and managers | no |
 | `@zrzur/sdk` | Core: `Api` (typed HTTP client), `Gateway` (WebSocket), `ApiError`, the `API` types, protocol events, permissions, `Intents` | no |
 | `@zrzur/sdk/solid` | The reactive `Client` the Zrzur app uses (users, servers, channels, messages…); re-exports the core | yes |
 | `@zrzur/sdk/solid/voiceExtras` | Voice helpers for apps | yes |
@@ -158,6 +157,6 @@ MIT, see [LICENSE](LICENSE). The app client is based on stoat.js © Pawel Makles
 
 Zrzur is an independent chat platform based on the open-source Stoat software (formerly Revolt). The Stoat server is licensed under AGPL-3.0 or later and its apps under AGPL-3.0 only; this library is MIT-licensed.
 
-Zrzur is not affiliated with Stoat, stoat.chat or Revolt Platforms Ltd, so please don't report Zrzur issues to the Stoat team. Zrzur is not affiliated with Discord Inc. either; "discord.js-compatible" describes the shape of the API only.
+Zrzur is not affiliated with Stoat, stoat.chat or Revolt Platforms Ltd, so please don't report Zrzur issues to the Stoat team.
 
 See [NOTICE](NOTICE) and [MODIFICATIONS.md](MODIFICATIONS.md).

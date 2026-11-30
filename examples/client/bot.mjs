@@ -1,8 +1,7 @@
-// A discord.js-style bot on Zrzur. Port of the discord.js guide's first bot,
-// with buttons, a form and autocomplete. Only the import differs from
-// discord.js.
+// A first Zrzur bot with the Client API: slash commands, buttons, a form and
+// autocomplete.
 //
-//   ZRZUR_BOT_TOKEN=... node examples/discordjs/bot.mjs
+//   ZRZUR_BOT_TOKEN=... node examples/client/bot.mjs
 
 import {
   ActionRowBuilder,

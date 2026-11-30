@@ -19,7 +19,7 @@ await channel.send({
 | Option | Notes |
 |---|---|
 | `content` | Markdown text. |
-| `embeds` | `EmbedBuilder`s or embed JSON (Zrzur's or Discord's shape). |
+| `embeds` | `EmbedBuilder`s, Zrzur's embed JSON, or `EmbedData` (`color`, `image.url`, …). |
 | `components` | Rows, menus, buttons and layout blocks. See [Components](components.md). |
 | `files` | Files to upload. See below. |
 | `reply` | `{ messageReference: idOrMessage, failIfNotExists }`. `failIfNotExists` is `true` by default. |
@@ -127,7 +127,7 @@ const embed = new EmbedBuilder()
   .setTimestamp();
 ```
 
-| discord.js setter | Short form (2.1.0) | Notes |
+| Setter | Short form (2.1.0) | Notes |
 |---|---|---|
 | `setTitle(text)` | `title(text)` | `null` removes. |
 | `setDescription(text)` | `description(text)` | |
@@ -141,13 +141,13 @@ const embed = new EmbedBuilder()
 | `addFields(...fields)`, `setFields(...)`, `spliceFields(i, n, ...)` | `field(name, value, inline)`, `fields(...)` | |
 | | `icon(url)` | Zrzur only: a small icon next to the title. |
 
-Also: `EmbedBuilder.from(embed)` (from a builder, Zrzur JSON or Discord
-JSON), `.data` (the JSON so far) and `toJSON()`.
+Also: `EmbedBuilder.from(embed)` (from a builder, Zrzur JSON or
+`EmbedData`), `.data` (the JSON so far) and `toJSON()`.
 
 Web images are shown through Zrzur's media proxy. Every link must be
 `http` or `https`.
 
-`Colors` has discord.js's color names plus `Colors.Zrzur` (`0xE0195F`).
+`Colors` has named colors (`Colors.Blue`, `Colors.Gold`, …) and `Colors.Zrzur` (`0xE0195F`).
 
 ### Embed limits
 
@@ -253,7 +253,7 @@ The bot must receive the channel's messages (`GuildMessages`, and
 
 ## Formatters
 
-The formatters write Zrzur's markdown. Most of it is the same as Discord's.
+The formatters write Zrzur's markdown.
 
 ```js
 import { bold, roleMention, time, TimestampStyles, userMention } from "@zrzur/sdk/bot";
@@ -264,7 +264,7 @@ await channel.send(`The event starts ${time(startDate, TimestampStyles.RelativeT
 
 | Formatter | Writes |
 |---|---|
-| `bold`, `italic`, `underline`, `strikethrough`, `spoiler`, `inlineCode`, `quote`, `blockQuote` | as on Discord |
+| `bold`, `italic`, `underline`, `strikethrough`, `spoiler`, `inlineCode`, `quote`, `blockQuote` | the usual markdown |
 | `codeBlock(content)`, `codeBlock(language, content)` | |
 | `heading(text, level)`, `subtext(text)` | `# text`, `-# text` |
 | `orderedList(items)`, `unorderedList(items)` | |
@@ -277,10 +277,12 @@ await channel.send(`The event starts ${time(startDate, TimestampStyles.RelativeT
 | `time(date?, style?)` | `<t:seconds:style>` |
 | `escapeMarkdown(text)` | puts a backslash before markdown characters |
 
-`TimestampStyles` has discord.js's styles plus two Zrzur ones:
-`ShortDateShortTime` (`s`) and `ShortDateMediumTime` (`S`).
+`TimestampStyles` has `ShortTime` (`t`), `LongTime` (`T`), `ShortDate`
+(`d`), `LongDate` (`D`), `ShortDateTime` (`f`), `LongDateTime` (`F`),
+`RelativeTime` (`R`), and two more: `ShortDateShortTime` (`s`) and
+`ShortDateMediumTime` (`S`).
 
-## Differences from Discord
+## Zrzur specifics
 
 - `allowedMentions.parse`, `users` and `roles` do not exist for normal messages. They warn once. Only write mentions that should ping.
 - `tts` and `stickers` do not exist. They warn once.

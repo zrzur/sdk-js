@@ -1,11 +1,11 @@
 /**
- * Servers (discord.js's guilds), roles, members, bans, emojis and invites.
+ * Servers (`Guild`), roles, members, bans, emojis and invites.
  *
  * Zrzur orders roles by rank: a smaller rank is a higher role. `position`
- * turns that into discord.js's order (a larger position is higher), and
+ * turns that into the opposite order (a larger position is higher), and
  * `rawPosition` is Zrzur's rank. Zrzur has no @everyone role; the server's
  * default permissions stand in for it as `guild.roles.everyone` (its id is
- * the server's id, as in discord.js).
+ * the server's id).
  */
 import type * as APITypes from "../../api/types.js";
 import {
@@ -417,7 +417,7 @@ export class Role extends Base<APIRole> {
     this._patch({ permissions: { a: Number(allow), d: Number(denied) } });
     return this;
   }
-  /** Move the role: a larger position is higher, as in discord.js */
+  /** Move the role: a larger position is higher */
   async setPosition(position: number) {
     const others = [...this.guild.roles.cache.values()]
       .filter((r) => r.id !== this.guild.id && r.id !== this.id)
@@ -454,7 +454,7 @@ export class Role extends Base<APIRole> {
   }
 }
 
-/** A member's roles (an array of ids, as in 2.1.0, with discord.js's manager on it) */
+/** A member's roles (an array of ids, as in 2.1.0, with a manager on it) */
 export class GuildMemberRoleManager {
   constructor(readonly member: GuildMember) {}
   get guild() {
@@ -515,7 +515,7 @@ export class GuildMemberRoleManager {
 
 /**
  * The 2.1.0 `member.roles` array of role ids, which also answers
- * discord.js's `member.roles.cache`, `.add()`, `.remove()` and `.highest`
+ * `member.roles.cache`, `.add()`, `.remove()` and `.highest`
  */
 export class RoleIdList extends Array<string> {
   declare private _manager: GuildMemberRoleManager;
@@ -1110,7 +1110,7 @@ export class GuildRoleManager {
         );
     }
   }
-  /** The server's default permissions, as discord.js's @everyone role */
+  /** The server's default permissions, as an @everyone role */
   get everyone(): Role {
     return this.cache.get(this.guild.id)!;
   }
