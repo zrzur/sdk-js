@@ -243,7 +243,7 @@ test("clearing every reaction emits messageReactionRemoveAll", async () => {
   client.destroy();
 });
 
-test("Discord features Zrzur lacks are also emitted as warn", async () => {
+test("unsupported options are also emitted as warn", async () => {
   const { client } = await startBot();
   const { resetUnsupportedWarnings } = await import("../../lib/bot/index.js");
   const original = process.emitWarning;

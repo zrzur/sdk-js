@@ -1,8 +1,8 @@
-// Welcome messages, reaction roles and a message filter, discord.js style.
+// Welcome messages, reaction roles and a message filter, with the Client API.
 // Needs the GuildMembers and MessageContent intents (privileged: switch them
 // on for the bot in the developer portal).
 //
-//   ZRZUR_BOT_TOKEN=... ROLES_MESSAGE_ID=... node examples/discordjs/community.mjs
+//   ZRZUR_BOT_TOKEN=... ROLES_MESSAGE_ID=... node examples/client/community.mjs
 
 import { Client, Events, GatewayIntentBits, PermissionFlagsBits } from "@zrzur/sdk/bot";
 

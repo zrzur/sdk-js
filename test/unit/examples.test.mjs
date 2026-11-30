@@ -9,7 +9,7 @@ const entries = {
   "@zrzur/sdk/bot": await import("../../lib/bot/index.js"),
 };
 
-const dirs = ["../../examples/", "../../examples/discordjs/"];
+const dirs = ["../../examples/", "../../examples/client/"];
 
 test("examples import names that exist", () => {
   let checked = 0;

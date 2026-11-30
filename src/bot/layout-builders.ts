@@ -1,5 +1,5 @@
 /**
- * Builders for layout blocks (discord.js's "Components V2") and for the
+ * Builders for layout blocks and for the
  * newer form fields: containers, sections, separators, galleries, files,
  * thumbnails, check boxes, radio groups and file uploads.
  *

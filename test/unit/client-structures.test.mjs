@@ -1,4 +1,4 @@
-// discord.js-style structures, caches and events, against a fake Zrzur
+// Structures, caches and events, against a fake Zrzur
 // whose API is checked against the OpenAPI document.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -143,7 +143,7 @@ test("guild channels, categories and parents", async () => {
   client.destroy();
 });
 
-test("roles: discord.js positions from Zrzur ranks, @everyone from the default permissions", async () => {
+test("roles: positions from Zrzur ranks, @everyone from the default permissions", async () => {
   const { client } = await startBot();
   const guild = client.guilds.cache.get(SERVER);
   const mods = guild.roles.cache.get(MOD_ROLE);
@@ -179,7 +179,7 @@ test("members: roles (an id array that is also a manager), permissions and rank 
   assert.deepEqual([...sami.roles], [MEMBER_ROLE]);
   assert.ok(sami.roles.includes(MEMBER_ROLE));
   assert.ok(sami.roles.cache.has(MEMBER_ROLE));
-  assert.ok(sami.roles.cache.has(SERVER), "the cache includes @everyone, as in discord.js");
+  assert.ok(sami.roles.cache.has(SERVER), "the cache includes @everyone");
   assert.equal(sami.roles.highest.id, MEMBER_ROLE);
   assert.equal(JSON.stringify(sami.roles), JSON.stringify([MEMBER_ROLE]));
   assert.ok(sami.permissions.has(PermissionFlagsBits.SendMessages));
@@ -237,7 +237,7 @@ test("member moderation goes to Zrzur's routes with the audit-log reason", async
   client.destroy();
 });
 
-test("channel.send takes discord.js options and returns a Message", async () => {
+test("channel.send takes message options and returns a Message", async () => {
   const { client, fetch } = await startBot({
     routes: { [`POST /channels/${GENERAL}/messages`]: (call) => sentMessage({ content: call.body.content, embeds: call.body.embeds }) },
   });
@@ -322,7 +322,7 @@ test("message.reply, edit, react, pin, delete and fetchReference", async () => {
   client.destroy();
 });
 
-test("messageCreate gives mentions, attachments and embeds in discord.js's shape", async () => {
+test("messageCreate gives mentions, attachments and embeds as structures", async () => {
   const { client, push } = await startBot();
   let message;
   client.on("messageCreate", (m) => (message = m));

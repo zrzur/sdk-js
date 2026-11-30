@@ -101,7 +101,7 @@ test("setActivity sends one SetActivity message", async () => {
 test("the bot library has no way to set a person's activity", async () => {
   const bot = await import("../../lib/bot/index.js");
   for (const value of Object.values(bot)) {
-    // discord.js's ClientUser.setActivity sets the bot's own status text
+    // ClientUser.setActivity sets the bot's own status text
     // (PATCH /users/@me), never a person's rich presence
     if (value === bot.ClientUser) continue;
     if (typeof value === "function" && value.prototype) {

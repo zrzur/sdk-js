@@ -8,7 +8,7 @@ This tutorial builds one bot with moderation and utility features:
 - a welcome message when someone joins;
 - reaction roles: react to get a role, remove the reaction to lose it.
 
-It uses the discord.js-style API only. Every call on this page exists in
+It uses the `Client` API only. Every call on this page exists in
 `@zrzur/sdk/bot` 2.2.0.
 
 ## 0. Before you start
@@ -236,7 +236,7 @@ async function ban(interaction) {
 What happens here:
 
 - `interaction.memberPermissions` is what Zrzur computed for the user in this channel.
-- `roles.highest.comparePositionTo()` compares roles in discord.js's order. On Zrzur a lower rank number is a higher role; the SDK turns ranks into positions for you.
+- `roles.highest.comparePositionTo()` compares role positions, where a larger position is higher. On Zrzur a lower rank number is a higher role; the SDK turns ranks into positions for you.
 - `fetchMe()` makes sure the bot's own member is cached, so `target.bannable` can compare the bot's rank and permissions.
 - `awaitMessageComponent` waits for the first matching click on that message. The filter ignores clicks by anyone else.
 - `target.ban({ reason })` stores the reason with the ban and writes it to the audit log.
@@ -388,7 +388,7 @@ Notes:
 - `${role}` writes Zrzur's role mention, `<%id>`.
 - `message.react()` resolves with a `MessageReaction`. Its `emojiId` is the Unicode emoji or the custom emoji id, the same value the reaction events carry. Comparing it works for both kinds of emoji.
 - The bot's own reaction also fires `messageReactionAdd`. `user.bot` skips it.
-- `member.roles.add()` needs `AssignRoles` on Zrzur (discord.js's `ManageRoles` covers it on Discord), and the member must rank below the bot.
+- `member.roles.add()` needs `AssignRoles` (`ManageRoles` alone does not cover it), and the member must rank below the bot.
 
 ## 10. Log in
 
@@ -416,9 +416,9 @@ node bot.mjs
 - Store reaction roles in a database and load them at start.
 - Move to HTTP interactions with `client.listen()` ([Interactions](interactions.md#interactions-over-http)).
 
-## Differences from Discord
+## Zrzur specifics
 
-- Giving roles needs `AssignRoles`, not `ManageRoles`.
+- Giving roles needs `AssignRoles`; `ManageRoles` alone is not enough.
 - `withResponse` waits for the message on the gateway; it needs `GuildMessages`, and is `null` for private answers.
 - The form wait is not tied to the command: filter by custom id and user.
 - Role mentions are `<%id>`.

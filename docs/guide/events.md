@@ -16,14 +16,14 @@ client.on(Events.MessageCreate, async (message) => {
 `listenerCount(event)` work as on an `EventEmitter`.
 
 For each gateway packet the client first updates its caches. Then it emits
-the discord.js event with structures (`Message`, `GuildMember`, …).
+the event with structures (`Message`, `GuildMember`, …).
 
 ## Events the client emits
 
 | `Events` name | Event string | Listener arguments | From the Zrzur packet |
 |---|---|---|---|
 | `ClientReady` | `clientReady` | `client` | `Ready` (first time only) |
-| `Ready` | `ready` | `client` | `Ready` (first time only; discord.js's old name) |
+| `Ready` | `ready` | `client` | `Ready` (first time only; older name of `clientReady`) |
 | `ShardReady` | `shardReady` | `0, undefined` | every `Ready`, including after a reconnect without resume |
 | `ShardResume` | `shardResume` | `0, 0` | `Resumed` |
 | `ShardDisconnect` | `shardDisconnect` | `{ code, reason }, 0` | the connection closed |
@@ -71,7 +71,7 @@ the discord.js event with structures (`Message`, `GuildMember`, …).
 
 Notes:
 
-- `messageCreate` includes the bot's own messages, as in discord.js. Check `message.author.bot` or `message.author.id === client.user.id`.
+- `messageCreate` includes the bot's own messages. Check `message.author.bot` or `message.author.id === client.user.id`.
 - When an object is not cached, the "old" value of an update event is a partial (`message.partial` is `true`). Call `await old.fetch()` if you need it, or just use the new value.
 - `guildMemberUpdate` passes the same member twice when the member was not cached.
 - `guildMemberAdd` waits for the new member's user to be fetched, so `member.user` is complete.
@@ -117,7 +117,7 @@ one does not throw. The first time, the SDK warns once with
 
 ## The 2.1.0 packet events
 
-The raw packets are still emitted, unchanged, after the discord.js events.
+The raw packets are still emitted, unchanged, after the events above.
 Their names are PascalCase, so they never clash:
 
 ```js
@@ -154,7 +154,7 @@ const client = new Client({
   },
 });
 
-// or, discord.js style (used only when there is no onError)
+// or the error event (used only when there is no onError)
 client.on(Events.Error, (error) => console.error(error));
 ```
 
@@ -166,7 +166,7 @@ Collectors send errors from their `collect`, `end` and `ignore` listeners
 to the same place. A collector `filter` that throws emits the collector's
 `error` event; with no listener there, it also goes to the same place.
 
-## Differences from Discord
+## Zrzur specifics
 
 - No invite, unban, pin, audit-log, automod, sticker, stage, thread-member or entitlement events. See the table above.
 - `warn`, `debug`, `shardError`, `invalidated`, `guildAvailable` and `messageReactionRemoveAll` are never emitted.

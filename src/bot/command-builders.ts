@@ -2,7 +2,7 @@
  * Command builders. `SlashCommandBuilder` takes both styles:
  *
  * ```ts
- * // discord.js
+ * // builder style
  * new SlashCommandBuilder()
  *   .setName("ban")
  *   .setDescription("Ban a member")
@@ -29,7 +29,7 @@ import type {
 } from "./types.js";
 import { warnUnsupported } from "./unsupported.js";
 
-/** discord.js's `ApplicationCommandType`, with Zrzur's wire names as values */
+/** `ApplicationCommandType`, with Zrzur's wire names as values */
 export const ApplicationCommandType = {
   ChatInput: "ChatInput",
   User: "User",
@@ -38,7 +38,7 @@ export const ApplicationCommandType = {
 export type ApplicationCommandType =
   (typeof ApplicationCommandType)[keyof typeof ApplicationCommandType];
 
-/** discord.js's `ApplicationCommandOptionType`, with Zrzur's wire names as values */
+/** `ApplicationCommandOptionType`, with Zrzur's wire names as values */
 export const ApplicationCommandOptionType = {
   Subcommand: "SubCommand",
   SubcommandGroup: "SubCommandGroup",
@@ -55,7 +55,7 @@ export const ApplicationCommandOptionType = {
 export type ApplicationCommandOptionType =
   (typeof ApplicationCommandOptionType)[keyof typeof ApplicationCommandOptionType];
 
-/** discord.js's numbers for the same types, for JSON copied from Discord */
+/** Numeric option types, accepted and turned into Zrzur's names */
 const OPTION_TYPE_NUMBERS: Record<number, OptionType> = {
   1: "SubCommand",
   2: "SubCommandGroup",
@@ -555,7 +555,7 @@ export class SlashCommandSubcommandGroupBuilder {
   }
 }
 
-/** Builds a slash command, in the discord.js style or the short one */
+/** Builds a slash command, in the builder style or the short one */
 export class SlashCommandBuilder extends OptionsHolder {
   protected readonly definition: CommandDefinition;
 
@@ -813,7 +813,7 @@ export function contextCommand(
 
 /**
  * A command in Zrzur's JSON, from a builder or from a plain object. Plain
- * objects copied from Discord are fixed up: numeric types become Zrzur's
+ * objects in other shapes are fixed up: numeric types become Zrzur's
  * names, bigint permissions numbers; `dm_permission`, `contexts` and
  * `integration_types` (which Zrzur lacks) are dropped with a warning.
  */

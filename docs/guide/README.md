@@ -1,18 +1,15 @@
 # @zrzur/sdk bot guide
 
-This guide covers `@zrzur/sdk/bot`, version 2.2.0. Version 2.2.0 adds an API
-that works like discord.js v14. Every 2.1.0 API still works. Most discord.js
-bots run after you change one line:
+This guide covers `@zrzur/sdk/bot`, version 2.2.0. Version 2.2.0 adds the
+bot `Client` with its events, structures, builders and managers. Every 2.1.0
+API still works.
 
 ```js
-// before
-import { Client, GatewayIntentBits } from "discord.js";
-// after
 import { Client, GatewayIntentBits } from "@zrzur/sdk/bot";
 ```
 
-Zrzur is not Discord. Each page ends with a "Differences from Discord"
-section. It lists what Zrzur lacks or does another way.
+Each page ends with a "Zrzur specifics" section. It lists the options Zrzur
+does not have and the places where Zrzur works in its own way.
 
 ## Pages
 
@@ -35,9 +32,9 @@ section. It lists what Zrzur lacks or does another way.
 
 ## Words used in this guide
 
-| discord.js word | Zrzur word |
+| Word in the API | What it is on Zrzur |
 |---|---|
 | guild | server |
-| snowflake | ULID (a 26-character id, such as `01J9ZX3K4M5N6P7Q8R9S0T1V2W`) |
+| id | ULID (a 26-character id, such as `01J9ZX3K4M5N6P7Q8R9S0T1V2W`) |
 | role position | role rank (a lower rank number is a higher role) |
 | category channel | server category (not a channel on Zrzur) |

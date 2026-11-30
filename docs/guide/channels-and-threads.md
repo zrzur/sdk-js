@@ -177,12 +177,12 @@ whose code is `RESTJSONErrorCodes.CannotSendMessagesToThisUser`
 2.1.0 short forms: `client.users.openDM(userId)` and
 `client.users.sendDM(userId, message)`.
 
-## Differences from Discord
+## Zrzur specifics
 
 - Categories are part of the server, not channels. They have no member overrides. Deleting one keeps its channels.
 - Only text, voice and forum channels and categories. No announcement-following, stage or media channels.
 - Channel positions are read only.
-- No private threads: `threads.create({ type: 12 })` (discord.js's `PrivateThread`) throws.
+- No private threads: `threads.create({ type: 12 })` (the private thread type) throws.
 - Threads don't archive on their own. `autoArchiveDuration` is accepted, warns once and does nothing.
 - Threads have no member list.
 - Voice has no bitrate or region.

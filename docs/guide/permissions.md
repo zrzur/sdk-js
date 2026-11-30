@@ -1,9 +1,8 @@
 # Permissions
 
-Zrzur's permissions are one 64-bit field, like Discord's. The bits are
-different. `PermissionFlagsBits` uses discord.js's names with Zrzur's bits,
-so code that uses the names works unchanged. A number copied from Discord
-means something else on Zrzur. Always use the names.
+Zrzur's permissions are one 64-bit field. `PermissionFlagsBits` names each
+bit. Always use the names, not numbers: a number written for another
+permission scheme means something else on Zrzur.
 
 ```js
 import { PermissionFlagsBits } from "@zrzur/sdk/bot";
@@ -17,7 +16,7 @@ if (member.permissions.has(PermissionFlagsBits.BanMembers)) {
 
 Values are bigints (`1n << bit`).
 
-| discord.js name | Zrzur permission | Bit |
+| `PermissionFlagsBits` name | Zrzur permission | Bit |
 |---|---|---|
 | `ManageChannels` | ManageChannel | 0 |
 | `ManageGuild` | ManageServer | 1 |
@@ -56,12 +55,12 @@ Values are bigints (`1n << bit`).
 | `ManageEvents` | ManageEvents | 49 |
 | `CreateEvents` | ManageEvents | 49 |
 
-### Zrzur-only flags
+### More flags
 
 | Name | Bit | What it allows |
 |---|---|---|
 | `ManagePermissions` | 2 | Change permissions of servers and channels. |
-| `AssignRoles` | 9 | Give roles to members below you. On Discord this is part of Manage Roles. |
+| `AssignRoles` | 9 | Give roles to members below you. `ManageRoles` does not include it. |
 | `ChangeAvatar` | 12 | Change your own server avatar. |
 | `RemoveAvatars` | 13 | Remove others' server avatars. |
 | `Masquerade` | 28 | Post under another name and avatar. |
@@ -72,7 +71,7 @@ Values are bigints (`1n << bit`).
 | `CreateForumPosts` | 45 | Start posts in forums. |
 | `ManageSoundboard` | 48 | Add, change and remove soundboard sounds. |
 
-### Discord flags Zrzur does not have
+### Flags Zrzur does not have
 
 These are not in `PermissionFlagsBits`. Passing one by name to
 `PermissionsBitField` (or to `permissionOverwrites.edit`) throws a
@@ -232,13 +231,13 @@ await everyone.setPermissions(PermissionsBitField.Default); // changes the serve
 `everyone.edit()` only changes permissions; other changes are ignored. It
 can't be deleted.
 
-## Differences from Discord
+## Zrzur specifics
 
-- Different bits. A Discord permission number means another permission on Zrzur.
+- Zrzur's own bits. Use the names; a permission number from elsewhere means another permission on Zrzur.
 - Roles can deny server-wide, not only allow (`role.deniedPermissions`).
-- Giving roles to members is `AssignRoles`, not `ManageRoles`.
+- Giving roles to members is `AssignRoles`, separate from `ManageRoles`.
 - `ManageThreads` and `PinMessages` are Manage Messages. `CreateEvents` is Manage Events. `Stream` is Video.
 - A server mute and deafen change server-wide permissions.
-- Sixteen Discord flags do not exist (see above) and throw.
+- Sixteen flag names do not exist on Zrzur (see above) and throw.
 - `@everyone` is the server's default permissions, not a role.
 - Masquerade is never given to bots by the server default.

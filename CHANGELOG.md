@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-### 2.2.0: discord.js-compatible bots (2026-11-30)
+### 2.2.0: the bot `Client` (2026-11-30)
 
-`@zrzur/sdk/bot` now follows discord.js v14, so a discord.js bot runs on Zrzur after changing its import. It is additive: every 2.1.0 API keeps working unchanged, and nothing is deprecated. See `docs/porting-from-discord-js.md`, `docs/migration-2.2.md` and the guide in `docs/guide/`.
+`@zrzur/sdk/bot` gains a full bot client: `Client` with intents, events, structures, managers and caches, plus builders, `REST` and `Routes`, permissions and collectors. It is additive: every 2.1.0 API keeps working unchanged, and nothing is deprecated. See `docs/migration-2.2.md` and the guide in `docs/guide/`.
 
 - **Client.**
   - New options: `intents` (`GatewayIntentBits`, names or numbers), `presence`, `partials` (accepted), `messageCacheSize`, `cdnUrl`, `rest`.
@@ -21,7 +21,7 @@
   - Managers with caches: `guild.members`, `roles`, `channels`, `bans`, `emojis`, `invites`, `commands`; `channel.messages`, `threads`, `permissionOverwrites`; `member.roles`; `message.reactions`.
   - Role positions come from Zrzur's ranks; `guild.roles.everyone` is the server's default permissions.
 - **Messages.**
-  - `channel.send` and `message.reply`/`edit` take discord.js options: `content`, `embeds` (builders or Discord JSON), `components`, `files` (`AttachmentBuilder`, bytes, paths, URLs; `attachment://` in embeds and blocks), `reply`, `flags`, `poll`, Zrzur's `masquerade`.
+  - `channel.send` and `message.reply`/`edit` take message options: `content`, `embeds` (builders or embed JSON), `components`, `files` (`AttachmentBuilder`, bytes, paths, URLs; `attachment://` in embeds and blocks), `reply`, `flags`, `poll`, Zrzur's `masquerade`.
   - `allowedMentions.repliedUser` decides the reply ping. The other `allowedMentions` options, `tts` and `stickers` warn once.
 - **Interactions.**
   - `interaction.options`: `getString`, `getUser`, `getMember`, `getChannel`, `getRole`, `getMentionable`, `getAttachment`, `getSubcommand`, `getSubcommandGroup`, `getFocused`, and the rest.
@@ -31,24 +31,24 @@
   - `memberPermissions` and `appPermissions` are bit fields that stay numbers in arithmetic and JSON.
   - Files in an answer throw a clear error: Zrzur's answers carry none.
 - **Builders.**
-  - `SlashCommandBuilder` takes the discord.js chain (`setName`, `addStringOption(o => …)`, `addSubcommand`, `setDefaultMemberPermissions`) as well as the short form, with the same JSON.
-  - New: option builder classes, `ContextMenuCommandBuilder`, `ApplicationCommandType`, `ApplicationCommandOptionType`, and `toCommandJSON`, which fixes command JSON copied from Discord.
+  - `SlashCommandBuilder` takes the setter chain (`setName`, `addStringOption(o => …)`, `addSubcommand`, `setDefaultMemberPermissions`) as well as the short form, with the same JSON.
+  - New: option builder classes, `ContextMenuCommandBuilder`, `ApplicationCommandType`, `ApplicationCommandOptionType`, and `toCommandJSON`, which normalizes plain command JSON (numeric types, bigint permissions).
   - `setContexts`, `setIntegrationTypes` and `setDMPermission` warn once and send nothing.
-  - `EmbedBuilder` gains the discord.js setters, `.data`, `from` and `Colors`.
+  - `EmbedBuilder` gains the long setters (`setTitle`, `setDescription`, …), `.data`, `from` and `Colors`.
   - Layout builders: `ContainerBuilder`, `SectionBuilder`, `SeparatorBuilder`, `MediaGalleryBuilder`, `FileBuilder`, `ThumbnailBuilder`. Form fields: `CheckboxBuilder`, `CheckboxGroupBuilder`, `RadioGroupBuilder`, `FileUploadBuilder`.
   - `MessageFlags.IsComponentsV2` is accepted. `ChannelType` lists every kind.
 - **REST.**
   - `new REST().setToken(token)` and `rest.get`/`post`/`put`/`patch`/`delete(route, { body, files, query, reason, headers, auth })`. `client.rest` is one, and the 2.1.0 form still works.
-  - `Routes` has discord.js's names with Zrzur's paths.
+  - `Routes` has named helpers for Zrzur's paths.
   - `RESTEvents.RateLimited`.
-  - `DiscordAPIError` (alias of `ApiError`), `error.code`, and `RESTJSONErrorCodes` mapped to Zrzur's error types.
+  - `ApiError` from `@zrzur/sdk/bot`, `error.code`, and `RESTJSONErrorCodes` mapped to Zrzur's error types.
 - **Permissions and intents.**
-  - `PermissionFlagsBits` and `GatewayIntentBits` have discord.js's names and Zrzur's bits.
+  - `PermissionFlagsBits` and `GatewayIntentBits`: named flags with Zrzur's bits.
   - `PermissionsBitField` and `IntentsBitField`.
-  - Discord-only names throw an error that says what to use; Discord intent numbers are refused.
+  - Permission and intent names Zrzur does not have throw an error that says what to use; intent numbers with bits Zrzur does not use are refused.
 - **Also new:** `Collection`, message and reaction collectors, formatters (`bold`, `userMention`, `roleMention` writing `<%id>`, `time`, …) and `ActivityType`.
 - **TypeScript only.** In `@zrzur/sdk/bot` the names `Message`, `User`, `Role` and `Webhook` are now the classes. The API types are `APIMessage`, `APIUser`, `APIRole` and `APIWebhook`.
-- **Docs.** The README is in English and follows discord.js's npm page. New: a guide, a porting guide and a migration guide. The user-facing strings in the examples are in English, and there are discord.js-style examples in `examples/discordjs/`.
+- **Docs.** The README is in English. New: a guide and a migration guide. The user-facing strings in the examples are in English, and there are `Client` examples in `examples/client/`.
 - **Tests.** The new tests run against a fake Zrzur whose routes and body fields are checked against the OpenAPI document. A 2.1.0 bot is tested unchanged.
 
 ### Contract regenerated from backend 26.3.0-beta.6 (2026-11-23)
@@ -159,7 +159,7 @@ Added:
 - Message forwarding: `Message.forward(target, note?)` (`POST /channels/{target}/messages/forward`), `Message.forwarded` (type `MessageForward`: message, `sent_at`, note; channel and server only for server channels whose message was not masqueraded), `features.forwarding` in the root config, error code `ForwardMatureContent`.
 - Gateway resume: `new Gateway({ resume: true })` asks for a resumable session, tracks `seq` (`gateway.seq`) and the `session_id` of `Ready` (`gateway.sessionId`), and after a drop sends `Resume` first: the missed events come again, then `Resumed`. When the server answers `InvalidSession` it authenticates anew on the same socket (the event is passed on, so the caller knows to catch up). Bots (`@zrzur/sdk/bot`) resume by default; the app's client does not ask for it. Protocol types `Resume`, `Resumed`, `InvalidSession`, `Authenticate.resumable`, `Ready.session_id`.
 - Rate limits: a route whose bucket the server reported empty (`X-RateLimit-Remaining: 0`) waits for its reset before the next request instead of drawing a 429 (one entry per route shape, at most 256), and a 429 without readable headers takes `retry_after` and `global` from the body.
-- Message flags are bit positions, as the server stores them: bots send silent messages as `flags: 2` (`1 << 1`; was `1`, which the server ignored), and `Message.mentioned` in the app's client tests `1 << MessageFlags.MentionsEveryone` / `MentionsOnline` (it read a silent message as a mention). Webhook `send` keeps the Discord-style 4096, which the webhook route maps.
+- Message flags are bit positions, as the server stores them: bots send silent messages as `flags: 2` (`1 << 1`; was `1`, which the server ignored), and `Message.mentioned` in the app's client tests `1 << MessageFlags.MentionsEveryone` / `MentionsOnline` (it read a silent message as a mention). Webhook `send` keeps the 4096 flag, which the webhook route maps.
 - Gateway: an `Error` `MissingIntent` stops reconnecting and waits for the server's 4014 close, so bots get `DisallowedIntents` (before, the error closed the socket first and the bot retried for ever). A passing error such as `InternalError` keeps the session to resume. The bot client passes gateway errors to `onError` instead of throwing.
 - `PublicBot.defaultPermissions`, `privacyPolicyUrl`, `termsOfServiceUrl`, `verified`, `creator`, `serverCount` (`creator` only when the owner turned on `Bot.show_creator`, never with an id; `DataEditBot.show_creator`); `User.verifiedBot`. Routes and types for command permissions (`CommandPermission`, `CommandPermissions`, `DataEditCommandPermissions`, audit action `CommandPermissionsUpdate` with `before`/`after`), `GET /servers/{server_id}/applications/{application_id}/commands`, `GET /bots/{target}/commands` and `?channel=` on `GET /servers/{server_id}/commands` (snapshot edited by hand, to be re-exported).
 - `Permission.Administrator` (bit 46): every right in every channel of the server, whatever the channels' overrides say. `serverChannelPermission()` and the Solid calculator give an administrator `GrantAllSafe` (also in a timeout); only the server default and roles can give it, never a channel override.

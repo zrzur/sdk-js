@@ -1,5 +1,5 @@
 /**
- * `interaction.options`: discord.js's `CommandInteractionOptionResolver`
+ * `interaction.options`: a `CommandInteractionOptionResolver`
  * over Zrzur's command options.
  */
 import type * as APITypes from "../api/types.js";
@@ -55,7 +55,7 @@ export class ResolvedData {
 }
 
 /**
- * A member from an interaction: discord.js's `GuildMember` with the API's
+ * A member from an interaction: a `GuildMember` with the API's
  * fields on it as 2.1.0 gave them (`roles` is still the array of ids, and
  * also has `.cache`, `.add()`, `.remove()`)
  */

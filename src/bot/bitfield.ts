@@ -1,12 +1,10 @@
 /**
- * Bit fields in the discord.js style: `PermissionsBitField`,
- * `PermissionFlagsBits`, `IntentsBitField` and `GatewayIntentBits`.
+ * Bit fields: `PermissionsBitField`, `PermissionFlagsBits`,
+ * `IntentsBitField` and `GatewayIntentBits`.
  *
- * The names are discord.js's, the values are Zrzur's: Zrzur numbers its
- * permissions and intents differently from Discord, so code that uses the
- * names (`PermissionFlagsBits.BanMembers`) works unchanged, while a number
- * copied from Discord would mean something else. Names Discord has and
- * Zrzur doesn't are left out; passing one by name throws an error that
+ * The values are Zrzur's bits. Code should use the names
+ * (`PermissionFlagsBits.BanMembers`) rather than hard-coded numbers. Some
+ * names Zrzur doesn't support; passing one by name throws an error that
  * says what to use instead.
  */
 import { Intents } from "../core/Gateway.js";
@@ -23,7 +21,7 @@ export type BitFieldResolvable<
   | { bitfield: Bits }
   | readonly BitFieldResolvable<Name, Bits>[];
 
-/** Discord flags Zrzur doesn't have, with what to use instead */
+/** Permission names Zrzur doesn't have, with what to use instead */
 export const UNSUPPORTED_PERMISSIONS: Readonly<Record<string, string>> = {
   SendTTSMessages: "Zrzur has no text-to-speech messages",
   PrioritySpeaker: "Zrzur has no priority speaker",
@@ -46,7 +44,7 @@ export const UNSUPPORTED_PERMISSIONS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Permission flags under discord.js names, with Zrzur's bits.
+ * Permission flags by name, with Zrzur's bits.
  *
  * Several names have a Zrzur name of their own (`ManageGuild` is Zrzur's
  * Manage Server). `ManageThreads` and `PinMessages` are Manage Messages,
@@ -116,7 +114,7 @@ export type PermissionResolvable = BitFieldResolvable<
   bigint
 >;
 
-/** Discord intents Zrzur doesn't have */
+/** Intent names Zrzur doesn't have */
 export const UNSUPPORTED_INTENTS: Readonly<Record<string, string>> = {
   AutoModerationConfiguration:
     "Zrzur sends no automod gateway events (rules are REST only)",
@@ -124,8 +122,8 @@ export const UNSUPPORTED_INTENTS: Readonly<Record<string, string>> = {
 };
 
 /**
- * Gateway intents under discord.js names, with Zrzur's bits. Zrzur has
- * fewer intents than Discord, so some names share a bit: `Guilds`,
+ * Gateway intents by name, with Zrzur's bits. Several names share a
+ * bit: `Guilds`,
  * `GuildModeration`, `GuildExpressions`, `GuildWebhooks`, `GuildInvites`,
  * `GuildIntegrations` and `GuildScheduledEvents` are all Zrzur's Servers
  * intent. `MessageContent`, `GuildMembers` and `GuildPresences` are
@@ -134,10 +132,10 @@ export const UNSUPPORTED_INTENTS: Readonly<Record<string, string>> = {
 export const GatewayIntentBits = Object.freeze({
   Guilds: Intents.Servers,
   GuildModeration: Intents.Servers,
-  /** @deprecated discord.js's old name of `GuildModeration` */
+  /** @deprecated Old name of `GuildModeration` */
   GuildBans: Intents.Servers,
   GuildExpressions: Intents.Servers,
-  /** @deprecated discord.js's old name of `GuildExpressions` */
+  /** @deprecated Old name of `GuildExpressions` */
   GuildEmojisAndStickers: Intents.Servers,
   GuildIntegrations: Intents.Servers,
   GuildWebhooks: Intents.Servers,
@@ -177,7 +175,7 @@ const andNot = <T extends number | bigint>(a: T, b: T): T =>
     ? a & ~(b as bigint)
     : (a as number) & ~(b as number)) as T;
 
-/** A bit field (`has`, `add`, `toArray`, …), as in discord.js */
+/** A bit field (`has`, `add`, `toArray`, …) */
 export class BitField<Name extends string, Bits extends number | bigint> {
   /** The bits by name; set by subclasses */
   static Flags: Record<string, number | bigint> = {};
@@ -332,7 +330,7 @@ export class BitField<Name extends string, Bits extends number | bigint> {
 
 /**
  * Permissions as a bit field. `has` and `any` count Administrator as every
- * permission, unless the second argument is `false`, as in discord.js.
+ * permission, unless the second argument is `false`.
  */
 export class PermissionsBitField extends BitField<PermissionsString, bigint> {
   static override Flags: typeof PermissionFlagsBits = PermissionFlagsBits;
@@ -391,7 +389,7 @@ export class IntentsBitField extends BitField<GatewayIntentsString, number> {
   static override resolve(intents?: unknown): number {
     if (typeof intents === "number" && intents & ~ZRZUR_INTENT_MASK) {
       throw new RangeError(
-        `Intents ${intents} has bits Zrzur doesn't use. Name intents (GatewayIntentBits.Guilds, …) instead of copying numbers from Discord.`,
+        `Intents ${intents} has bits Zrzur doesn't use. Name intents (GatewayIntentBits.Guilds, …) instead of numbers.`,
       );
     }
     return super.resolve(intents ?? 0) as number;

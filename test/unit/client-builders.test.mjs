@@ -1,4 +1,4 @@
-// discord.js-style builders: commands, embeds, layout blocks, form fields.
+// Builders: commands, embeds, layout blocks, form fields.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -56,7 +56,7 @@ function captureWarnings(run) {
 
 // --- commands ----------------------------------------------------------------
 
-test("the discord.js style and the short style give the same command", () => {
+test("the builder style and the short style give the same command", () => {
   const long = new SlashCommandBuilder()
     .setName("ban")
     .setDescription("Ban a member")
@@ -223,7 +223,7 @@ test("context menu commands", () => {
   assert.deepEqual(contextCommand("Message", "Quote"), { type: "Message", name: "Quote", name_localizations: undefined });
 });
 
-test("command JSON copied from Discord is fixed up", () => {
+test("command JSON with numeric types is fixed up", () => {
   let json;
   const warnings = captureWarnings(() => {
     json = toCommandJSON({
@@ -253,7 +253,7 @@ test("command JSON copied from Discord is fixed up", () => {
 
 // --- embeds ------------------------------------------------------------------
 
-test("EmbedBuilder takes discord.js's setters", () => {
+test("EmbedBuilder takes the set* setters", () => {
   const time = new Date("2026-01-01T00:00:00Z");
   const json = new EmbedBuilder()
     .setTitle("Welcome")
@@ -306,8 +306,8 @@ test("colours, null to clear, attachment images and field splicing", () => {
   assert.throws(() => new EmbedBuilder().setImage("ftp://x"), /http/);
 });
 
-test("EmbedBuilder.from reads Zrzur and Discord shapes, and .data shows the JSON", () => {
-  const discord = EmbedBuilder.from({
+test("EmbedBuilder.from reads Zrzur and nested shapes, and .data shows the JSON", () => {
+  const nested = EmbedBuilder.from({
     title: "T",
     color: 0xff0000,
     image: { url: "https://x.test/i.png" },
@@ -315,12 +315,12 @@ test("EmbedBuilder.from reads Zrzur and Discord shapes, and .data shows the JSON
     footer: { text: "F" },
     fields: [{ name: "n", value: "v" }],
   });
-  assert.equal(discord.data.colour, "#FF0000");
-  assert.equal(discord.data.image_url, "https://x.test/i.png");
-  assert.equal(discord.data.author.icon_url, "https://x.test/a.png");
-  const copy = EmbedBuilder.from(discord).setTitle("U");
+  assert.equal(nested.data.colour, "#FF0000");
+  assert.equal(nested.data.image_url, "https://x.test/i.png");
+  assert.equal(nested.data.author.icon_url, "https://x.test/a.png");
+  const copy = EmbedBuilder.from(nested).setTitle("U");
   assert.equal(copy.data.title, "U");
-  assert.equal(discord.data.title, "T");
+  assert.equal(nested.data.title, "T");
   // the 2.1.0 names still work
   assert.deepEqual(new EmbedBuilder().title("x").colour("red").toJSON(), { title: "x", colour: "red" });
 });
@@ -441,7 +441,7 @@ test("labels hold every kind of form field", () => {
   assert.throws(() => new CheckboxBuilder().toJSON(), /setCustomId/);
 });
 
-test("the deprecated discord.js modal form (rows of text inputs) still works", () => {
+test("the deprecated modal form (rows of text inputs) still works", () => {
   const modal = new ModalBuilder()
     .setCustomId("m")
     .setTitle("T")

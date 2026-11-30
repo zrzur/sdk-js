@@ -1,9 +1,9 @@
 /**
- * The client's own managers in the discord.js shape: `client.guilds`, and
+ * The client's own managers: `client.guilds`, and
  * caches on `client.channels`, `client.users` and `client.emojis`.
  *
  * `client.channels`, `client.users` and `client.emojis` keep every 2.1.0
- * method. Their `fetch` now gives the discord.js structure (`channel.send`,
+ * method. Their `fetch` now gives the structure (`channel.send`,
  * `user.send`) with the API's fields still on it, so code reading
  * `channel.channel_type` or `user._id` reads what it read before.
  */
@@ -70,7 +70,7 @@ export class GuildManager {
   }
 }
 
-/** `client.channels`: the 2.1.0 methods, plus discord.js's cache */
+/** `client.channels`: the 2.1.0 methods, plus a cache */
 export class ClientChannelManager extends ChannelManager {
   readonly cache = new Collection<string, Channel>();
   constructor(readonly client: Client) {
@@ -105,7 +105,7 @@ export class ClientChannelManager extends ChannelManager {
     );
   }
   /**
-   * The channel (discord.js's structure: `send`, `messages`, …) with the
+   * The channel (the structure: `send`, `messages`, …) with the
    * API's fields on it as in 2.1.0
    */
   override async fetch(
@@ -119,7 +119,7 @@ export class ClientChannelManager extends ChannelManager {
   }
 }
 
-/** `client.users`: the 2.1.0 methods, plus discord.js's cache */
+/** `client.users`: the 2.1.0 methods, plus a cache */
 export class ClientUserManager extends UserManager {
   readonly cache = new Collection<string, User>();
   constructor(readonly client: Client) {
@@ -168,7 +168,7 @@ export class ClientUserManager extends UserManager {
       bot: { owner: "" },
     } as APITypes.User);
   }
-  /** The user (discord.js's structure: `send`, `tag`, …) with the API's fields on it as in 2.1.0 */
+  /** The user (the structure: `send`, `tag`, …) with the API's fields on it as in 2.1.0 */
   override async fetch(
     userId: string,
     _options?: { force?: boolean; cache?: boolean },
@@ -189,7 +189,7 @@ export class ClientUserManager extends UserManager {
   }
 }
 
-/** `client.emojis`: the 2.1.0 methods, plus discord.js's cache */
+/** `client.emojis`: the 2.1.0 methods, plus a cache */
 export class ClientEmojiManager extends EmojiManager {
   readonly cache = new Collection<string, GuildEmoji>();
   constructor(readonly client: Client) {

@@ -100,8 +100,8 @@ it. Menus have `setRestrict` too.
 
 ## Layout blocks
 
-Layout blocks are discord.js's "Components V2". On Zrzur, text, embeds and
-blocks can be mixed in any message, so `MessageFlags.IsComponentsV2` is not
+Layout blocks arrange text, media, separators and buttons in a message. On
+Zrzur, text, embeds and blocks can be mixed in any message, so `MessageFlags.IsComponentsV2` is not
 needed. It is accepted and changes nothing.
 
 | Builder | Wire block | Methods |
@@ -257,7 +257,7 @@ await client.send(channelId, {
 });
 ```
 
-## Differences from Discord
+## Zrzur specifics
 
 - `MessageFlags.IsComponentsV2` is not needed and changes nothing.
 - Channel menus filter by text and voice only.

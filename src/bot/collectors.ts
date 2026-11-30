@@ -1,5 +1,5 @@
 /**
- * Message and reaction collectors in the discord.js shape:
+ * Message and reaction collectors:
  * `channel.createMessageCollector({ filter, time, max })`,
  * `channel.awaitMessages(...)`, `message.createReactionCollector(...)`,
  * `message.awaitReactions(...)`. Events: `collect`, `ignore`, `dispose`

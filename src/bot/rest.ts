@@ -1,5 +1,5 @@
 /**
- * `REST` and `Routes` in the discord.js style:
+ * `REST` and `Routes`:
  *
  * ```ts
  * const rest = new REST().setToken(process.env.ZRZUR_BOT_TOKEN);
@@ -8,7 +8,7 @@
  *
  * `REST` is the SDK's typed `API` client (rate limits, retries, errors),
  * so the old form `rest.put(path, body)` keeps working too. The second
- * argument is read the discord.js way when it holds `body`, `files`,
+ * argument is read as request data when it holds `body`, `files`,
  * `reason`, `headers`, `auth` or a `URLSearchParams` `query`, and nothing
  * else; no Zrzur route a bot may call takes a body shaped like that.
  *
@@ -30,7 +30,7 @@ import { resolve } from "./builders.js";
 import { toBlocks } from "./components.js";
 import { DEFAULT_API_URL } from "./defaults.js";
 
-/** A file to upload with a request, as in discord.js */
+/** A file to upload with a request */
 export interface RawFile {
   name: string;
   data: Blob | ArrayBuffer | Uint8Array | string;
@@ -62,14 +62,14 @@ const REQUEST_DATA_KEYS = new Set([
   "headers",
   "auth",
   "signal",
-  // discord.js options with no meaning here
+  // options with no meaning here
   "passThroughBody",
   "appendToFormData",
   "versioned",
   "authPrefix",
 ]);
 
-/** Whether `value` is discord.js `RequestData` rather than a Zrzur body */
+/** Whether `value` is `RequestData` rather than a Zrzur body */
 export function isRequestData(
   value: unknown,
   method?: string,
@@ -123,7 +123,7 @@ export const RESTEvents = {
   Debug: "restDebug",
 } as const;
 
-/** What a `rateLimited` listener receives (discord.js's `RateLimitData`) */
+/** What a `rateLimited` listener receives (`RateLimitData`) */
 export interface RateLimitData {
   method: string;
   url: string;
@@ -233,7 +233,7 @@ export class REST extends API {
       (listener as (...args: unknown[]) => unknown)(...args);
   }
 
-  /** discord.js's `rest.request({ fullRoute, method, ...data })` */
+  /** `rest.request({ fullRoute, method, ...data })` */
   request(
     options: RequestData & {
       fullRoute: string;
@@ -249,7 +249,7 @@ export class REST extends API {
     );
   }
 
-  // the typed signatures of `API` stay; the discord.js form goes through the same code
+  // the typed signatures of `API` stay; the `RequestData` form goes through the same code
   get<
     Path extends PickRoutes<"get">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<"get", Path>,
@@ -394,8 +394,8 @@ function normaliseBody(body: unknown): unknown {
 const enc = encodeURIComponent;
 
 /**
- * Paths of the Zrzur API under discord.js's `Routes` names. Discord's
- * "guild" is a Zrzur server. Routes Zrzur doesn't have are not here
+ * Paths of the Zrzur API under `Routes` names. A "guild" in these names
+ * is a Zrzur server. Routes Zrzur doesn't have are not here
  * (to open a DM use `Routes.userDM(userId)`, Zrzur's own route).
  */
 export const Routes = {
@@ -426,7 +426,7 @@ export const Routes = {
   // interactions
   interactionCallback: (interactionId: string, token: string) =>
     `/interactions/${interactionId}/${token}/callback` as const,
-  /** `messageId` "@original" is the first answer, as in discord.js */
+  /** `messageId` "@original" is the first answer */
   webhookMessage: (
     applicationIdOrInteraction: string,
     token: string,

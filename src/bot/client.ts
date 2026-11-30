@@ -28,7 +28,7 @@ import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
 import { InteractionCollectorError } from "./errors.js";
 import {
   type ClientEvents,
-  Events as DiscordEvents,
+  Events as EventNames,
   UNSUPPORTED_EVENTS,
   dispatch,
 } from "./events.js";
@@ -84,9 +84,9 @@ const reasonConfig = (reason?: string) =>
   reason
     ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
     : undefined;
-/** discord.js event names that go to `#eventListeners` */
-const DJS_EVENTS = new Set<string>(
-  Object.values(DiscordEvents).filter(
+/** Event names that go to `#eventListeners` */
+const STRUCTURE_EVENTS = new Set<string>(
+  Object.values(EventNames).filter(
     (name) => name !== "interactionCreate" && name !== "start",
   ),
 );
@@ -107,15 +107,15 @@ export interface BotOptions {
    * for the bot in the developer portal, or login fails.
    */
   intents?: IntentsResolvable | IntentsBitField;
-  /** Accepted for discord.js code: Zrzur sends whole objects, and uncached ones come as partials anyway */
+  /** Accepted and ignored: Zrzur sends whole objects, and uncached ones come as partials anyway */
   partials?: readonly unknown[];
   /** The presence to set once the bot is ready */
   presence?: PresenceData;
   /** File server of a self-hosted Zrzur (default https://cdn.zrzur.com), for links to files */
   cdnUrl?: string;
-  /** Messages kept per channel (default 200, as in discord.js) */
+  /** Messages kept per channel (default 200) */
   messageCacheSize?: number;
-  /** discord.js's REST options; `api` is the same as `apiUrl` */
+  /** REST options; `api` is the same as `apiUrl` */
   rest?: { api?: string; retries?: number; timeout?: number };
   /** Called when a handler throws or its promise rejects; defaults to console.error */
   onError?: (error: unknown, interaction?: Interaction) => void;
@@ -161,7 +161,7 @@ export interface SendOptions {
 }
 
 /**
- * A Zrzur bot, discord.js style: REST client, gateway connection, caches,
+ * A Zrzur bot: REST client, gateway connection, caches,
  * events with structures, and an interaction router.
  *
  * ```ts
@@ -179,7 +179,7 @@ export interface SendOptions {
 export class Client {
   /**
    * HTTP client of the API (typed routes, rate limits). Also takes the
-   * discord.js form: `client.rest.put(Routes.applicationCommands(id), { body })`.
+   * `Routes` form: `client.rest.put(Routes.applicationCommands(id), { body })`.
    */
   readonly rest: REST;
   readonly gateway: Gateway;
@@ -188,14 +188,14 @@ export class Client {
   /** Kick, ban, time out members and change their roles */
   readonly members: MemberManager;
   readonly roles: RoleManager;
-  /** Channels: the 2.1.0 methods, and discord.js's `cache` and `fetch` */
+  /** Channels: the 2.1.0 methods, and the `cache` and `fetch` */
   readonly channels: ClientChannelManager;
-  /** Users: fetch them and send direct messages; discord.js's `cache` too */
+  /** Users: fetch them and send direct messages; the `cache` too */
   readonly users: ClientUserManager;
   readonly servers: ServerManager;
-  /** Servers the bot is in, discord.js style (`client.guilds.cache`) */
+  /** Servers the bot is in (`client.guilds.cache`) */
   readonly guilds: GuildManager;
-  /** Custom emojis of servers: list, add, remove; discord.js's `cache` too */
+  /** Custom emojis of servers: list, add, remove; the `cache` too */
   readonly emojis: ClientEmojiManager;
   /** Tickets for voice channels */
   readonly voice: VoiceManager;
@@ -208,7 +208,7 @@ export class Client {
   /** Invites: create, look up, list, remove */
   readonly invites: InviteManager;
   /**
-   * The bot's own account after login: discord.js's `ClientUser`
+   * The bot's own account after login: a `ClientUser`
    * (`setPresence`, `tag`, …) with the API's fields on it as in 2.1.0
    */
   user?: ClientUser & User;
@@ -241,7 +241,7 @@ export class Client {
   #modals: [Matcher, Handler][] = [];
   #autocomplete = new Map<string, AutocompleteHandler>();
   #listeners = new Map<string, Set<(packet: BotPacket) => unknown>>();
-  /** discord.js-style events (`messageCreate`, …) */
+  /** Events with structures (`messageCreate`, …) */
   #eventListeners = new Map<string, Set<EventListener>>();
   /** `once` wrappers by event, then by the listener they wrap */
   #onceWrappers = new Map<string, Map<EventListener, EventListener>>();
@@ -322,7 +322,7 @@ export class Client {
       intents:
         options.intents === undefined
           ? undefined
-          : // interactions always arrive, as on Discord
+          : // interactions always arrive
             IntentsBitField.resolve(options.intents) |
             GatewayIntentBits.Interactions,
       WebSocket: options.WebSocket,
@@ -331,7 +331,7 @@ export class Client {
       resume: true,
     });
     this.#wire(this.gateway);
-    // Discord features Zrzur lacks are told as discord.js's "warn" too
+    // warnings about unsupported options are emitted as "warn" too
     this.#stopWarnings = onUnsupported((message) => this.emit("warn", message));
     this.messages = new MessageManager(this.rest);
     this.members = new MemberManager(this.rest);
@@ -373,7 +373,7 @@ export class Client {
       // the gateway gave up (e.g. a token refused again and again): a
       // login() still waiting for Ready fails instead of waiting for ever
       if (gateway.closed) {
-        // discord.js: the session can't be resumed and won't come back
+        // the session can't be resumed and won't come back
         if (this.readyAt) this.emit("invalidated");
         const last = gateway.lastError;
         const type =
@@ -540,7 +540,7 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
-    if (DJS_EVENTS.has(type)) {
+    if (STRUCTURE_EVENTS.has(type)) {
       let set = this.#eventListeners.get(type);
       if (!set) this.#eventListeners.set(type, (set = new Set()));
       set.add(listener as EventListener);
@@ -591,7 +591,7 @@ export class Client {
       wrappers!.delete(listener as EventListener);
       this.off(type as "start", wrapped as never);
     }
-    if (DJS_EVENTS.has(type)) {
+    if (STRUCTURE_EVENTS.has(type)) {
       this.#eventListeners.get(type)?.delete(listener as EventListener);
       return this;
     }
@@ -670,7 +670,7 @@ export class Client {
     );
   }
 
-  /** Emit a discord.js-style event to its listeners (as EventEmitter's `emit`) */
+  /** Emit an event to its listeners (as EventEmitter's `emit`) */
   emit(event: string, ...args: unknown[]) {
     const set = this.#eventListeners.get(event);
     if (!set?.size) return false;
@@ -746,7 +746,7 @@ export class Client {
       fetch: async () => this.application,
     };
   }
-  /** The bot's token (discord.js's `client.token`) */
+  /** The bot's token (`client.token`) */
   get token() {
     return this.#token ?? this.options.token ?? null;
   }
@@ -951,7 +951,7 @@ export class Client {
     this.#stopWarnings?.();
   }
 
-  // --- discord.js-style structures (used by them; not part of the public API) ---
+  // --- helpers for the structures (used by them; not part of the public API) ---
 
   #messageCollectors = new Set<MessageCollector>();
   #reactionCollectors = new Set<ReactionCollector>();
@@ -973,7 +973,7 @@ export class Client {
       : message;
   }
 
-  /** @internal Send a message from discord.js-style options */
+  /** @internal Send a message from message options */
   async _send(
     channelId: string,
     payload: MessagePayload,
@@ -994,7 +994,7 @@ export class Client {
     return message;
   }
 
-  /** @internal Edit a message from discord.js-style options */
+  /** @internal Edit a message from message options */
   async _edit(channelId: string, messageId: string, payload: MessagePayload) {
     const prepared = await prepareMessage(this.rest, payload, { edit: true });
     const edited = await this.rest.req(
@@ -1305,7 +1305,7 @@ export class Client {
   }
 
   #report(error: unknown, interaction?: Interaction) {
-    // discord.js code listens for "error"; an onError option wins over it
+    // listeners for "error" get it; an onError option wins over them
     if (!this.options.onError && this.#eventListeners.get("error")?.size) {
       this.emit("error", error);
       return;

@@ -52,9 +52,9 @@ export interface ReplyOptions {
   ephemeral?: boolean;
   /** `MessageFlags.Ephemeral` is the same as `ephemeral: true` */
   flags?: number | readonly number[];
-  /** discord.js: resolve with the sent message (`reply` only; not for private answers) */
+  /** Resolve with the sent message (`reply` only; not for private answers) */
   fetchReply?: boolean;
-  /** discord.js: resolve with `{ interaction, resource: { message } }` */
+  /** Resolve with `{ interaction, resource: { message } }` */
   withResponse?: boolean;
   /** Zrzur's interaction answers carry no files: this throws */
   files?: unknown[];
@@ -73,7 +73,7 @@ export interface InteractionContext {
   components(messageId: string): ComponentBlock[] | undefined;
   remember(messageId: string, components: ComponentBlock[] | undefined): void;
   awaitModalSubmit(options: AwaitModalOptions): Promise<Interaction>;
-  /** The client, for discord.js-style structures (`interaction.channel`, `options.getUser`, …) */
+  /** The client, for structures (`interaction.channel`, `options.getUser`, …) */
   client?: Client;
   /** The channel message an interaction's answer became */
   waitForReply?(interactionId: string, ms: number): Promise<MessageStructure>;
@@ -94,7 +94,7 @@ const flagsOf = (flags: ReplyOptions["flags"]) =>
     ? flags.reduce((all: number, flag: number) => all | flag, 0)
     : ((flags as number | undefined) ?? 0);
 
-/** The `data` of an interaction answer, from discord.js-style options */
+/** The `data` of an interaction answer, from message options */
 function toData(reply: Reply, _rest?: API) {
   const options = typeof reply === "string" ? { content: reply } : reply;
   const ephemeral =
@@ -121,7 +121,7 @@ function toData(reply: Reply, _rest?: API) {
 }
 
 /**
- * Permissions as discord.js's `PermissionsBitField`; still a number in
+ * Permissions as a `PermissionsBitField`; still a number in
  * arithmetic (`i.memberPermissions & Permissions.BanMembers`), as in 2.1.0
  */
 export class InteractionPermissions extends PermissionsBitField {
@@ -236,7 +236,7 @@ export class Interaction {
     };
     const client = this.context?.client;
     if (!client) return small;
-    // discord.js's Message (edit, delete, react, …), with the 2.1.0 fields on it
+    // a Message structure (edit, delete, react, …), with the 2.1.0 fields on it
     const channel = client.channels.cache.get(this.raw.channel_id) as
       { messages?: { cache: Map<string, MessageStructure> } } | undefined;
     const cached = channel?.messages?.cache.get(id);
@@ -288,7 +288,7 @@ export class Interaction {
   get #resolvedData() {
     return new ResolvedData(this.context?.client, this.raw, this.resolved);
   }
-  /** discord.js's option resolver: `options.getString("name")`, `getSubcommand()`, … */
+  /** The option resolver: `options.getString("name")`, `getSubcommand()`, … */
   get options() {
     return new CommandInteractionOptionResolver(this.raw, this.#resolvedData);
   }
@@ -441,7 +441,7 @@ export class Interaction {
     return this.raw.type !== "Autocomplete";
   }
   /**
-   * What the person may do here: discord.js's bit field
+   * What the person may do here: a bit field
    * (`memberPermissions.has(PermissionFlagsBits.BanMembers)`), still a
    * number in arithmetic as in 2.1.0
    */
@@ -493,7 +493,7 @@ export class Interaction {
   }
   #user?: Interaction["raw"]["user"];
   #member?: unknown;
-  /** Who used it: discord.js's `User`, with the API's fields on it as in 2.1.0 */
+  /** Who used it: a `User`, with the API's fields on it as in 2.1.0 */
   get user(): RawInteraction["user"] & UserStructure {
     const client = this.context?.client;
     if (!client) return this.raw.user as RawInteraction["user"] & UserStructure;
@@ -503,7 +503,7 @@ export class Interaction {
     ) as unknown as RawInteraction["user"];
     return this.#user as RawInteraction["user"] & UserStructure;
   }
-  /** Their membership: discord.js's `GuildMember`, with the API's fields on it as in 2.1.0 */
+  /** Their membership: a `GuildMember`, with the API's fields on it as in 2.1.0 */
   get member() {
     const client = this.context?.client;
     const data = this.raw.member;
@@ -553,7 +553,7 @@ export class Interaction {
   get resolved(): Resolved {
     return this.raw.command?.resolved ?? this.raw.component?.resolved ?? {};
   }
-  /** Picked or mentioned users, by id (discord.js's `User`s, with the API's fields) */
+  /** Picked or mentioned users, by id (`User`s, with the API's fields) */
   get users() {
     const resolved = this.#resolvedData;
     return this.context?.client
@@ -942,14 +942,14 @@ export class Interaction {
     // after deferUpdate the answer is the component's own message
     if (this.#deferred && this.#ephemeral === null) this.#remember(data);
     this.#replied = true;
-    // discord.js gives the message; Zrzur's edit answers nothing, so it is
+    // the caller expects the message; Zrzur's edit answers nothing, so it is
     // the answer's channel message when the gateway already brought it
     return (result ??
       this.context?.knownReply?.(this.raw._id)) as typeof result;
   }
 }
 
-/** What `reply()` resolves with (discord.js's `InteractionResponse`) */
+/** What `reply()` resolves with (an `InteractionResponse`) */
 export class InteractionResponse {
   constructor(readonly interaction: Interaction) {}
   get id() {

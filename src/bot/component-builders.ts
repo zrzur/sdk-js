@@ -50,7 +50,7 @@ export type TextInputStyle =
   (typeof TextInputStyle)[keyof typeof TextInputStyle];
 
 /**
- * Message flags with discord.js's values. `Ephemeral` makes an answer
+ * Message flags. `Ephemeral` makes an answer
  * private; `SuppressNotifications` sends without a notification and
  * `SuppressEmbeds` without link previews (the SDK turns them into Zrzur's
  * own bits). `IsComponentsV2` is accepted and changes nothing: Zrzur
@@ -64,7 +64,7 @@ export const MessageFlags = {
 } as const;
 
 /**
- * Kinds of channels, with discord.js's numbers. Command options and channel
+ * Kinds of channels, as numbers. Command options and channel
  * menus can only be limited to `GuildText` and `GuildVoice` on Zrzur.
  * `GuildCategory` is a server category (not a channel on Zrzur),
  * `PublicThread` a thread or forum post, `GuildForum` a forum.
@@ -711,7 +711,7 @@ export class ModalBuilder {
     this.components.push(...flat(texts));
     return this;
   }
-  /** Same as `addComponents` (discord.js's newer name) */
+  /** Same as `addComponents` (the newer name) */
   addActionRowComponents(
     ...rows: RestOrArray<ActionRowBuilder<TextInputBuilder>>
   ) {

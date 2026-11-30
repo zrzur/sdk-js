@@ -1,5 +1,5 @@
 /**
- * discord.js's events, from Zrzur's gateway packets. The client keeps its
+ * Client events, from Zrzur's gateway packets. The client keeps its
  * caches up to date from the same packets, then emits the event with
  * structures: `client.on(Events.MessageCreate, (message) => …)`.
  *
@@ -17,10 +17,10 @@ import { GuildBan, GuildMember, VoiceState } from "./structures/guild.js";
 import { Message, MessageReaction } from "./structures/message.js";
 import type { User } from "./structures/user.js";
 
-/** discord.js's event names (the values are what `client.on` takes) */
+/** Event names (the values are what `client.on` takes) */
 export const Events = {
   ClientReady: "clientReady",
-  /** @deprecated discord.js's older name of `ClientReady`; both are emitted */
+  /** @deprecated Older name of `ClientReady`; both are emitted */
   Ready: "ready",
   Error: "error",
   Warn: "warn",
@@ -75,7 +75,7 @@ export const Events = {
   Start: "start",
 } as const;
 
-/** discord.js events Zrzur's gateway never sends, with why */
+/** Events Zrzur's gateway never sends, with why */
 export const UNSUPPORTED_EVENTS: Readonly<Record<string, string>> = {
   inviteCreate: "Zrzur sends no invite events",
   inviteDelete: "Zrzur sends no invite events",
@@ -178,7 +178,7 @@ function ready(client: Client, packet: Extract<Packet, { type: "Ready" }>) {
 }
 
 /**
- * Update the caches for one packet and emit the discord.js event(s).
+ * Update the caches for one packet and emit the client event(s).
  * Returns a promise only when the event waits for data (a new member's user).
  */
 export function dispatch(
@@ -441,7 +441,7 @@ export function dispatch(
         emit("guildMemberAdd", member);
         return;
       }
-      // the packet has no user: fetch it so member.user is whole, as in discord.js
+      // the packet has no user: fetch it so member.user is whole
       return client.users
         .fetch(packet.user)
         .catch(() => undefined)
@@ -697,7 +697,7 @@ function cachedMessage(client: Client, channelId: string, id: string) {
   );
 }
 
-/** The arguments of each discord.js event */
+/** The arguments of each client event */
 export interface ClientEvents {
   clientReady: [client: Client];
   ready: [client: Client];

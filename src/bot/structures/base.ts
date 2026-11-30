@@ -1,8 +1,8 @@
 /**
- * Shared pieces of the discord.js-style structures.
+ * Shared pieces of the structures.
  *
  * Every structure keeps the object the API sent (`toJSON()` returns it) and
- * reads its fields through discord.js's names. Structures are built by the
+ * reads its fields through getters. Structures are built by the
  * `Client` and know it (`structure.client`).
  */
 import type { Client } from "../client.js";
@@ -119,7 +119,7 @@ function structuredCloneSafe<T>(value: T): T {
 }
 
 /**
- * The object a 2.1.0 method returned, with the discord.js-style structure
+ * The object a 2.1.0 method returned, with the structure
  * behind it: the API's fields stay where they were (and are what JSON
  * shows), and the structure's getters and methods are added. Where a name
  * is both, the API's field wins, so code written for 2.1.0 reads the same

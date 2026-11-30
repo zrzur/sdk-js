@@ -1,5 +1,5 @@
 /**
- * Message options in the discord.js shape (`content`, `embeds`,
+ * Message options (`content`, `embeds`,
  * `components`, `files`, `reply`, `flags`, `allowedMentions`, `poll`),
  * turned into the body Zrzur's API takes. Files are uploaded to the file
  * server first; `attachment://name` in embeds and blocks points at them.
@@ -16,7 +16,7 @@ const NODE_FS = "node:fs/promises";
 
 type BinaryLike = Blob | ArrayBuffer | Uint8Array;
 
-/** A file to send: discord.js's `AttachmentBuilder` and friends */
+/** A file to send: an `AttachmentBuilder` and friends */
 export class AttachmentBuilder {
   attachment: BinaryLike | string | AsyncIterable<Uint8Array>;
   name?: string;
@@ -48,7 +48,7 @@ export class AttachmentBuilder {
     this.description = description;
     return this;
   }
-  /** Hidden until clicked: the name gets discord.js's `SPOILER_` prefix */
+  /** Hidden until clicked: the name gets the `SPOILER_` prefix */
   setSpoiler(spoiler = true) {
     const name = this.name ?? "file";
     this.name = spoiler
@@ -126,7 +126,7 @@ const flagsOf = (flags: MessageCreateOptions["flags"]) =>
     ? flags.reduce((all: number, flag: number) => all | flag, 0)
     : ((flags as number | undefined) ?? 0);
 
-/** Discord's embed shape (`color`, `image.url`) to Zrzur's */
+/** The nested embed shape (`color`, `image.url`) to Zrzur's */
 export function toEmbed(embed: unknown): SendableEmbed {
   const json = resolve(embed as SendableEmbed) as SendableEmbed &
     Record<string, unknown>;

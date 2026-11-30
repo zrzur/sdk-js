@@ -161,7 +161,7 @@ await hook.send({
 
 Options of `new WebhookClient(data, options)`: `options.api` (a
 self-hosted API address) and `options.fetch`. `destroy()` does nothing; it
-is there for discord.js code.
+exists so that code which calls it keeps working.
 
 Webhook send options are the message options, plus:
 
@@ -179,7 +179,7 @@ API returns it (plain JSON), not a `Message` structure.
 
 A webhook token is a password. Keep the URL secret.
 
-## Differences from Discord
+## Zrzur specifics
 
 - `messageReactionRemoveAll` is never emitted.
 - Reaction events have no burst (super) reactions: `details` is always `{ type: 0, burst: false }`.

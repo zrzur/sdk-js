@@ -28,7 +28,7 @@ Everything for bots comes from `@zrzur/sdk/bot`.
 ## 3. Register a command
 
 Commands are registered once, not on every start. This script does it with
-`REST` and `Routes`, as the discord.js guide does.
+`REST` and `Routes`.
 
 On Zrzur the application id is the bot's user id. The script reads it from
 `/users/@me`, so you do not need to copy it.
@@ -149,8 +149,8 @@ find the file server by themselves: the API names it.
 - [Interactions](interactions.md) shows every way to answer.
 - [Build a complete bot](complete-bot.md) puts it all together.
 
-## Differences from Discord
+## Zrzur specifics
 
 - The application id is the bot's user id (`client.user.id`, or `_id` of `GET /users/@me`).
-- Ids are ULIDs (26 characters), not number snowflakes. Do not parse them as numbers.
+- Ids are ULIDs (26 characters), not numbers. Do not parse them as numbers.
 - There is no OAuth2 URL generator with scopes. `client.generateInvite()` ignores `scopes` and `permissions` and returns the bot's invite link.

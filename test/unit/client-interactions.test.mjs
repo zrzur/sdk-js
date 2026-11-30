@@ -1,4 +1,4 @@
-// Interactions as discord.js code uses them, against a fake Zrzur.
+// Interactions as bot code uses them, against a fake Zrzur.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -76,7 +76,7 @@ async function run(client, push, data, handler) {
   if (failure) throw failure;
 }
 
-test("a chat input command, read and answered the discord.js way", async () => {
+test("a chat input command, read and answered with the structures", async () => {
   const { client, fetch, push } = await startBot();
   await run(
     client,
@@ -329,7 +329,7 @@ test("context menus: targetUser, targetMember and targetMessage", async () => {
   client.destroy();
 });
 
-test("answering twice throws discord.js's kind of error", async () => {
+test("answering twice throws an error", async () => {
   const { client, push } = await startBot();
   await run(client, push, command("x"), async (interaction) => {
     await interaction.reply("one");
