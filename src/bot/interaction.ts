@@ -17,6 +17,7 @@ import {
 } from "./components.js";
 import {
   InteractionAlreadyRepliedError,
+  InteractionCollectorError,
   InteractionNotRepliedError,
 } from "./errors.js";
 import {
@@ -462,8 +463,8 @@ export class Interaction {
   has(permissions: number | bigint, who: "member" | "app" = "member") {
     const held = BigInt(
       who === "app"
-        ? (this.raw.app_permissions_string ?? this.raw.app_permissions)
-        : (this.raw.user_permissions_string ?? this.raw.user_permissions),
+        ? (this.raw.app_permissions_string ?? this.raw.app_permissions ?? 0)
+        : (this.raw.user_permissions_string ?? this.raw.user_permissions ?? 0),
     );
     const wanted = BigInt(permissions);
     return (held & wanted) === wanted;
@@ -700,7 +701,15 @@ export class Interaction {
       throw new Error(
         "awaitModalSubmit needs an interaction received by Client",
       );
-    return this.context.awaitModalSubmit(options);
+    // only the form this person submits: the modal was shown to them alone
+    const userId = this.raw.user._id;
+    const filter = options.filter;
+    return this.context.awaitModalSubmit({
+      ...options,
+      filter: (submitted) =>
+        submitted.raw.user._id === userId &&
+        (filter ? filter(submitted) : true),
+    });
   }
 
   /** Autocomplete: the option being typed into and its partial text */
@@ -819,7 +828,7 @@ export class Interaction {
       "DeferredMessage",
       { data: { ephemeral } },
       { deferred: true, ephemeral },
-    ).then(() => this.#response(options, true));
+    ).then(() => this.#response(options, ephemeral));
   }
 
   /** Same as `defer` */
@@ -870,6 +879,10 @@ export class Interaction {
   }
 
   /** Another message after the first answer (up to 5); `ephemeral` works here too */
+  /**
+   * Another message after the first answer (up to 5); `ephemeral` works here
+   * too. Resolves with the API's answer (`{ _id, ephemeral }`), as in 2.1.0.
+   */
   followUp(reply: Reply) {
     this.#needsAnswer();
     return this.rest.req(
@@ -982,8 +995,19 @@ export class InteractionResponse {
   awaitMessageComponent(
     options: import("./collector.js").CollectorOptions = {},
   ) {
-    return this.fetch().then((message) =>
-      message.awaitMessageComponent(options),
-    );
+    const collector = this.createMessageComponentCollector({
+      ...options,
+      max: 1,
+    });
+    return new Promise<Interaction>((resolve, reject) => {
+      collector.once(
+        "end",
+        (collected: Map<string, Interaction>, reason: string) => {
+          const first = collected.values().next().value;
+          if (first) resolve(first);
+          else reject(new InteractionCollectorError(reason));
+        },
+      );
+    });
   }
 }

@@ -169,7 +169,6 @@ export class Guild extends Base<APIServer> {
   async edit(data: {
     name?: string;
     description?: string | null;
-    nsfw?: boolean;
     systemChannel?: Resolvable | null;
     rulesChannel?: Resolvable | null;
     reason?: string;
@@ -180,7 +179,6 @@ export class Guild extends Base<APIServer> {
     if (data.description === null) remove.push("Description");
     else if (data.description !== undefined)
       body.description = data.description;
-    if (data.nsfw !== undefined) body.nsfw = data.nsfw;
     if (data.systemChannel !== undefined) {
       const id =
         data.systemChannel === null ? undefined : idOf(data.systemChannel);
@@ -694,7 +692,10 @@ export class GuildMember extends Base<APIMember> {
     return new PermissionsBitField(
       serverPermission({
         isOwner: server.owner === this.id,
-        serverDefault: server.default_permissions,
+        // a bot never masquerades through the server default
+        serverDefault: this.user.bot
+          ? BigInt(server.default_permissions) & ~Permission.Masquerade
+          : server.default_permissions,
         serverRoles: roles,
         timedOut: this.isCommunicationDisabled(),
         canPublish: this.raw.can_publish,
@@ -977,10 +978,24 @@ export class GuildMemberManager {
       Array.isArray(options.user)
         ? new Set(options.user.map(idOf))
         : undefined;
-    const page = await this.client.members.fetchAll(this.guild.id);
-    for (const user of page.users) this.client.users._add(user);
+    // every page (large servers answer in pages)
+    const members: APIMember[] = [];
+    let after: string | undefined;
+    for (;;) {
+      const page = (await this.client.members.fetchAll(this.guild.id, {
+        after,
+      })) as {
+        members: APIMember[];
+        users: APITypes.User[];
+        next?: string | null;
+      };
+      for (const user of page.users) this.client.users._add(user);
+      members.push(...page.members);
+      if (!page.next || page.next === after || !page.members.length) break;
+      after = page.next;
+    }
     const result = new Collection<string, GuildMember>();
-    for (const data of page.members) {
+    for (const data of members) {
       const member = this._add(data);
       if (wanted && !wanted.has(member.id)) continue;
       if (
@@ -1079,7 +1094,8 @@ export class GuildRoleManager {
       );
     for (const [id, data] of Object.entries(roles)) {
       const role = this.cache.get(id);
-      if (role) role._patch({ ...data, _id: id });
+      // replace, so a field the server cleared (a colour, an icon) goes
+      if (role) role._replace({ ...data, _id: id });
       else
         this.cache.set(
           id,
@@ -1501,19 +1517,34 @@ export function channelPermissions(
       timedOut: false,
     });
   }
-  if (server.owner === target.id) return Permission.GrantAllSafe;
-  const held = new Set(target.raw.roles ?? []);
-  const ordered = Object.entries(server.roles ?? {})
-    .filter(([id]) => held.has(id))
-    .sort(([, a], [, b]) => rankOf(b) - rankOf(a));
-  return serverChannelPermission({
-    serverDefault: server.default_permissions,
-    channelDefault: channel.default_permissions ?? undefined,
-    serverRoles: ordered.map(([, role]) => role.permissions ?? { a: 0, d: 0 }),
-    channelRoles: ordered
-      .map(([id]) => channel.role_permissions?.[id])
-      .filter((o): o is { a: number; d: number } => !!o),
-    member: channel.member_permissions?.[target.id],
-    timedOut: target.isCommunicationDisabled(),
-  });
+  // as the server decides it (crates/core/permissions, impl.rs): a bot never
+  // masquerades through the server default, and a server mute or deafen
+  // takes Speak or Listen in every channel, also from the owner
+  const isBot = target.user.bot;
+  let held: bigint;
+  if (server.owner === target.id) held = Permission.GrantAllSafe;
+  else {
+    const roleIds = new Set(target.raw.roles ?? []);
+    const ordered = Object.entries(server.roles ?? {})
+      .filter(([id]) => roleIds.has(id))
+      .sort(([, a], [, b]) => rankOf(b) - rankOf(a));
+    const serverDefault = isBot
+      ? BigInt(server.default_permissions) & ~Permission.Masquerade
+      : BigInt(server.default_permissions);
+    held = serverChannelPermission({
+      serverDefault,
+      channelDefault: channel.default_permissions ?? undefined,
+      serverRoles: ordered.map(
+        ([, role]) => role.permissions ?? { a: 0, d: 0 },
+      ),
+      channelRoles: ordered
+        .map(([id]) => channel.role_permissions?.[id])
+        .filter((o): o is { a: number; d: number } => !!o),
+      member: channel.member_permissions?.[target.id],
+      timedOut: target.isCommunicationDisabled(),
+    });
+  }
+  if (target.raw.can_publish === false) held &= ~Permission.Speak;
+  if (target.raw.can_receive === false) held &= ~Permission.Listen;
+  return held;
 }

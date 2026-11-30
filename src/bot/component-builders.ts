@@ -94,6 +94,7 @@ const WIRE_TYPE: Record<number, string> = {
   10: "Text",
   12: "Gallery",
   13: "File",
+  19: "FileUpload",
   14: "Separator",
   17: "Container",
   18: "Field",

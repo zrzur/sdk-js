@@ -70,7 +70,11 @@ const REQUEST_DATA_KEYS = new Set([
 ]);
 
 /** Whether `value` is discord.js `RequestData` rather than a Zrzur body */
-export function isRequestData(value: unknown): value is RequestData {
+export function isRequestData(
+  value: unknown,
+  method?: string,
+  path?: string,
+): value is RequestData {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const proto = Object.getPrototypeOf(value);
   if (proto !== Object.prototype && proto !== null) return false;
@@ -78,6 +82,15 @@ export function isRequestData(value: unknown): value is RequestData {
   if (!keys.length || !keys.every((key) => REQUEST_DATA_KEYS.has(key)))
     return false;
   const data = value as RequestData;
+  // a few Zrzur bodies are `{ reason }` or `{ body: "text" }` alone: those
+  // stay bodies, except a ban's reason (body and audit log) and a DELETE's
+  if (keys.length === 1 && keys[0] === "reason" && method && path)
+    return (
+      method === "delete" ||
+      (method === "put" && /^\/servers\/[^/]+\/bans\/[^/]+$/.test(path))
+    );
+  if (keys.length === 1 && keys[0] === "body" && typeof data.body === "string")
+    return false;
   return (
     "body" in data ||
     "files" in data ||
@@ -134,15 +147,26 @@ type Listener = (...args: never[]) => unknown;
  */
 export class REST extends API {
   #listeners = new Map<string, Set<Listener>>();
-  #timeout?: number;
 
   constructor(options: RESTOptions & Partial<APIOptions> = {}) {
+    const timeout = options.timeout;
+    const base =
+      options.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
     super({
       ...options,
       baseURL: options.baseURL ?? options.api ?? DEFAULT_API_URL,
       maxRetries: options.maxRetries ?? options.retries,
+      // the timeout covers every request, whichever method sends it
+      fetch: timeout
+        ? (input, init = {}) =>
+            base(input, {
+              ...init,
+              signal: init.signal
+                ? AbortSignal.any([init.signal, AbortSignal.timeout(timeout)])
+                : AbortSignal.timeout(timeout),
+            })
+        : options.fetch,
     });
-    this.#timeout = options.timeout;
     this.hooks = {
       rateLimited: (info) =>
         this.#emit(RESTEvents.RateLimited, {
@@ -284,16 +308,13 @@ export class REST extends API {
   ): Promise<never> {
     let body = params;
     let options = config;
-    if (isRequestData(params)) {
+    if (isRequestData(params, method, path)) {
       ({ body, config: options } = await this.#translate(
         method,
         path,
         params,
         config,
       ));
-    }
-    if (this.#timeout && !options?.signal) {
-      options = { ...options, signal: AbortSignal.timeout(this.#timeout) };
     }
     return this.raw(method as "get", path, body, options) as Promise<never>;
   }

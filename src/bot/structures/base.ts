@@ -64,6 +64,12 @@ export abstract class Base<Data extends object = object> {
     return this;
   }
 
+  /** Replace the API object (when the update is the whole object) */
+  _replace(data: Data) {
+    this._data = data;
+    return this;
+  }
+
   /** A copy that keeps the current values (for `oldX` in update events) */
   _clone(): this {
     const copy = Object.create(Object.getPrototypeOf(this)) as this;

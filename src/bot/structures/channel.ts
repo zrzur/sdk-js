@@ -17,6 +17,7 @@ import { Collection } from "../collection.js";
 import type { CollectorOptions } from "../collector.js";
 import type { MessageCollector } from "../collectors.js";
 import { ChannelType } from "../component-builders.js";
+import { newId } from "../managers.js";
 import { warnUnsupported } from "../unsupported.js";
 
 import {
@@ -127,7 +128,9 @@ export class ChannelMessageManager {
     this.cache.delete(message.id);
     this.cache.set(message.id, message);
     const limit = this.client.options.messageCacheSize ?? 200;
-    while (this.cache.size > limit) this.cache.delete(this.cache.firstKey()!);
+    // a negative size keeps every message, as in discord.js
+    while (limit >= 0 && this.cache.size > limit && this.cache.size)
+      this.cache.delete(this.cache.firstKey()!);
     return message;
   }
   /**
@@ -700,11 +703,12 @@ class ServerTextChannelBase extends GuildChannel<APITextChannel> {
     if (data.userLimit !== undefined)
       body.voice = {
         ...(this.raw.voice ?? {}),
-        max_users: data.userLimit || null,
+        max_users: data.userLimit,
       };
     if (data.availableTags)
       body.forum_tags = data.availableTags.map((t) => ({
-        id: t.id,
+        // a new tag needs an id of its own
+        id: t.id ?? newId(),
         name: t.name,
         emoji:
           typeof t.emoji === "string"
@@ -1020,6 +1024,23 @@ export class ThreadChannel extends ServerTextChannelBase {
       autoArchiveDuration?: number;
     },
   ) {
+    const {
+      name,
+      archived,
+      locked,
+      appliedTags,
+      autoArchiveDuration,
+      reason,
+      ...channel
+    } = data;
+    void name;
+    void archived;
+    void locked;
+    void appliedTags;
+    void autoArchiveDuration;
+    // slowmode, NSFW and the rest go to the channel route, as on other channels
+    if (Object.values(channel).some((v) => v !== undefined))
+      await super.edit({ ...channel, reason });
     const thread: APITypes.DataEditThread = {};
     if (data.name !== undefined) thread.name = data.name;
     if (data.archived !== undefined) thread.archived = data.archived;

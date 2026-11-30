@@ -357,6 +357,13 @@ export async function prepareMessage(
   if (files.length) {
     const read = await Promise.all(files.map(readFile));
     const { inEmbeds, inBlocks } = attachmentRefs(embeds, blocks ?? []);
+    // a wrong name fails before anything is uploaded
+    const names = new Set(read.map((file) => file.name));
+    for (const name of [...inEmbeds, ...inBlocks])
+      if (!names.has(name))
+        throw new Error(
+          `"attachment://${name}" names no file of this message; add it to files: [...]`,
+        );
     const attachmentIds = new Map<string, string>();
     const embedIds = new Map<string, string>();
     const attachments: string[] = [];

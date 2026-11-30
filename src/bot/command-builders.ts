@@ -541,7 +541,7 @@ export class SlashCommandSubcommandGroupBuilder {
     builder?: (sub: SlashCommandBuilder) => SlashCommandBuilder,
     extra?: OptionExtras,
   ) {
-    const sub = builder?.(new SlashCommandBuilder(name, description)).toJSON();
+    const sub = builder?.(new SlashCommandBuilder(name, description))._json();
     (this.definition.options ??= []).push({
       ...option("SubCommand", name, description, extra),
       options: sub?.options ?? [],
@@ -686,7 +686,7 @@ export class SlashCommandBuilder extends OptionsHolder {
     builder?: (sub: SlashCommandBuilder) => SlashCommandBuilder,
     extra?: OptionExtras,
   ) {
-    const sub = builder?.(new SlashCommandBuilder(name, description)).toJSON();
+    const sub = builder?.(new SlashCommandBuilder(name, description))._json();
     return this.push({
       ...option("SubCommand", name, description, extra),
       options: sub?.options ?? [],
@@ -702,7 +702,7 @@ export class SlashCommandBuilder extends OptionsHolder {
     builder: (group: SlashCommandBuilder) => SlashCommandBuilder,
     extra?: OptionExtras,
   ) {
-    const group = builder(new SlashCommandBuilder(name, description)).toJSON();
+    const group = builder(new SlashCommandBuilder(name, description))._json();
     return this.push({
       ...option("SubCommandGroup", name, description, extra),
       options: group.options ?? [],
@@ -716,6 +716,11 @@ export class SlashCommandBuilder extends OptionsHolder {
       throw new TypeError(
         `Command "${this.definition.name}" needs setDescription(...)`,
       );
+    return structuredClone(this.definition);
+  }
+
+  /** The JSON without checks (the short form's nested builders, as in 2.1.0) */
+  _json(): CommandDefinition {
     return structuredClone(this.definition);
   }
 }
@@ -757,9 +762,14 @@ export class ContextMenuCommandBuilder {
     return this;
   }
   setDefaultMemberPermissions(
-    permissions: bigint | number | string | null | undefined,
+    permissions:
+      bigint | number | string | { bitfield: bigint } | null | undefined,
   ) {
-    this.definition.default_member_permissions = permissionNumber(permissions);
+    this.definition.default_member_permissions = permissionNumber(
+      permissions && typeof permissions === "object"
+        ? permissions.bitfield
+        : permissions,
+    );
     return this;
   }
   setNSFW(nsfw = true) {

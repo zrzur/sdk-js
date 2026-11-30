@@ -285,9 +285,11 @@ export function dispatch(
           type: 0,
           burst: false,
         });
-        for (const collector of client._collectors().reactions)
-          if (collector.messageId === packet.id)
-            collector.dispose(packet.emoji_id, user);
+        // gone from the collector only when nobody reacts with it any more
+        if (!users.size)
+          for (const collector of client._collectors().reactions)
+            if (collector.messageId === packet.id)
+              collector.dispose(packet.emoji_id, user);
       }
       return;
     }
@@ -300,9 +302,17 @@ export function dispatch(
       emit("messageReactionRemoveEmoji", reaction);
       return;
     }
+    case "MessagePollEnd": {
+      const message = cachedMessage(client, packet.channel_id, packet.id);
+      const old = message._clone();
+      patchPoll(message, packet.answers, true);
+      emit("messageUpdate", old, message);
+      return;
+    }
     case "MessagePollVoteAdd":
     case "MessagePollVoteRemove": {
       const message = cachedMessage(client, packet.channel_id, packet.id);
+      patchPoll(message, packet.answers, false);
       const answer = {
         id: packet.answer_id,
         poll: message.raw.poll ?? null,
@@ -633,6 +643,27 @@ export function dispatch(
       });
       return;
   }
+}
+
+/** Keep a cached poll's counts as the server sent them */
+function patchPoll(
+  message: Message,
+  counts: { id?: number; count?: number }[],
+  ended: boolean,
+) {
+  const poll = message.raw.poll;
+  if (!poll) return;
+  const byId = new Map(counts.map((c) => [c.id, c.count ?? 0]));
+  message._patch({
+    poll: {
+      ...poll,
+      ended: ended || poll.ended,
+      answers: poll.answers.map((answer) => ({
+        ...answer,
+        count: byId.get(answer.id) ?? answer.count,
+      })),
+    },
+  });
 }
 
 function partialMessage(client: Client, id: string, channel: string) {

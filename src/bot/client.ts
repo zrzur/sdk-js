@@ -236,7 +236,8 @@ export class Client {
   #listeners = new Map<string, Set<(packet: BotPacket) => unknown>>();
   /** discord.js-style events (`messageCreate`, …) */
   #eventListeners = new Map<string, Set<EventListener>>();
-  #onceWrappers = new WeakMap<EventListener, EventListener>();
+  /** `once` wrappers by event, then by the listener they wrap */
+  #onceWrappers = new Map<string, Map<EventListener, EventListener>>();
   #token?: string;
   #lastClose = { code: 1006, reason: "" };
   #interactionListeners = new Set<(interaction: Interaction) => unknown>();
@@ -568,9 +569,10 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
-    const wrapped = this.#onceWrappers.get(listener as EventListener);
+    const wrappers = this.#onceWrappers.get(type);
+    const wrapped = wrappers?.get(listener as EventListener);
     if (wrapped) {
-      this.#onceWrappers.delete(listener as EventListener);
+      wrappers!.delete(listener as EventListener);
       this.off(type as "start", wrapped as never);
     }
     if (DJS_EVENTS.has(type)) {
@@ -610,10 +612,14 @@ export class Client {
   ): this;
   once(type: string, listener: EventListener) {
     const once: EventListener = (...args) => {
-      this.off(type as "start", listener as never);
+      // remove only this wrapper (a plain `on` of the same function stays)
+      this.#onceWrappers.get(type)?.delete(listener);
+      this.off(type as "start", once as never);
       return listener(...args);
     };
-    this.#onceWrappers.set(listener, once);
+    let wrappers = this.#onceWrappers.get(type);
+    if (!wrappers) this.#onceWrappers.set(type, (wrappers = new Map()));
+    wrappers.set(listener, once);
     return this.on(type as "start", once as never);
   }
 
@@ -710,8 +716,11 @@ export class Client {
       id: this.user.id,
       commands: {
         fetch: () => this.fetchCommands(),
-        set: (commands: Parameters<Client["syncCommands"]>[0]) =>
-          this.syncCommands(commands),
+        /** `set(commands)`, or `set(commands, serverId)` for one server */
+        set: (
+          commands: Parameters<Client["syncCommands"]>[0],
+          guildId?: string,
+        ) => this.syncCommands(commands, guildId ? { serverId: guildId } : {}),
         create: (command: Parameters<Client["createCommand"]>[0]) =>
           this.createCommand(command),
         edit: (id: string, command: Parameters<Client["editCommand"]>[1]) =>
