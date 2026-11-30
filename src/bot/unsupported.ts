@@ -6,11 +6,25 @@
  * `ZRZUR_UNSUPPORTED`). Where it could, the SDK throws instead.
  */
 const warned = new Set<string>();
+const listeners = new Set<(message: string) => void>();
+
+/** Hear every warning (each `Client` emits them as discord.js's `warn`); returns a stop function */
+export function onUnsupported(listener: (message: string) => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
 
 export function warnUnsupported(feature: string, detail: string) {
   if (warned.has(feature)) return;
   warned.add(feature);
   const message = `${feature}: ${detail}.`;
+  for (const listener of [...listeners]) {
+    try {
+      listener(message);
+    } catch {
+      // a listener must not break the caller
+    }
+  }
   const emit = (
     globalThis as {
       process?: {

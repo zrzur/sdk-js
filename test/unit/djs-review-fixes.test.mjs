@@ -230,3 +230,52 @@ test("poll counts follow the gateway, and a closed poll is an update", async () 
   assert.equal(message.poll.answers[1].count, 3);
   client.destroy();
 });
+
+test("clearing every reaction emits messageReactionRemoveAll", async () => {
+  const { client, push } = await startBot();
+  push({ type: "Message", _id: id(960), channel: GENERAL, author: BOT, content: "x", reactions: { "👍": [SAMI], "🎉": [BOT] } });
+  await tick();
+  let seen;
+  client.on(Events.MessageReactionRemoveAll, (message, reactions) => (seen = [message.id, [...reactions.keys()].sort()]));
+  push({ type: "MessageUpdate", id: id(960), channel: GENERAL, data: { reactions: {} } });
+  await tick();
+  assert.deepEqual(seen, [id(960), ["🎉", "👍"]]);
+  client.destroy();
+});
+
+test("Discord features Zrzur lacks are also emitted as warn", async () => {
+  const { client } = await startBot();
+  const { resetUnsupportedWarnings } = await import("../../lib/bot/index.js");
+  const original = process.emitWarning;
+  process.emitWarning = () => {};
+  resetUnsupportedWarnings();
+  const warnings = [];
+  client.on(Events.Warn, (message) => warnings.push(message));
+  new SlashCommandBuilder().setName("a").setDescription("b").setDMPermission(false);
+  process.emitWarning = original;
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /setDMPermission/);
+  client.destroy();
+});
+
+test("webhook messages, audit-log reasons on emoji and webhook removal", async () => {
+  const HOOK = id(970);
+  const { client, fetch } = await startBot({
+    routes: {
+      [`POST /channels/${GENERAL}/webhooks`]: { id: HOOK, name: "Hook", creator_id: BOT, channel_id: GENERAL, permissions: 0, token: "zrzur_wh_x" },
+      [`POST /webhooks/${HOOK}/zrzur_wh_x`]: { _id: id(971), channel: GENERAL, author: HOOK, content: "via hook", webhook: { name: "Hook" } },
+    },
+  });
+  const webhook = await client.channels.cache.get(GENERAL).createWebhook({ name: "Hook", reason: "logs" });
+  assert.equal(fetch.calls.at(-1).headers["x-audit-log-reason"], "logs");
+  const sent = await webhook.send({ content: "via hook", username: "Logger" });
+  assert.equal(sent.content, "via hook");
+  assert.equal(sent.webhookId, HOOK);
+  assert.equal(typeof sent.edit, "function");
+  await webhook.delete("cleanup");
+  assert.equal(fetch.calls.at(-1).headers["x-audit-log-reason"], "cleanup");
+  await client.emojis.cache.first().delete("old");
+  assert.equal(fetch.calls.at(-1).method, "DELETE");
+  assert.equal(fetch.calls.at(-1).headers["x-audit-log-reason"], "old");
+  client.destroy();
+});

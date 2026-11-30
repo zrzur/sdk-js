@@ -600,6 +600,7 @@ export abstract class GuildChannel<
       this.guildId,
       this.id,
       category ? idOf(category) : null,
+      _options?.reason,
     );
     return this;
   }
@@ -751,10 +752,18 @@ class ServerTextChannelBase extends GuildChannel<APITextChannel> {
     avatar?: string | null;
     reason?: string;
   }) {
-    const data = await this.client.webhooks.create(this.id, {
-      name: options.name,
-      avatar: options.avatar ?? undefined,
-    });
+    const data = await this.client.rest.raw<import("./webhook.js").APIWebhook>(
+      "post",
+      `/channels/${this.id}/webhooks`,
+      { name: options.name, avatar: options.avatar ?? undefined },
+      options.reason
+        ? {
+            headers: {
+              "x-audit-log-reason": encodeURIComponent(options.reason),
+            },
+          }
+        : undefined,
+    );
     return new Webhook(this.client, data);
   }
   async fetchWebhooks() {
@@ -1137,18 +1146,22 @@ export class CategoryChannel extends GuildChannel<
     this.guild._patch(server);
   }
   async edit(data: { name?: string; topic?: string; reason?: string }) {
-    await this.client.servers.editCategory(this.guildId, this.id, {
-      title: data.name,
-      description: data.topic,
-    });
+    await this.client.rest.raw(
+      "patch",
+      `/servers/${this.guildId}/categories/${this.id}`,
+      { title: data.name, description: data.topic },
+      data.reason
+        ? { headers: { "x-audit-log-reason": encodeURIComponent(data.reason) } }
+        : undefined,
+    );
     if (data.name) this._patch({ title: data.name });
     return this;
   }
-  setName(name: string) {
-    return this.edit({ name });
+  setName(name: string, reason?: string) {
+    return this.edit({ name, reason });
   }
-  override async delete() {
-    await this.client._deleteCategory(this.guildId, this.id);
+  override async delete(reason?: string) {
+    await this.client._deleteCategory(this.guildId, this.id, reason);
     return this;
   }
   override async fetch() {
