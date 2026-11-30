@@ -27,6 +27,12 @@ import { type ComponentInput, toBlocks } from "./components.js";
 import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
 import { InteractionCollectorError } from "./errors.js";
 import {
+  type ClientEvents,
+  Events as DiscordEvents,
+  UNSUPPORTED_EVENTS,
+  dispatch,
+} from "./events.js";
+import {
   type InteractionHandlerOptions,
   createInteractionHandler,
   serveInteractions,
@@ -58,6 +64,7 @@ import type { Guild } from "./structures/guild.js";
 import { Message as MessageStructure } from "./structures/message.js";
 import { type MessagePayload, prepareMessage } from "./structures/payload.js";
 import { ClientUser, type PresenceData } from "./structures/user.js";
+import { Webhook } from "./structures/webhook.js";
 import type {
   CommandDefinition,
   ComponentBlock,
@@ -67,6 +74,15 @@ import type {
   SendableEmbed,
   User,
 } from "./types.js";
+import { warnUnsupported } from "./unsupported.js";
+
+type EventListener = (...args: never[]) => unknown;
+/** discord.js event names that go to `#eventListeners` */
+const DJS_EVENTS = new Set<string>(
+  Object.values(DiscordEvents).filter(
+    (name) => name !== "interactionCreate" && name !== "start",
+  ),
+);
 
 export { DEFAULT_API_URL, DEFAULT_WS_URL };
 
@@ -211,6 +227,11 @@ export class Client {
   #modals: [Matcher, Handler][] = [];
   #autocomplete = new Map<string, AutocompleteHandler>();
   #listeners = new Map<string, Set<(packet: BotPacket) => unknown>>();
+  /** discord.js-style events (`messageCreate`, …) */
+  #eventListeners = new Map<string, Set<EventListener>>();
+  #onceWrappers = new WeakMap<EventListener, EventListener>();
+  #token?: string;
+  #lastClose = { code: 1006, reason: "" };
   #interactionListeners = new Set<(interaction: Interaction) => unknown>();
   #startListeners = new Set<(interaction: Interaction) => unknown>();
   #readyResolvers: (() => void)[] = [];
@@ -274,11 +295,14 @@ export class Client {
         this.#report(error);
     });
     gateway.on("close", (code, reason) => {
+      this.#lastClose = { code, reason };
       if (code === CLOSE_DISALLOWED_INTENTS) {
         this.#onPacket({ type: "DisallowedIntents", reason });
       }
     });
     gateway.on("state", (state) => {
+      if (state === ConnectionState.Connecting && this.readyAt)
+        this.emit("shardReconnecting", 0);
       if (state !== ConnectionState.Disconnected) return;
       this.#onPacket({ type: "Disconnected" });
       // the gateway gave up (e.g. a token refused again and again): a
@@ -436,6 +460,10 @@ export class Client {
     type: "interactionCreate" | "start",
     listener: (interaction: Interaction) => unknown,
   ): this;
+  on<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
   on<T extends BotPacket["type"]>(
     type: T,
     listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
@@ -445,6 +473,14 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
+    if (DJS_EVENTS.has(type)) {
+      let set = this.#eventListeners.get(type);
+      if (!set) this.#eventListeners.set(type, (set = new Set()));
+      set.add(listener as EventListener);
+      return this;
+    }
+    if (type in UNSUPPORTED_EVENTS)
+      warnUnsupported(type, UNSUPPORTED_EVENTS[type]);
     if (type === "interactionCreate") {
       this.#interactionListeners.add(
         listener as (interaction: Interaction) => unknown,
@@ -469,6 +505,10 @@ export class Client {
     type: "interactionCreate" | "start",
     listener: (interaction: Interaction) => unknown,
   ): this;
+  off<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
   off<T extends BotPacket["type"]>(
     type: T,
     listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
@@ -478,6 +518,15 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
+    const wrapped = this.#onceWrappers.get(listener as EventListener);
+    if (wrapped) {
+      this.#onceWrappers.delete(listener as EventListener);
+      this.off(type as "start", wrapped as never);
+    }
+    if (DJS_EVENTS.has(type)) {
+      this.#eventListeners.get(type)?.delete(listener as EventListener);
+      return this;
+    }
     if (type === "interactionCreate") {
       this.#interactionListeners.delete(
         listener as (interaction: Interaction) => unknown,
@@ -494,6 +543,154 @@ export class Client {
       .get(type)
       ?.delete(listener as (packet: BotPacket) => unknown);
     return this;
+  }
+
+  /** Like `on`, for the first time only */
+  once(
+    type: "interactionCreate" | "start",
+    listener: (interaction: Interaction) => unknown,
+  ): this;
+  once<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
+  once<T extends BotPacket["type"]>(
+    type: T,
+    listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
+  ): this;
+  once(type: string, listener: EventListener) {
+    const once: EventListener = (...args) => {
+      this.off(type as "start", listener as never);
+      return listener(...args);
+    };
+    this.#onceWrappers.set(listener, once);
+    return this.on(type as "start", once as never);
+  }
+
+  /** Same as `on` (EventEmitter's name) */
+  addListener(type: string, listener: EventListener) {
+    return this.on(type as "start", listener as never);
+  }
+  /** Same as `off` (EventEmitter's name) */
+  removeListener(type: string, listener: EventListener) {
+    return this.off(type as "start", listener as never);
+  }
+  /** Stop every listener of an event, or of every event */
+  removeAllListeners(type?: string) {
+    if (!type || type === "interactionCreate")
+      this.#interactionListeners.clear();
+    if (!type || type === "start") this.#startListeners.clear();
+    if (type) {
+      this.#eventListeners.delete(type);
+      this.#listeners.delete(type);
+    } else {
+      this.#eventListeners.clear();
+      this.#listeners.clear();
+    }
+    return this;
+  }
+  listenerCount(type: string) {
+    if (type === "interactionCreate") return this.#interactionListeners.size;
+    if (type === "start") return this.#startListeners.size;
+    return (
+      (this.#eventListeners.get(type)?.size ?? 0) +
+      (this.#listeners.get(type)?.size ?? 0)
+    );
+  }
+
+  /** Emit a discord.js-style event to its listeners (as EventEmitter's `emit`) */
+  emit(event: string, ...args: unknown[]) {
+    const set = this.#eventListeners.get(event);
+    if (!set?.size) return false;
+    for (const listener of [...set]) {
+      try {
+        const result = (listener as (...a: unknown[]) => unknown)(...args);
+        if (result && typeof (result as Promise<unknown>).then === "function")
+          (result as Promise<unknown>).then(undefined, (error) =>
+            event === "error"
+              ? console.error("[@zrzur/sdk]", error)
+              : this.#report(error),
+          );
+      } catch (error) {
+        if (event === "error") console.error("[@zrzur/sdk]", error);
+        else this.#report(error);
+      }
+    }
+    return true;
+  }
+
+  /** Whether the client is logged in and ready */
+  isReady() {
+    return this.readyAt !== null;
+  }
+  get readyTimestamp() {
+    return this.readyAt?.getTime() ?? null;
+  }
+  /** Milliseconds since the bot became ready */
+  get uptime() {
+    return this.readyAt ? Date.now() - this.readyAt.getTime() : null;
+  }
+  /** The gateway connection: `client.ws.ping` (ms, -1 before the first answer) */
+  get ws() {
+    const gateway = this.gateway;
+    return {
+      get ping() {
+        return gateway.ping;
+      },
+      get status() {
+        return gateway.state;
+      },
+      shards: new Collection([
+        [
+          0,
+          {
+            id: 0,
+            get ping() {
+              return gateway.ping;
+            },
+          },
+        ],
+      ]),
+    };
+  }
+  /** The bot's application (its id is the bot's id) and its global commands */
+  get application() {
+    if (!this.user) return null;
+    return {
+      id: this.user.id,
+      commands: {
+        fetch: () => this.fetchCommands(),
+        set: (commands: Parameters<Client["syncCommands"]>[0]) =>
+          this.syncCommands(commands),
+        create: (command: Parameters<Client["createCommand"]>[0]) =>
+          this.createCommand(command),
+        edit: (id: string, command: Parameters<Client["editCommand"]>[1]) =>
+          this.editCommand(id, command),
+        delete: (id: string) => this.deleteCommand(id),
+      },
+      fetch: async () => this.application,
+    };
+  }
+  /** The bot's token (discord.js's `client.token`) */
+  get token() {
+    return this.#token ?? this.options.token ?? null;
+  }
+  /** A link that adds the bot to a server */
+  generateInvite(_options: { scopes?: string[]; permissions?: unknown } = {}) {
+    if (!this.user) throw new Error("Call login() first");
+    return `https://zrzur.com/bot/${this.user.id}`;
+  }
+  /** A server invite by its code or link */
+  async fetchInvite(invite: string) {
+    const code = invite.replace(/^.*\/(invite\/)?/, "");
+    return this.rest.get(`/invites/${code}`);
+  }
+  /** A webhook by id (with its token, the webhook as the token sees it) */
+  async fetchWebhook(id: string, token?: string) {
+    const data = token
+      ? await this.webhooks.fetchWithToken({ id, token })
+      : await this.webhooks.fetch(id);
+    return new Webhook(this, data as never);
   }
 
   /**
@@ -612,6 +809,7 @@ export class Client {
     const use = token ?? this.options.token;
     if (!use)
       throw new TypeError("A bot token is required: client.login(token)");
+    this.#token = use;
     this.rest.authenticate({ bot: use });
     const me = await this.rest.req("get", "/users/@me");
     this.#setUser(me);
@@ -990,6 +1188,11 @@ export class Client {
   }
 
   #report(error: unknown, interaction?: Interaction) {
+    // discord.js code listens for "error"; an onError option wins over it
+    if (!this.options.onError && this.#eventListeners.get("error")?.size) {
+      this.emit("error", error);
+      return;
+    }
     (this.options.onError ?? ((e) => console.error("[@zrzur/sdk]", e)))(
       error,
       interaction,
@@ -997,6 +1200,24 @@ export class Client {
   }
 
   #onPacket(packet: BotPacket) {
+    if (packet.type !== "DisallowedIntents" && packet.type !== "Disconnected") {
+      this.emit("raw", packet);
+      try {
+        const pending = dispatch(this, packet, (event, ...args) =>
+          this.emit(event, ...args),
+        );
+        if (pending) pending.catch((error) => this.#report(error));
+      } catch (error) {
+        this.#report(error);
+      }
+    }
+    if (packet.type === "Resumed") this.emit("shardResume", 0, 0);
+    if (packet.type === "Disconnected")
+      this.emit(
+        "shardDisconnect",
+        { code: this.#lastClose.code, reason: this.#lastClose.reason },
+        0,
+      );
     if (packet.type === "DisallowedIntents") {
       const error = new Error(
         `${String(packet.reason || "Disallowed intents")}. Switch them on for the bot in the developer portal, or leave them out of \`intents\`.`,
@@ -1004,6 +1225,18 @@ export class Client {
       this.#failLogin(error);
     }
     if (packet.type === "Ready") {
+      if (!this.readyAt) {
+        this.readyAt = new Date();
+        this.emit("shardReady", 0, undefined);
+        this.emit("clientReady", this);
+        this.emit("ready", this);
+        if (this.options.presence && this.user)
+          this.user
+            .setPresence(this.options.presence)
+            .catch((error) => this.#report(error));
+      } else {
+        this.emit("shardReady", 0, undefined);
+      }
       this.#readyRejecters.splice(0);
       for (const resolve of this.#readyResolvers.splice(0)) resolve();
     }

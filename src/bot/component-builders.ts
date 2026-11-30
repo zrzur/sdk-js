@@ -80,9 +80,6 @@ export const ChannelType = {
 } as const;
 export type ChannelType = (typeof ChannelType)[keyof typeof ChannelType];
 
-/** `client.on(Events.InteractionCreate, …)` */
-export const Events = { InteractionCreate: "interactionCreate" } as const;
-
 /** Wire names by component number, and back */
 const WIRE_TYPE: Record<number, string> = {
   1: "ActionRow",
