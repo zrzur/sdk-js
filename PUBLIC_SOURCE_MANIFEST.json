@@ -358,7 +358,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "4a2b3d9d2d092be2827f434c095477ae16c2b2fd2cded56b73030260682f3d0e",
+      "sha256": "36a22651ae2a9c40e4cc497728f4684bd274988ac3947d7bc302a4bb83f649ea",
       "bytes": 3517,
       "category": "product-source-or-build-manifest"
     },
@@ -646,8 +646,8 @@
     },
     {
       "path": "src/rpc/index.ts",
-      "sha256": "5081b2139cb204d2da4495b73066a7687d889363cd1ee041979be4651bd7bc61",
-      "bytes": 6433,
+      "sha256": "aed35991b9562b055cb49e8fae08ef359c7800bf96c911339ade23c7a9d6bf2e",
+      "bytes": 6515,
       "category": "product-source-or-build-manifest"
     },
     {
