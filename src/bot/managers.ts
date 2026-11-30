@@ -815,7 +815,7 @@ export type Category = APITypes.Category;
 /** Last task of each key; tasks with the same key run one after another */
 const queues = new Map<string, Promise<unknown>>();
 
-function inTurn<T>(key: string, task: () => Promise<T>): Promise<T> {
+export function inTurn<T>(key: string, task: () => Promise<T>): Promise<T> {
   const previous = queues.get(key) ?? Promise.resolve();
   const next = previous.then(task, task);
   const settled = next.then(
@@ -831,7 +831,7 @@ function inTurn<T>(key: string, task: () => Promise<T>): Promise<T> {
 }
 
 /** A ULID-shaped id (time + randomness, Crockford base32) for new categories */
-function newId() {
+export function newId() {
   const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
   let time = Date.now();
   let head = "";

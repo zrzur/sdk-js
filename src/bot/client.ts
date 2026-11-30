@@ -1,4 +1,5 @@
 import type { DataEditApplicationCommand } from "../api/types.js";
+import type * as APITypes from "../api/types.js";
 import {
   CLOSE_DISALLOWED_INTENTS,
   ConnectionState,
@@ -7,8 +8,21 @@ import {
 } from "../core/Gateway.js";
 import type { RemovalIntention, ServerMessage } from "../core/protocol.js";
 
+import {
+  GatewayIntentBits,
+  IntentsBitField,
+  type IntentsResolvable,
+} from "./bitfield.js";
 import { type EmbedBuilder, resolve, toCommandJSON } from "./builders.js";
+import { Collection } from "./collection.js";
 import { type CollectorOptions, InteractionCollector } from "./collector.js";
+import {
+  MessageCollector,
+  type MessageCollectorOptions,
+  ReactionCollector,
+  type ReactionCollectorOptions,
+  awaitCollector,
+} from "./collectors.js";
 import { type ComponentInput, toBlocks } from "./components.js";
 import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
 import { InteractionCollectorError } from "./errors.js";
@@ -19,8 +33,6 @@ import {
 } from "./http.js";
 import { Interaction, type InteractionContext } from "./interaction.js";
 import {
-  ChannelManager,
-  EmojiManager,
   ForumManager,
   InviteManager,
   MemberManager,
@@ -29,11 +41,23 @@ import {
   RoleManager,
   ServerManager,
   ThreadManager,
-  UserManager,
   VoiceManager,
   WebhookManager,
 } from "./managers.js";
+import { inTurn } from "./managers.js";
 import { REST } from "./rest.js";
+import { hybrid } from "./structures/base.js";
+import { CategoryChannel } from "./structures/channel.js";
+import {
+  ClientChannelManager,
+  ClientEmojiManager,
+  ClientUserManager,
+  GuildManager,
+} from "./structures/client-managers.js";
+import type { Guild } from "./structures/guild.js";
+import { Message as MessageStructure } from "./structures/message.js";
+import { type MessagePayload, prepareMessage } from "./structures/payload.js";
+import { ClientUser, type PresenceData } from "./structures/user.js";
 import type {
   CommandDefinition,
   ComponentBlock,
@@ -43,7 +67,6 @@ import type {
   SendableEmbed,
   User,
 } from "./types.js";
-import { intentBits } from "./types.js";
 
 export { DEFAULT_API_URL, DEFAULT_WS_URL };
 
@@ -55,11 +78,22 @@ export interface BotOptions {
   /** Default wss://events.zrzur.com; e.g. ws://127.0.0.1:14703 locally */
   wsUrl?: string;
   /**
-   * Gateway intents (`[Intents.Default, Intents.MessageContent]` or a number);
-   * the free ones when left out. Privileged intents must be enabled for the
-   * bot in the developer portal, or login fails.
+   * Gateway intents: `[GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]`,
+   * `[Intents.Default, Intents.MessageContent]` or a number; the free ones when
+   * left out. Interactions always arrive. Privileged intents must be enabled
+   * for the bot in the developer portal, or login fails.
    */
-  intents?: number | readonly number[];
+  intents?: IntentsResolvable | IntentsBitField;
+  /** Accepted for discord.js code: Zrzur sends whole objects, and uncached ones come as partials anyway */
+  partials?: readonly unknown[];
+  /** The presence to set once the bot is ready */
+  presence?: PresenceData;
+  /** File server of a self-hosted Zrzur (default https://cdn.zrzur.com), for links to files */
+  cdnUrl?: string;
+  /** Messages kept per channel (default 200, as in discord.js) */
+  messageCacheSize?: number;
+  /** discord.js's REST options; `api` is the same as `apiUrl` */
+  rest?: { api?: string; retries?: number; timeout?: number };
   /** Called when a handler throws or its promise rejects; defaults to console.error */
   onError?: (error: unknown, interaction?: Interaction) => void;
   /** Custom fetch (other runtimes, tests) */
@@ -124,12 +158,15 @@ export class Client {
   /** Kick, ban, time out members and change their roles */
   readonly members: MemberManager;
   readonly roles: RoleManager;
-  readonly channels: ChannelManager;
-  /** Fetch users and send direct messages */
-  readonly users: UserManager;
+  /** Channels: the 2.1.0 methods, and discord.js's `cache` and `fetch` */
+  readonly channels: ClientChannelManager;
+  /** Users: fetch them and send direct messages; discord.js's `cache` too */
+  readonly users: ClientUserManager;
   readonly servers: ServerManager;
-  /** Custom emojis of servers: list, add, remove */
-  readonly emojis: EmojiManager;
+  /** Servers the bot is in, discord.js style (`client.guilds.cache`) */
+  readonly guilds: GuildManager;
+  /** Custom emojis of servers: list, add, remove; discord.js's `cache` too */
+  readonly emojis: ClientEmojiManager;
   /** Tickets for voice channels */
   readonly voice: VoiceManager;
   /** Channel webhooks: create, edit, delete, post through them */
@@ -140,8 +177,33 @@ export class Client {
   readonly forums: ForumManager;
   /** Invites: create, look up, list, remove */
   readonly invites: InviteManager;
-  /** The bot's own account, after login (`id` as on interactions) */
-  user?: User & { id: string };
+  /**
+   * The bot's own account after login: discord.js's `ClientUser`
+   * (`setPresence`, `tag`, …) with the API's fields on it as in 2.1.0
+   */
+  user?: ClientUser & User;
+  /** The options the client was made with */
+  readonly options: BotOptions;
+  /**
+   * Address of the file server, for avatar, icon and attachment links
+   * (`cdnUrl` option; https://cdn.zrzur.com by default)
+   */
+  cdnUrl: string;
+  /** When the bot became ready */
+  readyAt: Date | null = null;
+  /** Who is in which voice channel, by channel id */
+  readonly _voiceStates = new Map<
+    string,
+    Map<
+      string,
+      {
+        is_receiving?: boolean;
+        is_publishing?: boolean;
+        screensharing?: boolean;
+        camera?: boolean;
+      }
+    >
+  >();
   #cooldowns = new Map<string, number>();
 
   #commands = new Map<string, Handler>();
@@ -162,15 +224,26 @@ export class Client {
     awaitModalSubmit: (options) => this.awaitModalSubmit(options),
   };
 
-  constructor(private readonly options: BotOptions = {}) {
+  constructor(options: BotOptions = {}) {
+    this.options = options;
+    this.cdnUrl = (options.cdnUrl ?? "https://cdn.zrzur.com").replace(
+      /\/$/,
+      "",
+    );
     this.rest = new REST({
-      baseURL: options.apiUrl ?? DEFAULT_API_URL,
+      baseURL: options.apiUrl ?? options.rest?.api ?? DEFAULT_API_URL,
       authentication: options.token ? { bot: options.token } : {},
       fetch: options.fetch,
+      retries: options.rest?.retries,
+      timeout: options.rest?.timeout,
     });
     this.gateway = new Gateway({
       intents:
-        options.intents === undefined ? undefined : intentBits(options.intents),
+        options.intents === undefined
+          ? undefined
+          : // interactions always arrive, as on Discord
+            IntentsBitField.resolve(options.intents) |
+            GatewayIntentBits.Interactions,
       WebSocket: options.WebSocket,
       reconnect: backoff,
       // after a drop the missed events come again instead of being lost
@@ -180,10 +253,11 @@ export class Client {
     this.messages = new MessageManager(this.rest);
     this.members = new MemberManager(this.rest);
     this.roles = new RoleManager(this.rest);
-    this.channels = new ChannelManager(this.rest);
-    this.users = new UserManager(this.rest);
+    this.channels = new ClientChannelManager(this);
+    this.users = new ClientUserManager(this);
     this.servers = new ServerManager(this.rest);
-    this.emojis = new EmojiManager(this.rest);
+    this.guilds = new GuildManager(this);
+    this.emojis = new ClientEmojiManager(this);
     this.voice = new VoiceManager(this.rest);
     this.webhooks = new WebhookManager(this.rest);
     this.threads = new ThreadManager(this.rest);
@@ -522,6 +596,14 @@ export class Client {
     }
   }
 
+  /** `client.user` as in 2.1.0 (the API's fields and `id`), with `ClientUser` behind it */
+  #setUser(me: APITypes.User) {
+    const user = hybrid(new ClientUser(this, me), me) as ClientUser & User;
+    Object.defineProperty(user, "id", { value: me._id, enumerable: true });
+    this.user = user;
+    this.users.cache.set(me._id, user);
+  }
+
   /**
    * Connect to the gateway with the token given here or to the constructor;
    * resolves once the bot is ready
@@ -532,7 +614,7 @@ export class Client {
       throw new TypeError("A bot token is required: client.login(token)");
     this.rest.authenticate({ bot: use });
     const me = await this.rest.req("get", "/users/@me");
-    this.user = { ...me, id: me._id };
+    this.#setUser(me);
     const ready = new Promise<void>((resolve, reject) => {
       this.#readyResolvers.push(resolve);
       this.#readyRejecters.push(reject);
@@ -552,7 +634,7 @@ export class Client {
       throw new TypeError("A bot token is required: client.loginHttp(token)");
     this.rest.authenticate({ bot: use });
     const me = await this.rest.req("get", "/users/@me");
-    this.user = { ...me, id: me._id };
+    this.#setUser(me);
     return this;
   }
 
@@ -587,6 +669,182 @@ export class Client {
     this.gateway.close();
     for (const collector of [...this.#collectors])
       collector.stop("clientDestroy");
+  }
+
+  // --- discord.js-style structures (used by them; not part of the public API) ---
+
+  #messageCollectors = new Set<MessageCollector>();
+  #reactionCollectors = new Set<ReactionCollector>();
+
+  /** @internal A message structure for an API message (kept in its channel's cache) */
+  _message(data: APITypes.Message): MessageStructure {
+    const channel = this.channels._get(data.channel) as {
+      messages?: {
+        cache: Collection<string, MessageStructure>;
+        _add(m: MessageStructure): MessageStructure;
+      };
+    };
+    const cached = channel.messages?.cache.get(data._id);
+    if (cached) return cached._patch(data);
+    if (data.user) this.users._add(data.user);
+    const message = new MessageStructure(this, data);
+    return channel.messages && this.channels.cache.has(data.channel)
+      ? channel.messages._add(message)
+      : message;
+  }
+
+  /** @internal Send a message from discord.js-style options */
+  async _send(
+    channelId: string,
+    payload: MessagePayload,
+  ): Promise<MessageStructure> {
+    const prepared = await prepareMessage(this.rest, payload);
+    const sent = await this.rest.req(
+      "post",
+      `/channels/${channelId}/messages`,
+      prepared.body as never,
+    );
+    const message = this._message(sent as APITypes.Message);
+    this.#remember(
+      message.id,
+      (sent as APITypes.Message).components ?? undefined,
+    );
+    if (prepared.suppressEmbeds)
+      await message.suppressEmbeds().catch((e) => this.#report(e));
+    return message;
+  }
+
+  /** @internal Edit a message from discord.js-style options */
+  async _edit(channelId: string, messageId: string, payload: MessagePayload) {
+    const prepared = await prepareMessage(this.rest, payload, { edit: true });
+    const edited = await this.rest.req(
+      "patch",
+      `/channels/${channelId}/messages/${messageId}`,
+      prepared.body as never,
+    );
+    const message = this._message(edited as APITypes.Message);
+    this.#remember(
+      message.id,
+      (edited as APITypes.Message).components ?? undefined,
+    );
+    if (prepared.suppressEmbeds)
+      await message.suppressEmbeds().catch((e) => this.#report(e));
+    return message;
+  }
+
+  /** @internal */
+  _messageCollector(options: MessageCollectorOptions) {
+    const collector = new MessageCollector(
+      options,
+      (c) => this.#messageCollectors.delete(c as MessageCollector),
+      (error) => this.#report(error),
+    );
+    this.#messageCollectors.add(collector);
+    return collector;
+  }
+
+  /** @internal */
+  _awaitMessages(options: MessageCollectorOptions & { errors?: string[] }) {
+    return awaitCollector(this._messageCollector(options), options.errors);
+  }
+
+  /** @internal */
+  _reactionCollector(
+    options: ReactionCollectorOptions & {
+      messageId: string;
+      channelId: string;
+    },
+  ) {
+    const collector = new ReactionCollector(
+      options,
+      (c) => this.#reactionCollectors.delete(c as ReactionCollector),
+      (error) => this.#report(error),
+    );
+    this.#reactionCollectors.add(collector);
+    return collector;
+  }
+
+  /** @internal */
+  _awaitReactions(
+    options: ReactionCollectorOptions & {
+      messageId: string;
+      channelId: string;
+      errors?: string[];
+    },
+  ) {
+    return awaitCollector(this._reactionCollector(options), options.errors);
+  }
+
+  /** @internal Collectors that want this message or reaction */
+  _collectors() {
+    return {
+      messages: this.#messageCollectors,
+      reactions: this.#reactionCollectors,
+    };
+  }
+
+  #categories = new Map<string, Map<string, CategoryChannel>>();
+
+  /** @internal The server's categories as `CategoryChannel`s */
+  _categoriesOf(guild: Guild): CategoryChannel[] {
+    let known = this.#categories.get(guild.id);
+    if (!known) this.#categories.set(guild.id, (known = new Map()));
+    const current = guild.raw.categories ?? [];
+    for (const id of [...known.keys()])
+      if (!current.some((c) => c.id === id)) known.delete(id);
+    for (const category of current) {
+      const data = { ...category, _id: category.id, server: guild.id };
+      const existing = known.get(category.id);
+      if (existing) existing._patch(data);
+      else known.set(category.id, new CategoryChannel(this, data));
+    }
+    return [...known.values()];
+  }
+
+  /** @internal The category a channel is in */
+  _categoryOf(guildId: string, channelId: string) {
+    const guild = this.guilds.cache.get(guildId);
+    return (
+      guild?.raw.categories?.find((c) => c.channels.includes(channelId)) ?? null
+    );
+  }
+
+  /** @internal Move a channel into a category (or out of every category) */
+  _moveToCategory(
+    guildId: string,
+    channelId: string,
+    categoryId: string | null,
+  ) {
+    return inTurn(`categories:${guildId}`, async () => {
+      const server = await this.rest.get(`/servers/${guildId}`);
+      const categories = (server.categories ?? []).map((c) => ({
+        ...c,
+        channels: c.channels.filter((id) => id !== channelId),
+      }));
+      if (categoryId) {
+        const target = categories.find((c) => c.id === categoryId);
+        if (!target) throw new Error("Unknown category");
+        target.channels.push(channelId);
+      }
+      const updated = await this.rest.req("patch", `/servers/${guildId}`, {
+        categories,
+      });
+      this.guilds.cache.get(guildId)?._patch(updated);
+    });
+  }
+
+  /** @internal Delete a category; its channels stay, outside any category */
+  _deleteCategory(guildId: string, categoryId: string) {
+    return inTurn(`categories:${guildId}`, async () => {
+      const server = await this.rest.get(`/servers/${guildId}`);
+      const categories = (server.categories ?? []).filter(
+        (c) => c.id !== categoryId,
+      );
+      const updated = await this.rest.req("patch", `/servers/${guildId}`, {
+        categories,
+      });
+      this.guilds.cache.get(guildId)?._patch(updated);
+    });
   }
 
   /** Reject every login() still waiting for Ready */

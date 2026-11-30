@@ -1,3 +1,4 @@
+import { Collection } from "./collection.js";
 import { type ComponentType, componentTypeOf } from "./component-builders.js";
 import type { Interaction } from "./interaction.js";
 import type { User } from "./types.js";
@@ -35,7 +36,7 @@ type Listener = (...args: never[]) => unknown;
  * listener that throws, or returns a promise that rejects, never takes the
  * process down: the error goes to `report` (the bot's `onError`).
  */
-class Emitter {
+export class Emitter {
   #listeners = new Map<string, Set<Listener>>();
   /**
    * `once` wrappers by event and the listener they wrap, so `off(event,
@@ -113,8 +114,8 @@ function defaultReport(error: unknown) {
  * Collectors without `time` or `idle` run until stopped.
  */
 export class InteractionCollector extends Emitter {
-  readonly collected = new Map<string, Interaction>();
-  readonly users = new Map<string, User>();
+  readonly collected = new Collection<string, Interaction>();
+  readonly users = new Collection<string, User>();
   readonly messageId: string | null;
   readonly channelId: string | null;
   total = 0;
@@ -220,6 +221,18 @@ export class InteractionCollector extends Emitter {
     if (this.#idleTimer) clearTimeout(this.#idleTimer);
     this.onEnd(this);
     this.emit("end", this.collected, reason);
+  }
+
+  /** `for await (const [id, interaction] of collector)` */
+  async *[Symbol.asyncIterator](): AsyncGenerator<[string, Interaction]> {
+    while (!this.ended) {
+      try {
+        const interaction = await this.next();
+        yield [interaction.id, interaction];
+      } catch {
+        return;
+      }
+    }
   }
 
   /** The next collected interaction (or the end) as a promise */

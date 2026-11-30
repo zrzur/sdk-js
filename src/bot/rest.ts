@@ -226,15 +226,14 @@ export class REST extends API {
   }
 
   // the typed signatures of `API` stay; the discord.js form goes through the same code
-  get(route: string, data?: RequestData): Promise<unknown>;
   get<
     Path extends PickRoutes<"get">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<"get", Path>,
   >(path: Path, ...args: Args<Route["params"]>): Promise<Route["response"]>;
+  get(route: string, data?: RequestData): Promise<unknown>;
   get(path: string, ...args: unknown[]) {
     return this.#send("get", path, args[0], args[1] as RequestOptions);
   }
-  post(route: string, data?: RequestData): Promise<unknown>;
   post<
     Path extends PickRoutes<"post">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<
@@ -242,18 +241,18 @@ export class REST extends API {
       Path
     >,
   >(path: Path, ...args: Args<Route["params"]>): Promise<Route["response"]>;
+  post(route: string, data?: RequestData): Promise<unknown>;
   post(path: string, ...args: unknown[]) {
     return this.#send("post", path, args[0], args[1] as RequestOptions);
   }
-  put(route: string, data?: RequestData): Promise<unknown>;
   put<
     Path extends PickRoutes<"put">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<"put", Path>,
   >(path: Path, ...args: Args<Route["params"]>): Promise<Route["response"]>;
+  put(route: string, data?: RequestData): Promise<unknown>;
   put(path: string, ...args: unknown[]) {
     return this.#send("put", path, args[0], args[1] as RequestOptions);
   }
-  patch(route: string, data?: RequestData): Promise<unknown>;
   patch<
     Path extends PickRoutes<"patch">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<
@@ -261,10 +260,10 @@ export class REST extends API {
       Path
     >,
   >(path: Path, ...args: Args<Route["params"]>): Promise<Route["response"]>;
+  patch(route: string, data?: RequestData): Promise<unknown>;
   patch(path: string, ...args: unknown[]) {
     return this.#send("patch", path, args[0], args[1] as RequestOptions);
   }
-  delete(route: string, data?: RequestData): Promise<unknown>;
   delete<
     Path extends PickRoutes<"delete">["path"],
     Route extends { params: unknown; response: unknown } = RouteOf<
@@ -272,6 +271,7 @@ export class REST extends API {
       Path
     >,
   >(path: Path, ...args: Args<Route["params"]>): Promise<Route["response"]>;
+  delete(route: string, data?: RequestData): Promise<unknown>;
   delete(path: string, ...args: unknown[]) {
     return this.#send("delete", path, args[0], args[1] as RequestOptions);
   }
