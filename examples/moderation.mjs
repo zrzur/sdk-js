@@ -14,17 +14,17 @@ const bot = new Client({
 });
 
 function explain(error) {
-  if (!(error instanceof ApiError)) return "حدث خطأ غير متوقع.";
+  if (!(error instanceof ApiError)) return "Something unexpected went wrong.";
   switch (error.type) {
     case "MissingPermission":
-      return "البوت لا يملك الصلاحية المطلوبة.";
+      return "The bot lacks the permission for this.";
     case "NotElevated":
-      return "رتبة البوت أدنى من رتبة هذا العضو.";
+      return "The bot's role is below this member's.";
     case "CannotTimeoutYourself":
     case "CannotRemoveYourself":
-      return "لا يمكن تطبيق هذا الإجراء على نفسك.";
+      return "You can't do this to yourself.";
     default:
-      return `تعذّر التنفيذ (${error.type}).`;
+      return `That didn't work (${error.type}).`;
   }
 }
 
@@ -34,7 +34,7 @@ async function timeout(i, userId, minutes) {
     await bot.rest.patch(`/servers/${i.serverId}/members/${userId}`, {
       timeout: new Date(Date.now() + minutes * 60_000).toISOString(),
     });
-    await i.editReply(`تم إيقاف <@${userId}> لمدة ${minutes} دقيقة.`);
+    await i.editReply(`<@${userId}> is timed out for ${minutes} minutes.`);
   } catch (error) {
     await i.editReply(explain(error));
   }
@@ -44,14 +44,14 @@ bot.command("ban", async (i) => {
   const userId = i.option("user");
   const reason = i.option("reason") ?? "";
   if (userId === i.user._id) {
-    return i.reply({ content: "لا يمكنك حظر نفسك.", ephemeral: true });
+    return i.reply({ content: "You can't ban yourself.", ephemeral: true });
   }
   await i.defer({ ephemeral: true });
   try {
     await bot.rest.put(`/servers/${i.serverId}/bans/${userId}`, {
       reason: `${reason} (by ${i.user.username} via /ban)`.trim().slice(0, 1024),
     });
-    await i.editReply(`تم حظر <@${userId}>.`);
+    await i.editReply(`<@${userId}> is banned.`);
   } catch (error) {
     await i.editReply(explain(error));
   }

@@ -20,7 +20,7 @@ bot.onMemberJoin(async ({ serverId, userId }) => {
   const channel = server.system_messages?.user_joined;
   if (!channel) return;
   try {
-    await bot.send(channel, `أهلاً وسهلاً <@${userId}> في ${server.name}! 👋`);
+    await bot.send(channel, `Welcome <@${userId}> to ${server.name}! 👋`);
   } catch (error) {
     // no permission to write there: stay quiet instead of failing loudly
     if (!(error instanceof ApiError && error.type === "MissingPermission")) throw error;

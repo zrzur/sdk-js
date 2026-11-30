@@ -4597,6 +4597,49 @@
         ]
       }
     },
+    "/channels/{target}/accept_request": {
+      "post": {
+        "tags": [
+          "Direct Messaging"
+        ],
+        "summary": "Accept Message Request",
+        "description": "Accept a message request: the direct message joins your other conversations. Replying to it accepts it too. To decline, close the conversation (`DELETE /channels/{target}`) or block the person.\n\nFails with `NoEffect` when the conversation is not a request for you.",
+        "operationId": "message_request_accept_accept_request",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
     "/channels/{target}": {
       "get": {
         "tags": [
@@ -32689,6 +32732,10 @@
           "share_steam_activity": {
             "description": "The linked Steam account's \"now playing\" counts as an activity (only while `share_activity` is on). Off unless chosen.",
             "type": "boolean"
+          },
+          "message_requests_off": {
+            "description": "Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved.",
+            "type": "boolean"
           }
         }
       },
@@ -32744,6 +32791,11 @@
           },
           "activity_intro_seen": {
             "description": "The activity intro card was answered",
+            "type": "boolean",
+            "nullable": true
+          },
+          "message_requests_off": {
+            "description": "Turn message requests off (ignored under 18)",
             "type": "boolean",
             "nullable": true
           }
@@ -33267,6 +33319,11 @@
               },
               "last_message_id": {
                 "description": "Id of the last message sent in this channel",
+                "type": "string",
+                "nullable": true
+              },
+              "request_for": {
+                "description": "A message request: the recipient (user id) who has not accepted this conversation yet. Set when someone who is not their friend starts it; cleared when they accept or reply.",
                 "type": "string",
                 "nullable": true
               }
@@ -35665,7 +35722,8 @@
           "Icon",
           "DefaultPermissions",
           "Voice",
-          "Slowmode"
+          "Slowmode",
+          "RequestFor"
         ]
       },
       "Invite": {

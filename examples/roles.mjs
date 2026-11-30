@@ -24,12 +24,12 @@ bot.command("roles-setup", async (i) => {
     .filter(Boolean)
     .map((id) => ({ id, name: i.resolved.roles?.[id]?.name ?? id }));
   await i.reply({
-    content: "اختر أدوارك:",
+    content: "Pick your roles:",
     components: [
       {
         type: "select",
         customId: "roles:pick",
-        placeholder: "اختر دوراً أو أكثر",
+        placeholder: "Pick one or more roles",
         minValues: 0,
         maxValues: roles.length,
         options: roles.map((role) => ({ label: role.name, value: role.id })),
@@ -40,7 +40,7 @@ bot.command("roles-setup", async (i) => {
 
 bot.component("roles:pick", async (i) => {
   if (!(i.raw.app_permissions & Permissions.AssignRoles)) {
-    return i.reply({ content: "البوت لا يملك صلاحية منح الأدوار هنا.", ephemeral: true });
+    return i.reply({ content: "The bot may not give roles here.", ephemeral: true });
   }
   await i.defer({ ephemeral: true });
 
@@ -55,12 +55,12 @@ bot.component("roles:pick", async (i) => {
     await bot.rest.patch(`/servers/${i.serverId}/members/${i.user._id}`, {
       roles: [...kept, ...chosen],
     });
-    await i.editReply(chosen.length ? "تم تحديث أدوارك." : "أُزيلت أدوار القائمة.");
+    await i.editReply(chosen.length ? "Your roles are updated." : "The menu's roles were removed.");
   } catch (error) {
     const reason =
       error instanceof ApiError && error.type === "NotElevated"
-        ? "دور البوت أدنى من الدور المطلوب."
-        : "تعذّر تعديل الأدوار.";
+        ? "The bot's role is below the role asked for."
+        : "The roles could not be changed.";
     await i.editReply(reason);
   }
 });

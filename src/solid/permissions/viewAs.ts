@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 
 /**
  * "View server as role": the app shows one server as members with the
- * chosen roles see it, as in Discord. Only what this app shows changes (the
+ * chosen roles see it. Only what this app shows changes (the
  * channels, the composer, the menus); the API still uses your own rights.
  *
  * An empty role list is @everyone: a member with no role at all.

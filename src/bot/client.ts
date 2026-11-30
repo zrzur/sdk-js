@@ -1,5 +1,5 @@
 import type { DataEditApplicationCommand } from "../api/types.js";
-import { API } from "../core/API.js";
+import type * as APITypes from "../api/types.js";
 import {
   CLOSE_DISALLOWED_INTENTS,
   ConnectionState,
@@ -8,10 +8,30 @@ import {
 } from "../core/Gateway.js";
 import type { RemovalIntention, ServerMessage } from "../core/protocol.js";
 
-import { type EmbedBuilder, resolve } from "./builders.js";
+import {
+  GatewayIntentBits,
+  IntentsBitField,
+  type IntentsResolvable,
+} from "./bitfield.js";
+import { type EmbedBuilder, resolve, toCommandJSON } from "./builders.js";
+import { Collection } from "./collection.js";
 import { type CollectorOptions, InteractionCollector } from "./collector.js";
+import {
+  MessageCollector,
+  type MessageCollectorOptions,
+  ReactionCollector,
+  type ReactionCollectorOptions,
+  awaitCollector,
+} from "./collectors.js";
 import { type ComponentInput, toBlocks } from "./components.js";
+import { DEFAULT_API_URL, DEFAULT_WS_URL } from "./defaults.js";
 import { InteractionCollectorError } from "./errors.js";
+import {
+  type ClientEvents,
+  Events as EventNames,
+  UNSUPPORTED_EVENTS,
+  dispatch,
+} from "./events.js";
 import {
   type InteractionHandlerOptions,
   createInteractionHandler,
@@ -19,8 +39,6 @@ import {
 } from "./http.js";
 import { Interaction, type InteractionContext } from "./interaction.js";
 import {
-  ChannelManager,
-  EmojiManager,
   ForumManager,
   InviteManager,
   MemberManager,
@@ -29,24 +47,51 @@ import {
   RoleManager,
   ServerManager,
   ThreadManager,
-  UserManager,
   VoiceManager,
   WebhookManager,
 } from "./managers.js";
+import { inTurn } from "./managers.js";
+import { REST } from "./rest.js";
+import { hybrid } from "./structures/base.js";
+import { CategoryChannel } from "./structures/channel.js";
+import {
+  ClientChannelManager,
+  ClientEmojiManager,
+  ClientUserManager,
+  GuildManager,
+} from "./structures/client-managers.js";
+import type { Guild } from "./structures/guild.js";
+import { Message as MessageStructure } from "./structures/message.js";
+import { type MessagePayload, prepareMessage } from "./structures/payload.js";
+import { ClientUser, type PresenceData } from "./structures/user.js";
+import { Webhook } from "./structures/webhook.js";
 import type {
   CommandDefinition,
   ComponentBlock,
   Member,
   Message,
   OptionChoice,
+  RawInteraction,
   SendableEmbed,
   User,
 } from "./types.js";
-import { intentBits } from "./types.js";
+import { onUnsupported, warnUnsupported } from "./unsupported.js";
 
-/** Zrzur's own addresses; a self-hosted server passes its own */
-export const DEFAULT_API_URL = "https://api.zrzur.com";
-export const DEFAULT_WS_URL = "wss://events.zrzur.com";
+type EventListener = (...args: never[]) => unknown;
+
+/** The audit-log reason header, when there is a reason */
+const reasonConfig = (reason?: string) =>
+  reason
+    ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
+    : undefined;
+/** Event names that go to `#eventListeners` */
+const STRUCTURE_EVENTS = new Set<string>(
+  Object.values(EventNames).filter(
+    (name) => name !== "interactionCreate" && name !== "start",
+  ),
+);
+
+export { DEFAULT_API_URL, DEFAULT_WS_URL };
 
 export interface BotOptions {
   /** Bot token, or pass it to `login(token)`; read it from the environment, never hard-code it */
@@ -56,11 +101,22 @@ export interface BotOptions {
   /** Default wss://events.zrzur.com; e.g. ws://127.0.0.1:14703 locally */
   wsUrl?: string;
   /**
-   * Gateway intents (`[Intents.Default, Intents.MessageContent]` or a number);
-   * the free ones when left out. Privileged intents must be enabled for the
-   * bot in the developer portal, or login fails.
+   * Gateway intents: `[GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages]`,
+   * `[Intents.Default, Intents.MessageContent]` or a number; the free ones when
+   * left out. Interactions always arrive. Privileged intents must be enabled
+   * for the bot in the developer portal, or login fails.
    */
-  intents?: number | readonly number[];
+  intents?: IntentsResolvable | IntentsBitField;
+  /** Accepted and ignored: Zrzur sends whole objects, and uncached ones come as partials anyway */
+  partials?: readonly unknown[];
+  /** The presence to set once the bot is ready */
+  presence?: PresenceData;
+  /** File server of a self-hosted Zrzur (default https://cdn.zrzur.com), for links to files */
+  cdnUrl?: string;
+  /** Messages kept per channel (default 200) */
+  messageCacheSize?: number;
+  /** REST options; `api` is the same as `apiUrl` */
+  rest?: { api?: string; retries?: number; timeout?: number };
   /** Called when a handler throws or its promise rejects; defaults to console.error */
   onError?: (error: unknown, interaction?: Interaction) => void;
   /** Custom fetch (other runtimes, tests) */
@@ -105,29 +161,42 @@ export interface SendOptions {
 }
 
 /**
- * A Zrzur bot: REST client, gateway connection and an interaction router.
+ * A Zrzur bot: REST client, gateway connection, caches,
+ * events with structures, and an interaction router.
  *
  * ```ts
- * const client = new Client();
- * client.command("hello", (i) => i.reply("أهلاً بك في زرزور!"));
- * await client.login(process.env.ZRZUR_BOT_TOKEN);
+ * const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+ * client.on(Events.InteractionCreate, async (interaction) => {
+ *   if (interaction.isChatInputCommand() && interaction.commandName === "ping")
+ *     await interaction.reply("Pong!");
+ * });
+ * client.login(process.env.ZRZUR_BOT_TOKEN);
+ *
+ * // or the short form of 2.1.0
+ * client.command("hello", (i) => i.reply("Welcome to Zrzur!"));
  * ```
  */
 export class Client {
-  /** HTTP client of the API (typed routes, rate limits) */
-  readonly rest: API;
+  /**
+   * HTTP client of the API (typed routes, rate limits). Also takes the
+   * `Routes` form: `client.rest.put(Routes.applicationCommands(id), { body })`.
+   */
+  readonly rest: REST;
   readonly gateway: Gateway;
   /** Send, edit, delete, react to and pin messages */
   readonly messages: MessageManager;
   /** Kick, ban, time out members and change their roles */
   readonly members: MemberManager;
   readonly roles: RoleManager;
-  readonly channels: ChannelManager;
-  /** Fetch users and send direct messages */
-  readonly users: UserManager;
+  /** Channels: the 2.1.0 methods, and the `cache` and `fetch` */
+  readonly channels: ClientChannelManager;
+  /** Users: fetch them and send direct messages; the `cache` too */
+  readonly users: ClientUserManager;
   readonly servers: ServerManager;
-  /** Custom emojis of servers: list, add, remove */
-  readonly emojis: EmojiManager;
+  /** Servers the bot is in (`client.guilds.cache`) */
+  readonly guilds: GuildManager;
+  /** Custom emojis of servers: list, add, remove; the `cache` too */
+  readonly emojis: ClientEmojiManager;
   /** Tickets for voice channels */
   readonly voice: VoiceManager;
   /** Channel webhooks: create, edit, delete, post through them */
@@ -138,8 +207,33 @@ export class Client {
   readonly forums: ForumManager;
   /** Invites: create, look up, list, remove */
   readonly invites: InviteManager;
-  /** The bot's own account, after login (`id` as on interactions) */
-  user?: User & { id: string };
+  /**
+   * The bot's own account after login: a `ClientUser`
+   * (`setPresence`, `tag`, …) with the API's fields on it as in 2.1.0
+   */
+  user?: ClientUser & User;
+  /** The options the client was made with */
+  readonly options: BotOptions;
+  /**
+   * Address of the file server, for avatar, icon and attachment links
+   * (`cdnUrl` option; https://cdn.zrzur.com by default)
+   */
+  cdnUrl: string;
+  /** When the bot became ready */
+  readyAt: Date | null = null;
+  /** Who is in which voice channel, by channel id */
+  readonly _voiceStates = new Map<
+    string,
+    Map<
+      string,
+      {
+        is_receiving?: boolean;
+        is_publishing?: boolean;
+        screensharing?: boolean;
+        camera?: boolean;
+      }
+    >
+  >();
   #cooldowns = new Map<string, number>();
 
   #commands = new Map<string, Handler>();
@@ -147,6 +241,13 @@ export class Client {
   #modals: [Matcher, Handler][] = [];
   #autocomplete = new Map<string, AutocompleteHandler>();
   #listeners = new Map<string, Set<(packet: BotPacket) => unknown>>();
+  /** Events with structures (`messageCreate`, …) */
+  #eventListeners = new Map<string, Set<EventListener>>();
+  /** `once` wrappers by event, then by the listener they wrap */
+  #onceWrappers = new Map<string, Map<EventListener, EventListener>>();
+  #token?: string;
+  #lastClose = { code: 1006, reason: "" };
+  #stopWarnings?: () => void;
   #interactionListeners = new Set<(interaction: Interaction) => unknown>();
   #startListeners = new Set<(interaction: Interaction) => unknown>();
   #readyResolvers: (() => void)[] = [];
@@ -158,30 +259,88 @@ export class Client {
     components: (id) => this.#componentsOf.get(id),
     remember: (id, components) => this.#remember(id, components),
     awaitModalSubmit: (options) => this.awaitModalSubmit(options),
+    client: this,
+    waitForReply: (id, ms) => this.#waitForReply(id, ms),
+    knownReply: (id) => this.#replies.get(id),
   };
+  /** Channel messages that answered an interaction, by interaction id (the latest few hundred) */
+  #replies = new Map<string, MessageStructure>();
+  #replyWaiters = new Map<string, ((message: MessageStructure) => void)[]>();
 
-  constructor(private readonly options: BotOptions = {}) {
-    this.rest = new API({
-      baseURL: options.apiUrl ?? DEFAULT_API_URL,
+  /** @internal A message the gateway brought that answers an interaction */
+  _noteReply(message: MessageStructure) {
+    const interactionId = message.raw.interaction?._id;
+    if (!interactionId) return;
+    this.#replies.set(interactionId, message);
+    if (this.#replies.size > 300)
+      this.#replies.delete(this.#replies.keys().next().value!);
+    for (const resolve of this.#replyWaiters.get(interactionId) ?? [])
+      resolve(message);
+    this.#replyWaiters.delete(interactionId);
+  }
+
+  #waitForReply(interactionId: string, ms: number) {
+    const known = this.#replies.get(interactionId);
+    if (known) return Promise.resolve(known);
+    return new Promise<MessageStructure>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const list = this.#replyWaiters.get(interactionId) ?? [];
+        this.#replyWaiters.set(
+          interactionId,
+          list.filter((r) => r !== done),
+        );
+        reject(
+          new Error(
+            "The answer's message did not arrive (is the bot in the channel, with the Messages intent?)",
+          ),
+        );
+      }, ms);
+      const done = (message: MessageStructure) => {
+        clearTimeout(timer);
+        resolve(message);
+      };
+      let list = this.#replyWaiters.get(interactionId);
+      if (!list) this.#replyWaiters.set(interactionId, (list = []));
+      list.push(done);
+    });
+  }
+
+  constructor(options: BotOptions = {}) {
+    this.options = options;
+    this.cdnUrl = (options.cdnUrl ?? "https://cdn.zrzur.com").replace(
+      /\/$/,
+      "",
+    );
+    this.rest = new REST({
+      baseURL: options.apiUrl ?? options.rest?.api ?? DEFAULT_API_URL,
       authentication: options.token ? { bot: options.token } : {},
       fetch: options.fetch,
+      retries: options.rest?.retries,
+      timeout: options.rest?.timeout,
     });
     this.gateway = new Gateway({
       intents:
-        options.intents === undefined ? undefined : intentBits(options.intents),
+        options.intents === undefined
+          ? undefined
+          : // interactions always arrive
+            IntentsBitField.resolve(options.intents) |
+            GatewayIntentBits.Interactions,
       WebSocket: options.WebSocket,
       reconnect: backoff,
       // after a drop the missed events come again instead of being lost
       resume: true,
     });
     this.#wire(this.gateway);
+    // warnings about unsupported options are emitted as "warn" too
+    this.#stopWarnings = onUnsupported((message) => this.emit("warn", message));
     this.messages = new MessageManager(this.rest);
     this.members = new MemberManager(this.rest);
     this.roles = new RoleManager(this.rest);
-    this.channels = new ChannelManager(this.rest);
-    this.users = new UserManager(this.rest);
+    this.channels = new ClientChannelManager(this);
+    this.users = new ClientUserManager(this);
     this.servers = new ServerManager(this.rest);
-    this.emojis = new EmojiManager(this.rest);
+    this.guilds = new GuildManager(this);
+    this.emojis = new ClientEmojiManager(this);
     this.voice = new VoiceManager(this.rest);
     this.webhooks = new WebhookManager(this.rest);
     this.threads = new ThreadManager(this.rest);
@@ -194,20 +353,28 @@ export class Client {
     // without a listener an error event would throw; a refused intent is
     // told through login() and `DisallowedIntents` instead
     gateway.on("error", (error) => {
-      if ((error as { type?: string }).type !== "MissingIntent")
+      if ((error as { type?: string }).type !== "MissingIntent") {
+        this.emit("shardError", error, 0);
         this.#report(error);
+      }
     });
     gateway.on("close", (code, reason) => {
+      this.#lastClose = { code, reason };
       if (code === CLOSE_DISALLOWED_INTENTS) {
         this.#onPacket({ type: "DisallowedIntents", reason });
       }
     });
     gateway.on("state", (state) => {
+      this.emit("debug", `[gateway] ${ConnectionState[state]}`);
+      if (state === ConnectionState.Connecting && this.readyAt)
+        this.emit("shardReconnecting", 0);
       if (state !== ConnectionState.Disconnected) return;
       this.#onPacket({ type: "Disconnected" });
       // the gateway gave up (e.g. a token refused again and again): a
       // login() still waiting for Ready fails instead of waiting for ever
       if (gateway.closed) {
+        // the session can't be resumed and won't come back
+        if (this.readyAt) this.emit("invalidated");
         const last = gateway.lastError;
         const type =
           last?.type === "server"
@@ -360,6 +527,10 @@ export class Client {
     type: "interactionCreate" | "start",
     listener: (interaction: Interaction) => unknown,
   ): this;
+  on<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
   on<T extends BotPacket["type"]>(
     type: T,
     listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
@@ -369,6 +540,14 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
+    if (STRUCTURE_EVENTS.has(type)) {
+      let set = this.#eventListeners.get(type);
+      if (!set) this.#eventListeners.set(type, (set = new Set()));
+      set.add(listener as EventListener);
+      return this;
+    }
+    if (type in UNSUPPORTED_EVENTS)
+      warnUnsupported(type, UNSUPPORTED_EVENTS[type]);
     if (type === "interactionCreate") {
       this.#interactionListeners.add(
         listener as (interaction: Interaction) => unknown,
@@ -393,6 +572,10 @@ export class Client {
     type: "interactionCreate" | "start",
     listener: (interaction: Interaction) => unknown,
   ): this;
+  off<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
   off<T extends BotPacket["type"]>(
     type: T,
     listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
@@ -402,6 +585,16 @@ export class Client {
     listener:
       ((interaction: Interaction) => unknown) | ((packet: never) => unknown),
   ) {
+    const wrappers = this.#onceWrappers.get(type);
+    const wrapped = wrappers?.get(listener as EventListener);
+    if (wrapped) {
+      wrappers!.delete(listener as EventListener);
+      this.off(type as "start", wrapped as never);
+    }
+    if (STRUCTURE_EVENTS.has(type)) {
+      this.#eventListeners.get(type)?.delete(listener as EventListener);
+      return this;
+    }
     if (type === "interactionCreate") {
       this.#interactionListeners.delete(
         listener as (interaction: Interaction) => unknown,
@@ -418,6 +611,161 @@ export class Client {
       .get(type)
       ?.delete(listener as (packet: BotPacket) => unknown);
     return this;
+  }
+
+  /** Like `on`, for the first time only */
+  once(
+    type: "interactionCreate" | "start",
+    listener: (interaction: Interaction) => unknown,
+  ): this;
+  once<E extends Exclude<keyof ClientEvents, "interactionCreate">>(
+    event: E,
+    listener: (...args: ClientEvents[E]) => unknown,
+  ): this;
+  once<T extends BotPacket["type"]>(
+    type: T,
+    listener: (packet: Extract<BotPacket, { type: T }>) => unknown,
+  ): this;
+  once(type: string, listener: EventListener) {
+    const once: EventListener = (...args) => {
+      // remove only this wrapper (a plain `on` of the same function stays)
+      this.#onceWrappers.get(type)?.delete(listener);
+      this.off(type as "start", once as never);
+      return listener(...args);
+    };
+    let wrappers = this.#onceWrappers.get(type);
+    if (!wrappers) this.#onceWrappers.set(type, (wrappers = new Map()));
+    wrappers.set(listener, once);
+    return this.on(type as "start", once as never);
+  }
+
+  /** Same as `on` (EventEmitter's name) */
+  addListener(type: string, listener: EventListener) {
+    return this.on(type as "start", listener as never);
+  }
+  /** Same as `off` (EventEmitter's name) */
+  removeListener(type: string, listener: EventListener) {
+    return this.off(type as "start", listener as never);
+  }
+  /** Stop every listener of an event, or of every event */
+  removeAllListeners(type?: string) {
+    if (!type || type === "interactionCreate")
+      this.#interactionListeners.clear();
+    if (!type || type === "start") this.#startListeners.clear();
+    if (type) {
+      this.#eventListeners.delete(type);
+      this.#listeners.delete(type);
+    } else {
+      this.#eventListeners.clear();
+      this.#listeners.clear();
+    }
+    return this;
+  }
+  listenerCount(type: string) {
+    if (type === "interactionCreate") return this.#interactionListeners.size;
+    if (type === "start") return this.#startListeners.size;
+    return (
+      (this.#eventListeners.get(type)?.size ?? 0) +
+      (this.#listeners.get(type)?.size ?? 0)
+    );
+  }
+
+  /** Emit an event to its listeners (as EventEmitter's `emit`) */
+  emit(event: string, ...args: unknown[]) {
+    const set = this.#eventListeners.get(event);
+    if (!set?.size) return false;
+    for (const listener of [...set]) {
+      try {
+        const result = (listener as (...a: unknown[]) => unknown)(...args);
+        if (result && typeof (result as Promise<unknown>).then === "function")
+          (result as Promise<unknown>).then(undefined, (error) =>
+            event === "error"
+              ? console.error("[@zrzur/sdk]", error)
+              : this.#report(error),
+          );
+      } catch (error) {
+        if (event === "error") console.error("[@zrzur/sdk]", error);
+        else this.#report(error);
+      }
+    }
+    return true;
+  }
+
+  /** Whether the client is logged in and ready */
+  isReady() {
+    return this.readyAt !== null;
+  }
+  get readyTimestamp() {
+    return this.readyAt?.getTime() ?? null;
+  }
+  /** Milliseconds since the bot became ready */
+  get uptime() {
+    return this.readyAt ? Date.now() - this.readyAt.getTime() : null;
+  }
+  /** The gateway connection: `client.ws.ping` (ms, -1 before the first answer) */
+  get ws() {
+    const gateway = this.gateway;
+    return {
+      get ping() {
+        return gateway.ping;
+      },
+      get status() {
+        return gateway.state;
+      },
+      shards: new Collection([
+        [
+          0,
+          {
+            id: 0,
+            get ping() {
+              return gateway.ping;
+            },
+          },
+        ],
+      ]),
+    };
+  }
+  /** The bot's application (its id is the bot's id) and its global commands */
+  get application() {
+    if (!this.user) return null;
+    return {
+      id: this.user.id,
+      commands: {
+        fetch: () => this.fetchCommands(),
+        /** `set(commands)`, or `set(commands, serverId)` for one server */
+        set: (
+          commands: Parameters<Client["syncCommands"]>[0],
+          guildId?: string,
+        ) => this.syncCommands(commands, guildId ? { serverId: guildId } : {}),
+        create: (command: Parameters<Client["createCommand"]>[0]) =>
+          this.createCommand(command),
+        edit: (id: string, command: Parameters<Client["editCommand"]>[1]) =>
+          this.editCommand(id, command),
+        delete: (id: string) => this.deleteCommand(id),
+      },
+      fetch: async () => this.application,
+    };
+  }
+  /** The bot's token (`client.token`) */
+  get token() {
+    return this.#token ?? this.options.token ?? null;
+  }
+  /** A link that adds the bot to a server */
+  generateInvite(_options: { scopes?: string[]; permissions?: unknown } = {}) {
+    if (!this.user) throw new Error("Call login() first");
+    return `https://zrzur.com/bot/${this.user.id}`;
+  }
+  /** A server invite by its code or link */
+  async fetchInvite(invite: string) {
+    const code = invite.replace(/^.*\/(invite\/)?/, "");
+    return this.rest.get(`/invites/${code}`);
+  }
+  /** A webhook by id (with its token, the webhook as the token sees it) */
+  async fetchWebhook(id: string, token?: string) {
+    const data = token
+      ? await this.webhooks.fetchWithToken({ id, token })
+      : await this.webhooks.fetch(id);
+    return new Webhook(this, data as never);
   }
 
   /**
@@ -520,6 +868,14 @@ export class Client {
     }
   }
 
+  /** `client.user` as in 2.1.0 (the API's fields and `id`), with `ClientUser` behind it */
+  #setUser(me: APITypes.User) {
+    const user = hybrid(new ClientUser(this, me), me) as ClientUser & User;
+    Object.defineProperty(user, "id", { value: me._id, enumerable: true });
+    this.user = user;
+    this.users.cache.set(me._id, user);
+  }
+
   /**
    * Connect to the gateway with the token given here or to the constructor;
    * resolves once the bot is ready
@@ -528,9 +884,10 @@ export class Client {
     const use = token ?? this.options.token;
     if (!use)
       throw new TypeError("A bot token is required: client.login(token)");
+    this.#token = use;
     this.rest.authenticate({ bot: use });
     const me = await this.rest.req("get", "/users/@me");
-    this.user = { ...me, id: me._id };
+    this.#setUser(me);
     const ready = new Promise<void>((resolve, reject) => {
       this.#readyResolvers.push(resolve);
       this.#readyRejecters.push(reject);
@@ -550,7 +907,7 @@ export class Client {
       throw new TypeError("A bot token is required: client.loginHttp(token)");
     this.rest.authenticate({ bot: use });
     const me = await this.rest.req("get", "/users/@me");
-    this.user = { ...me, id: me._id };
+    this.#setUser(me);
     return this;
   }
 
@@ -585,6 +942,224 @@ export class Client {
     this.gateway.close();
     for (const collector of [...this.#collectors])
       collector.stop("clientDestroy");
+    for (const collector of [
+      ...this.#messageCollectors,
+      ...this.#reactionCollectors,
+    ])
+      collector.stop("clientDestroy");
+    this.readyAt = null;
+    this.#stopWarnings?.();
+  }
+
+  // --- helpers for the structures (used by them; not part of the public API) ---
+
+  #messageCollectors = new Set<MessageCollector>();
+  #reactionCollectors = new Set<ReactionCollector>();
+
+  /** @internal A message structure for an API message (kept in its channel's cache) */
+  _message(data: APITypes.Message): MessageStructure {
+    const channel = this.channels._get(data.channel) as {
+      messages?: {
+        cache: Collection<string, MessageStructure>;
+        _add(m: MessageStructure): MessageStructure;
+      };
+    };
+    const cached = channel.messages?.cache.get(data._id);
+    if (cached) return cached._patch(data);
+    if (data.user) this.users._add(data.user);
+    const message = new MessageStructure(this, data);
+    return channel.messages && this.channels.cache.has(data.channel)
+      ? channel.messages._add(message)
+      : message;
+  }
+
+  /** @internal Send a message from message options */
+  async _send(
+    channelId: string,
+    payload: MessagePayload,
+  ): Promise<MessageStructure> {
+    const prepared = await prepareMessage(this.rest, payload);
+    const sent = await this.rest.req(
+      "post",
+      `/channels/${channelId}/messages`,
+      prepared.body as never,
+    );
+    const message = this._message(sent as APITypes.Message);
+    this.#remember(
+      message.id,
+      (sent as APITypes.Message).components ?? undefined,
+    );
+    if (prepared.suppressEmbeds)
+      await message.suppressEmbeds().catch((e) => this.#report(e));
+    return message;
+  }
+
+  /** @internal Edit a message from message options */
+  async _edit(channelId: string, messageId: string, payload: MessagePayload) {
+    const prepared = await prepareMessage(this.rest, payload, { edit: true });
+    const edited = await this.rest.req(
+      "patch",
+      `/channels/${channelId}/messages/${messageId}`,
+      prepared.body as never,
+    );
+    const message = this._message(edited as APITypes.Message);
+    this.#remember(
+      message.id,
+      (edited as APITypes.Message).components ?? undefined,
+    );
+    if (prepared.suppressEmbeds)
+      await message.suppressEmbeds().catch((e) => this.#report(e));
+    return message;
+  }
+
+  /** @internal */
+  _messageCollector(options: MessageCollectorOptions) {
+    const collector = new MessageCollector(
+      options,
+      (c) => this.#messageCollectors.delete(c as MessageCollector),
+      (error) => this.#report(error),
+    );
+    this.#messageCollectors.add(collector);
+    return collector;
+  }
+
+  /** @internal */
+  _awaitMessages(options: MessageCollectorOptions & { errors?: string[] }) {
+    return awaitCollector(this._messageCollector(options), options.errors);
+  }
+
+  /** @internal */
+  _reactionCollector(
+    options: ReactionCollectorOptions & {
+      messageId: string;
+      channelId: string;
+    },
+  ) {
+    const collector = new ReactionCollector(
+      options,
+      (c) => this.#reactionCollectors.delete(c as ReactionCollector),
+      (error) => this.#report(error),
+    );
+    this.#reactionCollectors.add(collector);
+    return collector;
+  }
+
+  /** @internal */
+  _awaitReactions(
+    options: ReactionCollectorOptions & {
+      messageId: string;
+      channelId: string;
+      errors?: string[];
+    },
+  ) {
+    return awaitCollector(this._reactionCollector(options), options.errors);
+  }
+
+  /** @internal Collectors that want this message or reaction */
+  _collectors() {
+    return {
+      messages: this.#messageCollectors,
+      reactions: this.#reactionCollectors,
+    };
+  }
+
+  #categories = new Map<string, Map<string, CategoryChannel>>();
+
+  /** @internal The server's categories as `CategoryChannel`s */
+  _categoriesOf(guild: Guild): CategoryChannel[] {
+    let known = this.#categories.get(guild.id);
+    if (!known) this.#categories.set(guild.id, (known = new Map()));
+    const current = guild.raw.categories ?? [];
+    for (const id of [...known.keys()])
+      if (!current.some((c) => c.id === id)) known.delete(id);
+    for (const category of current) {
+      const data = { ...category, _id: category.id, server: guild.id };
+      const existing = known.get(category.id);
+      if (existing) existing._patch(data);
+      else known.set(category.id, new CategoryChannel(this, data));
+    }
+    return [...known.values()];
+  }
+
+  /** @internal The category a channel is in */
+  _categoryOf(guildId: string, channelId: string) {
+    const guild = this.guilds.cache.get(guildId);
+    return (
+      guild?.raw.categories?.find((c) => c.channels.includes(channelId)) ?? null
+    );
+  }
+
+  /** @internal Move a channel into a category (or out of every category) */
+  _moveToCategory(
+    guildId: string,
+    channelId: string,
+    categoryId: string | null,
+    reason?: string,
+  ) {
+    return inTurn(`categories:${guildId}`, async () => {
+      const server = await this.rest.get(`/servers/${guildId}`);
+      const categories = (server.categories ?? []).map((c) => ({
+        ...c,
+        channels: c.channels.filter((id) => id !== channelId),
+      }));
+      if (categoryId) {
+        const target = categories.find((c) => c.id === categoryId);
+        if (!target) throw new Error("Unknown category");
+        target.channels.push(channelId);
+      }
+      const updated = await this.rest.raw<APITypes.Server>(
+        "patch",
+        `/servers/${guildId}`,
+        { categories },
+        reasonConfig(reason),
+      );
+      this.guilds.cache.get(guildId)?._patch(updated);
+    });
+  }
+
+  /** @internal Delete a category; its channels stay, outside any category */
+  _deleteCategory(guildId: string, categoryId: string, reason?: string) {
+    return inTurn(`categories:${guildId}`, async () => {
+      const server = await this.rest.get(`/servers/${guildId}`);
+      const categories = (server.categories ?? []).filter(
+        (c) => c.id !== categoryId,
+      );
+      const updated = await this.rest.raw<APITypes.Server>(
+        "patch",
+        `/servers/${guildId}`,
+        { categories },
+        reasonConfig(reason),
+      );
+      this.guilds.cache.get(guildId)?._patch(updated);
+    });
+  }
+
+  /**
+   * The person behind an interaction (and those it refers to) go into the
+   * caches, so `member.user`, `member.displayName` and `guild.members.cache`
+   * know them even without the GuildMembers intent
+   */
+  #cacheInteractionPeople(raw: RawInteraction) {
+    try {
+      if (raw.user) this.users._add(raw.user);
+      const guild = raw.server_id
+        ? this.guilds.cache.get(raw.server_id)
+        : undefined;
+      if (guild && raw.member) guild.members._add(raw.member);
+      for (const resolved of [
+        raw.command?.resolved,
+        raw.component?.resolved,
+        raw.modal?.resolved,
+      ]) {
+        for (const user of Object.values(resolved?.users ?? {}))
+          this.users._add(user);
+        if (guild)
+          for (const member of Object.values(resolved?.members ?? {}))
+            if (member?._id?.user) guild.members._add(member);
+      }
+    } catch (error) {
+      this.#report(error);
+    }
   }
 
   /** Reject every login() still waiting for Ready */
@@ -602,7 +1177,7 @@ export class Client {
     options: { serverId?: string } = {},
   ) {
     const id = this.#selfId();
-    const body = commands.map(resolve);
+    const body = commands.map(toCommandJSON);
     return options.serverId
       ? this.rest.put(
           `/applications/${id}/servers/${options.serverId}/commands`,
@@ -627,7 +1202,7 @@ export class Client {
     options: { serverId?: string } = {},
   ) {
     const id = this.#selfId();
-    const body = resolve(command);
+    const body = toCommandJSON(command);
     return options.serverId
       ? this.rest.post(
           `/applications/${id}/servers/${options.serverId}/commands`,
@@ -730,6 +1305,11 @@ export class Client {
   }
 
   #report(error: unknown, interaction?: Interaction) {
+    // listeners for "error" get it; an onError option wins over them
+    if (!this.options.onError && this.#eventListeners.get("error")?.size) {
+      this.emit("error", error);
+      return;
+    }
     (this.options.onError ?? ((e) => console.error("[@zrzur/sdk]", e)))(
       error,
       interaction,
@@ -737,6 +1317,24 @@ export class Client {
   }
 
   #onPacket(packet: BotPacket) {
+    if (packet.type !== "DisallowedIntents" && packet.type !== "Disconnected") {
+      this.emit("raw", packet);
+      try {
+        const pending = dispatch(this, packet, (event, ...args) =>
+          this.emit(event, ...args),
+        );
+        if (pending) pending.catch((error) => this.#report(error));
+      } catch (error) {
+        this.#report(error);
+      }
+    }
+    if (packet.type === "Resumed") this.emit("shardResume", 0, 0);
+    if (packet.type === "Disconnected")
+      this.emit(
+        "shardDisconnect",
+        { code: this.#lastClose.code, reason: this.#lastClose.reason },
+        0,
+      );
     if (packet.type === "DisallowedIntents") {
       const error = new Error(
         `${String(packet.reason || "Disallowed intents")}. Switch them on for the bot in the developer portal, or leave them out of \`intents\`.`,
@@ -744,10 +1342,26 @@ export class Client {
       this.#failLogin(error);
     }
     if (packet.type === "Ready") {
+      if (!this.readyAt) {
+        this.readyAt = new Date();
+        this.emit("shardReady", 0, undefined);
+        this.emit("clientReady", this);
+        this.emit("ready", this);
+        if (this.options.presence && this.user)
+          this.user
+            .setPresence(this.options.presence)
+            .catch((error) => this.#report(error));
+      } else {
+        // after a fresh start (no resume) every server is there again
+        this.emit("shardReady", 0, undefined);
+        for (const guild of this.guilds.cache.values())
+          this.emit("guildAvailable", guild);
+      }
       this.#readyRejecters.splice(0);
       for (const resolve of this.#readyResolvers.splice(0)) resolve();
     }
     if (packet.type === "InteractionCreate") {
+      this.#cacheInteractionPeople(packet.interaction);
       const interaction = new Interaction(
         packet.interaction,
         this.rest,

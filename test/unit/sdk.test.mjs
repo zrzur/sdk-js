@@ -412,14 +412,24 @@ test("permission checks on an interaction", async () => {
   const { bot } = await readyBot([]);
   let checks;
   bot.on("interactionCreate", (i) => {
-    checks = [i.memberPermissions, i.has(2 ** 20), i.has(2 ** 20 | 2 ** 6), i.has(2 ** 6, "app")];
+    // memberPermissions is a bit field since 2.2.0, and still a
+    // number in arithmetic and JSON as in 2.1.0
+    checks = [
+      Number(i.memberPermissions),
+      i.memberPermissions & 2 ** 20,
+      JSON.parse(JSON.stringify(i.memberPermissions)),
+      i.memberPermissions.has(2n ** 20n),
+      i.has(2 ** 20),
+      i.has(2 ** 20 | 2 ** 6),
+      i.has(2 ** 6, "app"),
+    ];
   });
   FakeSocket.last.push({
     type: "InteractionCreate",
     interaction: interaction({ type: "Component", user_permissions: 2 ** 20, app_permissions: 2 ** 6, component: { custom_id: "x", component_type: "Button" } }),
   });
   await new Promise((r) => setTimeout(r, 20));
-  assert.deepEqual(checks, [2 ** 20, true, false, true]);
+  assert.deepEqual(checks, [2 ** 20, 2 ** 20, 2 ** 20, true, true, false, true]);
   bot.destroy();
 });
 

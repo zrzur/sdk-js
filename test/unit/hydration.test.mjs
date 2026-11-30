@@ -66,6 +66,21 @@ test("a mapping that throws skips only its own field", () => {
   }
 });
 
+test("a direct message keeps who its message request is for", () => {
+  const out = hydrate(
+    "channel",
+    {
+      _id: ID("D1"),
+      channel_type: "DirectMessage",
+      active: true,
+      recipients: [ID("U1"), ID("U2")],
+      request_for: ID("U2"),
+    },
+    {},
+  );
+  assert.equal(out.requestFor, ID("U2"));
+});
+
 test("initial hydration fills defaults and the input wins", () => {
   const out = hydrate("channel", { _id: ID("C3"), channel_type: "TextChannel", name: "x" }, {}, true);
   assert.equal(out.id, ID("C3"));

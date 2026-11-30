@@ -23,3 +23,49 @@ export class InteractionCollectorError extends Error {
     this.name = "InteractionCollectorError";
   }
 }
+
+/**
+ * Error codes by name. Zrzur's errors are named, not numbered, so each
+ * value is the Zrzur `type`: `error.code ===
+ * RESTJSONErrorCodes.UnknownMessage` works. Every Zrzur code is in
+ * `ERROR_CODES`.
+ */
+export const RESTJSONErrorCodes = {
+  UnknownApplication: "UnknownApplication",
+  UnknownChannel: "UnknownChannel",
+  UnknownGuild: "UnknownServer",
+  UnknownMember: "NotFound",
+  UnknownMessage: "UnknownMessage",
+  UnknownRole: "InvalidRole",
+  UnknownUser: "UnknownUser",
+  UnknownEmoji: "NotFound",
+  UnknownWebhook: "NotFound",
+  UnknownBan: "NotFound",
+  UnknownInvite: "InvalidInvite",
+  UnknownInteraction: "UnknownInteraction",
+  UnknownApplicationCommand: "UnknownCommand",
+  MissingAccess: "MissingPermission",
+  MissingPermissions: "MissingPermission",
+  InvalidFormBodyOrContentType: "FailedValidation",
+  CannotSendMessagesToThisUser: "DirectMessagesRestricted",
+  CannotSendAnEmptyMessage: "EmptyMessage",
+  CannotEditAMessageAuthoredByAnotherUser: "CannotEditMessage",
+  InteractionHasAlreadyBeenAcknowledged: "InteractionAlreadyAcknowledged",
+  MaximumNumberOfGuildsReached: "TooManyServers",
+  MaximumNumberOfServerRolesReached: "TooManyRoles",
+  MaximumNumberOfEmojisReached: "TooManyEmoji",
+  MaximumNumberOfWebhooksReached: "TooManyChannelWebhooks",
+  MaximumNumberOfGuildChannelsReached: "TooManyChannels",
+  MaximumNumberOfAttachmentsInAMessageReached: "TooManyAttachments",
+  RequestEntityTooLarge: "FileTooLarge",
+  ThisMessageWasAlreadyPinned: "AlreadyPinned",
+  InvalidToken: "InvalidSession",
+  BotsCannotUseThisEndpoint: "IsBot",
+  OnlyBotsCanUseThisEndpoint: "IsNotBot",
+  SlowmodeRateLimit: "InSlowmode",
+  ApplicationCommandWithThatNameAlreadyExists: "CommandAlreadyExists",
+  DisallowedIntents: "MissingIntent",
+  MessageBlockedByAutomaticModeration: "AutoModBlocked",
+  PollExpired: "PollEnded",
+  UserBannedFromThisGuild: "Banned",
+} as const;

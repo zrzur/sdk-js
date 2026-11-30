@@ -102,7 +102,9 @@ export class ZrzurRpc {
       const socket = await this.#open(pipePath(index));
       if (!socket) continue;
       this.#socket = socket;
-      socket.on("data", (chunk) => this.#read(chunk));
+      socket.on("data", (chunk: Buffer | string) =>
+        this.#read(typeof chunk === "string" ? Buffer.from(chunk) : chunk),
+      );
       const ready = this.#expect("READY");
       socket.write(
         encodeFrame(OP_HANDSHAKE, { v: 1, client_id: this.clientId }),

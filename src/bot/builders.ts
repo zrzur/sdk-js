@@ -1,176 +1,26 @@
-import type {
-  ChannelKind,
-  CommandDefinition,
-  CommandOption,
-  Localizations,
-  OptionChoice,
-  OptionType,
-  SendableEmbed,
-} from "./types.js";
+import { type ColorInput, hexColor } from "./layout-builders.js";
+import type { SendableEmbed } from "./types.js";
 
-type OptionExtras = {
-  required?: boolean;
-  choices?: OptionChoice[];
-  autocomplete?: boolean;
-  min?: number;
-  max?: number;
-  minLength?: number;
-  maxLength?: number;
-  channelTypes?: ChannelKind[];
-  /** Localized descriptions, e.g. `{ ar: "...", de: "..." }` */
-  descriptions?: Localizations;
-  /** Localized names */
-  names?: Localizations;
-};
-
-function option(
-  type: OptionType,
-  name: string,
-  description: string,
-  extra: OptionExtras = {},
-): CommandOption {
-  return {
-    type,
-    name,
-    description,
-    required: extra.required,
-    choices: extra.choices,
-    autocomplete: extra.autocomplete,
-    min_value: extra.min,
-    max_value: extra.max,
-    min_length: extra.minLength,
-    max_length: extra.maxLength,
-    channel_types: extra.channelTypes,
-    name_localizations: extra.names,
-    description_localizations: extra.descriptions,
-  };
-}
-
-/**
- * Builds a slash command without writing the wire format by hand.
- *
- * ```ts
- * new SlashCommandBuilder("ban", "Ban a member")
- *   .describe({ ar: "حظر عضو" })
- *   .user("member", "Who to ban", { required: true })
- *   .string("reason", "Why")
- *   .permissions(Permissions.BanMembers)
- * ```
- */
-export class SlashCommandBuilder {
-  #definition: CommandDefinition;
-
-  constructor(name: string, description: string) {
-    this.#definition = { type: "ChatInput", name, description, options: [] };
-  }
-
-  /** Localized names */
-  names(map: Localizations) {
-    this.#definition.name_localizations = map;
-    return this;
-  }
-
-  /** Localized descriptions */
-  describe(map: Localizations) {
-    this.#definition.description_localizations = map;
-    return this;
-  }
-
-  /** Hide the command from members without these permission bits */
-  permissions(bits: number) {
-    this.#definition.default_member_permissions = bits;
-    return this;
-  }
-
-  nsfw(value = true) {
-    this.#definition.nsfw = value;
-    return this;
-  }
-
-  string(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("String", name, description, extra));
-  }
-  integer(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Integer", name, description, extra));
-  }
-  number(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Number", name, description, extra));
-  }
-  boolean(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Boolean", name, description, extra));
-  }
-  user(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("User", name, description, extra));
-  }
-  role(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Role", name, description, extra));
-  }
-  channel(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Channel", name, description, extra));
-  }
-  mentionable(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Mentionable", name, description, extra));
-  }
-  attachment(name: string, description: string, extra?: OptionExtras) {
-    return this.#add(option("Attachment", name, description, extra));
-  }
-
-  /** A sub-command with its own options: `.subcommand("add", "Add", (s) => s.string(...))` */
-  subcommand(
-    name: string,
-    description: string,
-    build?: (sub: SlashCommandBuilder) => SlashCommandBuilder,
-    extra?: OptionExtras,
-  ) {
-    const sub = build?.(new SlashCommandBuilder(name, description)).toJSON();
-    return this.#add({
-      ...option("SubCommand", name, description, extra),
-      options: sub?.options ?? [],
-    });
-  }
-
-  /**
-   * A group of sub-commands: `/config roles add`.
-   * `build` adds sub-commands with `.subcommand(...)`.
-   */
-  subcommandGroup(
-    name: string,
-    description: string,
-    build: (group: SlashCommandBuilder) => SlashCommandBuilder,
-    extra?: OptionExtras,
-  ) {
-    const group = build(new SlashCommandBuilder(name, description)).toJSON();
-    return this.#add({
-      ...option("SubCommandGroup", name, description, extra),
-      options: group.options ?? [],
-    });
-  }
-
-  #add(entry: CommandOption) {
-    if (entry.required) {
-      // required options must come first
-      const first = this.#definition.options!.findIndex((o) => !o.required);
-      if (first >= 0) this.#definition.options!.splice(first, 0, entry);
-      else this.#definition.options!.push(entry);
-    } else {
-      this.#definition.options!.push(entry);
-    }
-    return this;
-  }
-
-  toJSON(): CommandDefinition {
-    return structuredClone(this.#definition);
-  }
-}
-
-/** A user or message command (shown in the Apps menu) */
-export function contextCommand(
-  type: "User" | "Message",
-  name: string,
-  names?: Localizations,
-): CommandDefinition {
-  return { type, name, name_localizations: names };
-}
+export {
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  ApplicationIntegrationType,
+  ContextMenuCommandBuilder,
+  InteractionContextType,
+  SlashCommandAttachmentOption,
+  SlashCommandBooleanOption,
+  SlashCommandBuilder,
+  SlashCommandChannelOption,
+  SlashCommandIntegerOption,
+  SlashCommandMentionableOption,
+  SlashCommandNumberOption,
+  SlashCommandRoleOption,
+  SlashCommandStringOption,
+  SlashCommandSubcommandBuilder,
+  SlashCommandSubcommandGroupBuilder,
+  contextCommand,
+  toCommandJSON,
+} from "./command-builders.js";
 
 /** What the server accepts in embeds (characters) */
 export const EMBED_LIMITS = {
@@ -199,12 +49,62 @@ function limited(what: string, text: string, max: number) {
 }
 
 /** Links and icons are web addresses only (the server refuses others) */
-function webAddress(what: string, url: string) {
+function webAddress(what: string, url: string, max = 256) {
   if (!/^https?:\/\/[^/\s]/i.test(url) || /[\s\p{Cc}]/u.test(url)) {
     throw new RangeError(`${what} must be an http or https address`);
   }
-  return limited(what, url, 256);
+  return limited(what, url, max);
 }
+
+/** An embed as plain JSON (`color`, `image.url`), as `EmbedBuilder.from` accepts it */
+export interface EmbedData {
+  title?: string;
+  description?: string;
+  url?: string;
+  color?: number;
+  timestamp?: string | number | Date;
+  image?: { url: string };
+  thumbnail?: { url: string };
+  author?: { name: string; icon_url?: string | null; url?: string | null };
+  footer?: { text: string; icon_url?: string | null };
+  fields?: { name: string; value: string; inline?: boolean }[];
+}
+
+/** Colour names, as numbers for `setColor` */
+export const Colors = {
+  Default: 0x000000,
+  White: 0xffffff,
+  Aqua: 0x1abc9c,
+  Green: 0x57f287,
+  Blue: 0x3498db,
+  Yellow: 0xfee75c,
+  Purple: 0x9b59b6,
+  LuminousVividPink: 0xe91e63,
+  Fuchsia: 0xeb459e,
+  Gold: 0xf1c40f,
+  Orange: 0xe67e22,
+  Red: 0xed4245,
+  Grey: 0x95a5a6,
+  Navy: 0x34495e,
+  DarkAqua: 0x11806a,
+  DarkGreen: 0x1f8b4c,
+  DarkBlue: 0x206694,
+  DarkPurple: 0x71368a,
+  DarkVividPink: 0xad1457,
+  DarkGold: 0xc27c0e,
+  DarkOrange: 0xa84300,
+  DarkRed: 0x992d22,
+  DarkGrey: 0x979c9f,
+  DarkerGrey: 0x7f8c8d,
+  LightGrey: 0xbcc0c0,
+  DarkNavy: 0x2c3e50,
+  Blurple: 0x5865f2,
+  Greyple: 0x99aab5,
+  DarkButNotBlack: 0x2c2f33,
+  NotQuiteBlack: 0x23272a,
+  /** Zrzur's own colour */
+  Zrzur: 0xe0195f,
+} as const;
 
 /**
  * Visible characters of embeds (title, description, author, fields and
@@ -241,6 +141,142 @@ export function embedTextLength(
  */
 export class EmbedBuilder {
   #data: SendableEmbed = {};
+
+  /** An embed from JSON or from another builder (`EmbedBuilder.from(message.embeds[0])`) */
+  constructor(data: SendableEmbed | EmbedData = {}) {
+    this.#load(data);
+  }
+
+  static from(other: EmbedBuilder | SendableEmbed | EmbedData) {
+    return new EmbedBuilder(
+      other instanceof EmbedBuilder ? other.toJSON() : other,
+    );
+  }
+
+  /** The embed as JSON so far (`.data`) */
+  get data(): Readonly<SendableEmbed> {
+    return this.toJSON();
+  }
+
+  #load(data: SendableEmbed | EmbedData) {
+    const d = data as SendableEmbed & EmbedData;
+    if (d.title) this.setTitle(d.title);
+    if (d.description) this.setDescription(d.description);
+    if (d.url) this.setURL(d.url);
+    if (d.icon_url) this.icon(d.icon_url);
+    const colour = d.colour ?? d.color;
+    if (colour !== undefined && colour !== null) this.setColor(colour);
+    if (d.media) this.#data.media = d.media;
+    const thumbnail = d.thumbnail as string | { url?: string } | undefined;
+    if (typeof thumbnail === "string") this.#data.thumbnail = thumbnail;
+    else if (thumbnail?.url) this.setThumbnail(thumbnail.url);
+    if (d.image?.url) this.setImage(d.image.url);
+    if (d.image_url) this.#data.image_url = d.image_url;
+    if (d.thumbnail_url) this.#data.thumbnail_url = d.thumbnail_url;
+    if (d.author?.name)
+      this.setAuthor({
+        name: d.author.name,
+        iconURL: d.author.icon_url ?? undefined,
+        url: d.author.url ?? undefined,
+      });
+    if (d.fields?.length) this.addFields(...d.fields);
+    if (d.footer?.text)
+      this.setFooter({
+        text: d.footer.text,
+        iconURL: d.footer.icon_url ?? undefined,
+      });
+    if (d.timestamp) this.setTimestamp(new Date(d.timestamp));
+  }
+
+  // setter names (`setTitle`, …)
+
+  setTitle(title: string | null) {
+    if (title === null) delete this.#data.title;
+    else this.title(title);
+    return this;
+  }
+  setDescription(description: string | null) {
+    if (description === null) delete this.#data.description;
+    else this.description(description);
+    return this;
+  }
+  setURL(url: string | null) {
+    if (url === null) delete this.#data.url;
+    else this.url(url);
+    return this;
+  }
+  /** `0xE0195F`, `"#E0195F"`, `[224, 25, 95]` or a `Colors` value */
+  setColor(color: ColorInput | null) {
+    if (color === null) delete this.#data.colour;
+    else this.#data.colour = hexColor(color);
+    return this;
+  }
+  setAuthor(author: { name: string; iconURL?: string; url?: string } | null) {
+    if (author === null) delete this.#data.author;
+    else this.author(author.name, { iconUrl: author.iconURL, url: author.url });
+    return this;
+  }
+  setFooter(footer: { text: string; iconURL?: string } | null) {
+    if (footer === null) delete this.#data.footer;
+    else this.footer(footer.text, footer.iconURL);
+    return this;
+  }
+  setTimestamp(time: Date | number | null = Date.now()) {
+    if (time === null) delete this.#data.timestamp;
+    else this.timestamp(time);
+    return this;
+  }
+  /**
+   * A large image: a web address (shown through Zrzur's media proxy) or
+   * `attachment://name.png` for a file sent with the same message
+   */
+  setImage(url: string | null) {
+    delete this.#data.media;
+    delete this.#data.image_url;
+    if (url === null) return this;
+    if (url.startsWith("attachment://")) this.#data.media = url;
+    else this.#data.image_url = webAddress("image", url, 2048);
+    return this;
+  }
+  /** A small image at the top end: a web address or `attachment://name.png` */
+  setThumbnail(url: string | null) {
+    delete this.#data.thumbnail;
+    delete this.#data.thumbnail_url;
+    if (url === null) return this;
+    if (url.startsWith("attachment://")) this.#data.thumbnail = url;
+    else this.#data.thumbnail_url = webAddress("thumbnail", url, 2048);
+    return this;
+  }
+  addFields(
+    ...fields: (
+      | { name: string; value: string; inline?: boolean }
+      | { name: string; value: string; inline?: boolean }[]
+    )[]
+  ) {
+    return this.fields(...fields.flat());
+  }
+  setFields(
+    ...fields: (
+      | { name: string; value: string; inline?: boolean }
+      | { name: string; value: string; inline?: boolean }[]
+    )[]
+  ) {
+    delete this.#data.fields;
+    return this.fields(...fields.flat());
+  }
+  spliceFields(
+    index: number,
+    deleteCount: number,
+    ...fields: { name: string; value: string; inline?: boolean }[]
+  ) {
+    const list = [...(this.#data.fields ?? [])];
+    list.splice(index, deleteCount);
+    delete this.#data.fields;
+    this.fields(...list.slice(0, index), ...fields, ...list.slice(index));
+    return this;
+  }
+
+  // short names (2.1.0)
 
   title(text: string) {
     this.#data.title = limited("title", text, EMBED_LIMITS.title);

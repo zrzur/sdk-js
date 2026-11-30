@@ -35,6 +35,8 @@ export type HydratedChannel = {
   slowmode: number;
 
   lastMessageId?: string;
+  /** A message request: the recipient who has not accepted it yet */
+  requestFor?: string;
 
   voice?: {
     maxUsers?: number;
@@ -181,6 +183,8 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
     permissionsSynced: (channel) => channel.permissions_synced || false,
     nsfw: (channel) => channel.nsfw || false,
     lastMessageId: (channel) => channel.last_message_id!,
+    requestFor: (channel) =>
+      (channel as { request_for?: string | null }).request_for ?? undefined,
     slowmode: (channel) => channel.slowmode ?? 0,
     announcement: (channel) => channel.announcement || false,
     voice: (channel) =>
@@ -215,4 +219,5 @@ Object.assign(channelHydration.keyMapping as Record<string, string>, {
   thread: "thread",
   forum: "forum",
   ticket: "ticket",
+  request_for: "requestFor",
 });

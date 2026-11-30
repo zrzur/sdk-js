@@ -1314,6 +1314,28 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/channels/{target}/accept_request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept Message Request
+         * @description Accept a message request: the direct message joins your other conversations. Replying to it accepts it too. To decline, close the conversation (`DELETE /channels/{target}`) or block the person.
+         *
+         *     Fails with `NoEffect` when the conversation is not a request for you.
+         */
+        post: operations["message_request_accept_accept_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/channels/{target}": {
         parameters: {
             query?: never;
@@ -9744,6 +9766,8 @@ export type components = {
             activity_intro_seen?: boolean;
             /** @description The linked Steam account's "now playing" counts as an activity (only while `share_activity` is on). Off unless chosen. */
             share_steam_activity?: boolean;
+            /** @description Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved. */
+            message_requests_off?: boolean;
         };
         /**
          * @description Who can start a direct message with a user
@@ -9777,6 +9801,8 @@ export type components = {
             share_steam_activity?: boolean | null;
             /** @description The activity intro card was answered */
             activity_intro_seen?: boolean | null;
+            /** @description Turn message requests off (ignored under 18) */
+            message_requests_off?: boolean | null;
         };
         /** @description The person's linked accounts */
         LinkedAccounts: {
@@ -9989,6 +10015,8 @@ export type components = {
             recipients: string[];
             /** @description Id of the last message sent in this channel */
             last_message_id?: string | null;
+            /** @description A message request: the recipient (user id) who has not accepted this conversation yet. Set when someone who is not their friend starts it; cleared when they accept or reply. */
+            request_for?: string | null;
         } | {
             /** @enum {string} */
             channel_type: "Group";
@@ -10916,7 +10944,7 @@ export type components = {
          * @description Optional fields on channel object
          * @enum {string}
          */
-        FieldsChannel: "Description" | "Icon" | "DefaultPermissions" | "Voice" | "Slowmode";
+        FieldsChannel: "Description" | "Icon" | "DefaultPermissions" | "Voice" | "Slowmode" | "RequestFor";
         /** @description Invite */
         Invite: {
             /** @enum {string} */
@@ -19162,6 +19190,35 @@ export interface operations {
             path: {
                 target: components["schemas"]["Id"];
                 message: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    message_request_accept_accept_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
             };
             cookie?: never;
         };

@@ -39,7 +39,8 @@ out/
 # build
 node_modules
 .env
-docs
+# typedoc output (pnpm docs)
+api-docs
 todo
 /lib
 

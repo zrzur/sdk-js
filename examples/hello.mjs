@@ -12,7 +12,7 @@ const bot = new Client({
 
 bot.command("hello", async (i) => {
   const name = i.option("name") ?? i.user.display_name ?? i.user.username;
-  await i.reply({ content: `أهلاً بك في زرزور يا ${name}!`, ephemeral: i.option("private") === true });
+  await i.reply({ content: `Welcome to Zrzur, ${name}!`, ephemeral: i.option("private") === true });
 });
 
 await bot.login();
