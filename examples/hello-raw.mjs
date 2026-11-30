@@ -52,7 +52,7 @@ async function onInteraction(interaction) {
   const name = option(command, "name") ?? interaction.user.display_name ?? interaction.user.username;
   await api("POST", `/interactions/${interaction._id}/${interaction.token}/callback`, {
     type: "Message",
-    data: { content: `أهلاً بك في زرزور يا ${name}!`, ephemeral: option(command, "private") === true },
+    data: { content: `Welcome to Zrzur, ${name}!`, ephemeral: option(command, "private") === true },
   });
 }
 

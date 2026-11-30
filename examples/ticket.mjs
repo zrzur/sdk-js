@@ -13,9 +13,9 @@ const bot = new Client({
 
 bot.command("ticket-setup", (i) =>
   i.reply({
-    content: "تحتاج مساعدة؟ افتح تذكرة وسيتواصل معك الفريق.",
+    content: "Need help? Open a ticket and the team will get back to you.",
     components: [
-      { type: "button", style: "primary", label: "فتح تذكرة", emoji: "🎫", customId: "ticket:open" },
+      { type: "button", style: "primary", label: "Open a ticket", emoji: "🎫", customId: "ticket:open" },
     ],
   }),
 );
@@ -23,14 +23,14 @@ bot.command("ticket-setup", (i) =>
 bot.component("ticket:open", (i) =>
   i.showModal({
     customId: "ticket:form",
-    title: "تذكرة جديدة",
+    title: "New ticket",
     fields: [
       {
         type: "textInput",
         customId: "topic",
-        label: "ما المشكلة؟",
+        label: "What's the problem?",
         style: "paragraph",
-        placeholder: "اكتب التفاصيل هنا",
+        placeholder: "Write the details here",
         minLength: 5,
         maxLength: 500,
       },
@@ -43,16 +43,16 @@ bot.modal("ticket:form", async (i) => {
   await i.defer({ ephemeral: true });
   try {
     const channel = await openTicket(i.serverId, i.user, i.field("topic") ?? "");
-    await i.editReply(`تم فتح تذكرتك في <#${channel._id}>. سيظهر الرد هناك.`);
+    await i.editReply(`Your ticket is open in <#${channel._id}>. The answer will appear there.`);
   } catch (error) {
     console.error("could not open a ticket:", error.message);
-    await i.editReply("تعذّر فتح التذكرة. تحقّق من صلاحيات البوت ورتبة دوره.");
+    await i.editReply("The ticket could not be opened. Check the bot's permissions and the rank of its role.");
   }
 });
 
 bot.component("ticket:close:", async (i) => {
   const roleId = i.customId.split(":")[2];
-  await i.update({ content: "جاري إغلاق التذكرة…", components: [] });
+  await i.update({ content: "Closing the ticket…", components: [] });
   await bot.rest.delete(`/channels/${i.channelId}`);
   await bot.rest.delete(`/servers/${i.serverId}/roles/${roleId}`).catch(() => {});
 });
@@ -86,12 +86,12 @@ async function openTicket(serverId, user, topic) {
   });
 
   await bot.send(channel._id, {
-    content: `أهلاً <@${user._id}>، هذه تذكرتك.\n> ${topic.replace(/\n/g, "\n> ")}`,
+    content: `Hello <@${user._id}>, this is your ticket.\n> ${topic.replace(/\n/g, "\n> ")}`,
     components: [
       {
         type: "button",
         style: "danger",
-        label: "إغلاق التذكرة",
+        label: "Close the ticket",
         customId: `ticket:close:${roleId}`,
         restrict: { users: [user._id] },
       },

@@ -2,6 +2,55 @@
 
 ## Unreleased
 
+### 2.2.0: discord.js-compatible bots (2026-11-30)
+
+`@zrzur/sdk/bot` now follows discord.js v14, so a discord.js bot runs on Zrzur after changing its import. It is additive: every 2.1.0 API keeps working unchanged, and nothing is deprecated. See `docs/porting-from-discord-js.md`, `docs/migration-2.2.md` and the guide in `docs/guide/`.
+
+- **Client.**
+  - New options: `intents` (`GatewayIntentBits`, names or numbers), `presence`, `partials` (accepted), `messageCacheSize`, `cdnUrl`, `rest`.
+  - Events with structures: `clientReady`/`ready`, `messageCreate`/`Update`/`Delete`/`DeleteBulk`, `messageReactionAdd`/`Remove`/`RemoveEmoji`, `typingStart`.
+  - More events: `guildCreate`/`Update`/`Delete`, `guildMemberAdd`/`Update`/`Remove`, `guildBanAdd`, `roleCreate`/`Update`/`Delete`, `channelCreate`/`Update`/`Delete`, `threadCreate`/`Update`/`Delete`, `emojiCreate`/`Update`/`Delete`.
+  - Also `userUpdate`, `presenceUpdate`, `voiceStateUpdate`, `webhooksUpdate`, `guildScheduledEvent*`, `messagePollVoteAdd`/`Remove`, `shard*`, `raw` and `error`.
+  - Caches: `client.guilds`, plus `cache` on `client.channels`, `client.users` and `client.emojis`.
+  - `once`, `isReady`, `readyAt`, `uptime`, `ws.ping`, `application.commands`, `fetchWebhook`, `fetchInvite`.
+  - Interactions always arrive, whatever the intents.
+  - Listening to an event Zrzur never sends (`inviteCreate`, …) warns once (`ZRZUR_UNSUPPORTED`).
+- **Structures.**
+  - `Guild`, `GuildMember`, `Role`, `User`, `ClientUser`, `Message`, `MessageReaction`, `Attachment`, `Embed`, `Invite`, `GuildEmoji`, `GuildBan`, `VoiceState`, `Webhook`, `WebhookClient`.
+  - Channels: `TextChannel`, `VoiceChannel`, `ForumChannel`, `ThreadChannel`, `CategoryChannel` (Zrzur categories), `DMChannel`, `GroupDMChannel`.
+  - Managers with caches: `guild.members`, `roles`, `channels`, `bans`, `emojis`, `invites`, `commands`; `channel.messages`, `threads`, `permissionOverwrites`; `member.roles`; `message.reactions`.
+  - Role positions come from Zrzur's ranks; `guild.roles.everyone` is the server's default permissions.
+- **Messages.**
+  - `channel.send` and `message.reply`/`edit` take discord.js options: `content`, `embeds` (builders or Discord JSON), `components`, `files` (`AttachmentBuilder`, bytes, paths, URLs; `attachment://` in embeds and blocks), `reply`, `flags`, `poll`, Zrzur's `masquerade`.
+  - `allowedMentions.repliedUser` decides the reply ping. The other `allowedMentions` options, `tts` and `stickers` warn once.
+- **Interactions.**
+  - `interaction.options`: `getString`, `getUser`, `getMember`, `getChannel`, `getRole`, `getMentionable`, `getAttachment`, `getSubcommand`, `getSubcommandGroup`, `getFocused`, and the rest.
+  - `client`, `channel`, `guild`, `commandId`, `targetUser`, `targetMember`, `targetMessage`, `component`.
+  - `fetchReply`, `withResponse`/`fetchReply` on `reply` and `deferReply`, and `InteractionResponse` (`awaitMessageComponent`, `createMessageComponentCollector`).
+  - `interaction.user` and `interaction.member` are structures that keep their 2.1.0 fields. `member.roles` is still the id array, and also has `.cache`, `.add`, `.remove` and `.highest`.
+  - `memberPermissions` and `appPermissions` are bit fields that stay numbers in arithmetic and JSON.
+  - Files in an answer throw a clear error: Zrzur's answers carry none.
+- **Builders.**
+  - `SlashCommandBuilder` takes the discord.js chain (`setName`, `addStringOption(o => …)`, `addSubcommand`, `setDefaultMemberPermissions`) as well as the short form, with the same JSON.
+  - New: option builder classes, `ContextMenuCommandBuilder`, `ApplicationCommandType`, `ApplicationCommandOptionType`, and `toCommandJSON`, which fixes command JSON copied from Discord.
+  - `setContexts`, `setIntegrationTypes` and `setDMPermission` warn once and send nothing.
+  - `EmbedBuilder` gains the discord.js setters, `.data`, `from` and `Colors`.
+  - Layout builders: `ContainerBuilder`, `SectionBuilder`, `SeparatorBuilder`, `MediaGalleryBuilder`, `FileBuilder`, `ThumbnailBuilder`. Form fields: `CheckboxBuilder`, `CheckboxGroupBuilder`, `RadioGroupBuilder`, `FileUploadBuilder`.
+  - `MessageFlags.IsComponentsV2` is accepted. `ChannelType` lists every kind.
+- **REST.**
+  - `new REST().setToken(token)` and `rest.get`/`post`/`put`/`patch`/`delete(route, { body, files, query, reason, headers, auth })`. `client.rest` is one, and the 2.1.0 form still works.
+  - `Routes` has discord.js's names with Zrzur's paths.
+  - `RESTEvents.RateLimited`.
+  - `DiscordAPIError` (alias of `ApiError`), `error.code`, and `RESTJSONErrorCodes` mapped to Zrzur's error types.
+- **Permissions and intents.**
+  - `PermissionFlagsBits` and `GatewayIntentBits` have discord.js's names and Zrzur's bits.
+  - `PermissionsBitField` and `IntentsBitField`.
+  - Discord-only names throw an error that says what to use; Discord intent numbers are refused.
+- **Also new:** `Collection`, message and reaction collectors, formatters (`bold`, `userMention`, `roleMention` writing `<%id>`, `time`, …) and `ActivityType`.
+- **TypeScript only.** In `@zrzur/sdk/bot` the names `Message`, `User`, `Role` and `Webhook` are now the classes. The API types are `APIMessage`, `APIUser`, `APIRole` and `APIWebhook`.
+- **Docs.** The README is in English and follows discord.js's npm page. New: a guide, a porting guide and a migration guide. The user-facing strings in the examples are in English, and there are discord.js-style examples in `examples/discordjs/`.
+- **Tests.** The new tests run against a fake Zrzur whose routes and body fields are checked against the OpenAPI document. A 2.1.0 bot is tested unchanged.
+
 ### Contract regenerated from backend 26.3.0-beta.6 (2026-11-23)
 
 - `api/openapi.json`, `api/gateway.schema.json` and the generated `src/api/` come from the merged backend again (the gateway schema had been taken from one side of a merge). New: `RevoltFeatures.community_frames`, whether creators' profile frames are open on the server (off by default). 453 routes, 553 types; `api:check-backend` matches all 453.

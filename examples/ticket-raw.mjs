@@ -31,12 +31,12 @@ async function onInteraction(interaction) {
     return bot.respond(interaction, {
       type: "Message",
       data: {
-        content: "تحتاج مساعدة؟ افتح تذكرة وسيتواصل معك الفريق.",
+        content: "Need help? Open a ticket and the team will get back to you.",
         components: [
           {
             type: "ActionRow",
             components: [
-              { type: "Button", style: "Primary", label: "فتح تذكرة", emoji: "🎫", custom_id: "ticket:open" },
+              { type: "Button", style: "Primary", label: "Open a ticket", emoji: "🎫", custom_id: "ticket:open" },
             ],
           },
         ],
@@ -49,7 +49,7 @@ async function onInteraction(interaction) {
       type: "Modal",
       modal: {
         custom_id: "ticket:form",
-        title: "تذكرة جديدة",
+        title: "New ticket",
         components: [
           {
             type: "ActionRow",
@@ -58,8 +58,8 @@ async function onInteraction(interaction) {
                 type: "TextInput",
                 custom_id: "topic",
                 style: "Paragraph",
-                label: "ما المشكلة؟",
-                placeholder: "اكتب التفاصيل هنا",
+                label: "What's the problem?",
+                placeholder: "Write the details here",
                 min_length: 5,
                 max_length: 500,
               },
@@ -76,7 +76,7 @@ async function onInteraction(interaction) {
     const topic = interaction.modal.fields.find((f) => f.custom_id === "topic")?.value ?? "";
     const channel = await openTicket(interaction, topic);
     return bot.editOriginal(interaction, {
-      content: `تم فتح تذكرتك في <#${channel._id}>. سيظهر الرد هناك.`,
+      content: `Your ticket is open in <#${channel._id}>. The answer will appear there.`,
     });
   }
 
@@ -84,7 +84,7 @@ async function onInteraction(interaction) {
     const roleId = interaction.component.custom_id.split(":")[2];
     await bot.respond(interaction, {
       type: "UpdateMessage",
-      data: { content: "جاري إغلاق التذكرة…", components: [] },
+      data: { content: "Closing the ticket…", components: [] },
     });
     await bot.api("DELETE", `/channels/${interaction.channel_id}`);
     await bot.api("DELETE", `/servers/${interaction.server_id}/roles/${roleId}`).catch(() => {});
@@ -123,7 +123,7 @@ async function openTicket(interaction, topic) {
   }
 
   await bot.api("POST", `/channels/${channel._id}/messages`, {
-    content: `أهلاً <@${user._id}>، هذه تذكرتك.\n> ${topic.replace(/\n/g, "\n> ")}`,
+    content: `Hello <@${user._id}>, this is your ticket.\n> ${topic.replace(/\n/g, "\n> ")}`,
     components: [
       {
         type: "ActionRow",
@@ -131,7 +131,7 @@ async function openTicket(interaction, topic) {
           {
             type: "Button",
             style: "Danger",
-            label: "إغلاق التذكرة",
+            label: "Close the ticket",
             custom_id: `ticket:close:${roleId}`,
             // the member or the team, not everyone who might later see the channel
             restrict: { users: [user._id], roles: [] },

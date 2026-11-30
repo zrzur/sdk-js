@@ -154,12 +154,19 @@ export interface SendOptions {
 }
 
 /**
- * A Zrzur bot: REST client, gateway connection and an interaction router.
+ * A Zrzur bot, discord.js style: REST client, gateway connection, caches,
+ * events with structures, and an interaction router.
  *
  * ```ts
- * const client = new Client();
- * client.command("hello", (i) => i.reply("أهلاً بك في زرزور!"));
- * await client.login(process.env.ZRZUR_BOT_TOKEN);
+ * const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+ * client.on(Events.InteractionCreate, async (interaction) => {
+ *   if (interaction.isChatInputCommand() && interaction.commandName === "ping")
+ *     await interaction.reply("Pong!");
+ * });
+ * client.login(process.env.ZRZUR_BOT_TOKEN);
+ *
+ * // or the short form of 2.1.0
+ * client.command("hello", (i) => i.reply("Welcome to Zrzur!"));
  * ```
  */
 export class Client {
