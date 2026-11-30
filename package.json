@@ -1,6 +1,6 @@
 {
   "name": "@zrzur/sdk",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "The official Zrzur library for apps and bots",
   "type": "module",
   "sideEffects": false,
@@ -53,7 +53,7 @@
     "lint:fix": "eslint --fix src/",
     "typecheck": "tsc --noEmit && tsc --noEmit -p test/types",
     "test": "pnpm build && node --test test/unit/*.test.mjs",
-    "docs": "typedoc --plugin @mxssfd/typedoc-theme --theme my-theme --readme README.md src/",
+    "docs": "typedoc --plugin @mxssfd/typedoc-theme --theme my-theme --readme README.md --out api-docs src/",
     "fmt": "prettier --write 'src/**/*.{js,jsx,ts,tsx}'",
     "fmt:check": "prettier --check 'src/**/*.{js,jsx,ts,tsx}'"
   },
@@ -76,6 +76,7 @@
     "gateway",
     "websocket",
     "slash-commands",
+    "discord.js-compatible",
     "typescript"
   ],
   "homepage": "https://github.com/zrzur/sdk-js#readme",

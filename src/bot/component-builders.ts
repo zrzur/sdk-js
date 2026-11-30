@@ -49,18 +49,36 @@ export const TextInputStyle = { Short: 1, Paragraph: 2 } as const;
 export type TextInputStyle =
   (typeof TextInputStyle)[keyof typeof TextInputStyle];
 
-/** Only `Ephemeral` changes anything on Zrzur */
+/**
+ * Message flags with discord.js's values. `Ephemeral` makes an answer
+ * private; `SuppressNotifications` sends without a notification and
+ * `SuppressEmbeds` without link previews (the SDK turns them into Zrzur's
+ * own bits). `IsComponentsV2` is accepted and changes nothing: Zrzur
+ * mixes text and layout blocks in any message.
+ */
 export const MessageFlags = {
   SuppressEmbeds: 4,
   Ephemeral: 64,
   SuppressNotifications: 4096,
+  IsComponentsV2: 32768,
 } as const;
 
-/** The two kinds of Zrzur channels, for `setChannelTypes` */
-export const ChannelType = { GuildText: 0, GuildVoice: 2 } as const;
-
-/** `client.on(Events.InteractionCreate, …)` */
-export const Events = { InteractionCreate: "interactionCreate" } as const;
+/**
+ * Kinds of channels, with discord.js's numbers. Command options and channel
+ * menus can only be limited to `GuildText` and `GuildVoice` on Zrzur.
+ * `GuildCategory` is a server category (not a channel on Zrzur),
+ * `PublicThread` a thread or forum post, `GuildForum` a forum.
+ */
+export const ChannelType = {
+  GuildText: 0,
+  DM: 1,
+  GuildVoice: 2,
+  GroupDM: 3,
+  GuildCategory: 4,
+  PublicThread: 11,
+  GuildForum: 15,
+} as const;
+export type ChannelType = (typeof ChannelType)[keyof typeof ChannelType];
 
 /** Wire names by component number, and back */
 const WIRE_TYPE: Record<number, string> = {
@@ -72,7 +90,11 @@ const WIRE_TYPE: Record<number, string> = {
   6: "RoleSelect",
   7: "MentionableSelect",
   8: "ChannelSelect",
+  9: "Section",
   10: "Text",
+  12: "Gallery",
+  13: "File",
+  19: "FileUpload",
   14: "Separator",
   17: "Container",
   18: "Field",
@@ -559,7 +581,7 @@ export class LabelBuilder {
   readonly data: {
     label?: string;
     description?: string;
-    component?: AnyComponentBuilder;
+    component?: { toJSON(): Component };
   } = {};
   setLabel(label: string) {
     this.data.label = label;
@@ -599,6 +621,30 @@ export class LabelBuilder {
   }
   setMentionableSelectMenuComponent(menu: MentionableSelectMenuBuilder) {
     this.data.component = menu;
+    return this;
+  }
+  /** A `CheckboxBuilder` */
+  setCheckboxComponent(checkbox: { toJSON(): Component }) {
+    this.data.component = checkbox;
+    return this;
+  }
+  /** A `CheckboxGroupBuilder` */
+  setCheckboxGroupComponent(group: { toJSON(): Component }) {
+    this.data.component = group;
+    return this;
+  }
+  /** A `RadioGroupBuilder` */
+  setRadioGroupComponent(group: { toJSON(): Component }) {
+    this.data.component = group;
+    return this;
+  }
+  /** A `FileUploadBuilder` */
+  setFileUploadComponent(upload: { toJSON(): Component }) {
+    this.data.component = upload;
+    return this;
+  }
+  clearDescription() {
+    delete this.data.description;
     return this;
   }
   toJSON(): ComponentBlock {
@@ -663,6 +709,23 @@ export class ModalBuilder {
   }
   addTextDisplayComponents(...texts: RestOrArray<TextDisplayBuilder>) {
     this.components.push(...flat(texts));
+    return this;
+  }
+  /** Same as `addComponents` (discord.js's newer name) */
+  addActionRowComponents(
+    ...rows: RestOrArray<ActionRowBuilder<TextInputBuilder>>
+  ) {
+    return this.addComponents(...rows);
+  }
+  setLabelComponents(...labels: RestOrArray<LabelBuilder>) {
+    return this.setComponents(...flat(labels));
+  }
+  spliceLabelComponents(
+    index: number,
+    deleteCount: number,
+    ...labels: LabelBuilder[]
+  ) {
+    this.components.splice(index, deleteCount, ...labels);
     return this;
   }
   toJSON(): Modal {

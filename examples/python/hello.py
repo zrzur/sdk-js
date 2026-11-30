@@ -122,7 +122,7 @@ def on_interaction(interaction):
         {
             "type": "Message",
             "data": {
-                "content": f"أهلاً بك في زرزور يا {name}!",
+                "content": f"Welcome to Zrzur, {name}!",
                 # only the user sees a private answer; it is never stored in the channel
                 "ephemeral": option(command, "private") is True,
             },

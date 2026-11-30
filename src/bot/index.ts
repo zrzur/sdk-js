@@ -1,11 +1,48 @@
 export {
+  ApplicationCommandOptionType,
+  ApplicationCommandType,
+  ApplicationIntegrationType,
+  Colors,
+  ContextMenuCommandBuilder,
+  type DiscordEmbedData,
   EMBED_LIMITS,
   EmbedBuilder,
+  InteractionContextType,
+  SlashCommandAttachmentOption,
+  SlashCommandBooleanOption,
   SlashCommandBuilder,
+  SlashCommandChannelOption,
+  SlashCommandIntegerOption,
+  SlashCommandMentionableOption,
+  SlashCommandNumberOption,
+  SlashCommandRoleOption,
+  SlashCommandStringOption,
+  SlashCommandSubcommandBuilder,
+  SlashCommandSubcommandGroupBuilder,
   commandMention,
   contextCommand,
   embedTextLength,
+  toCommandJSON,
 } from "./builders.js";
+export {
+  CheckboxBuilder,
+  CheckboxGroupBuilder,
+  CheckboxGroupOptionBuilder,
+  type ColorInput,
+  ContainerBuilder,
+  FileBuilder,
+  FileUploadBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
+  RadioGroupBuilder,
+  RadioGroupOptionBuilder,
+  SectionBuilder,
+  SeparatorBuilder,
+  SeparatorSpacingSize,
+  ThumbnailBuilder,
+  hexColor,
+} from "./layout-builders.js";
+export { resetUnsupportedWarnings } from "./unsupported.js";
 export {
   type BotOptions,
   type SendOptions,
@@ -32,7 +69,6 @@ export {
   ChannelType,
   ComponentType,
   type EmojiInput,
-  Events,
   LabelBuilder,
   MentionableSelectMenuBuilder,
   MessageFlags,
@@ -61,6 +97,8 @@ export {
   toModal,
 } from "./components.js";
 export {
+  DiscordAPIError,
+  RESTJSONErrorCodes,
   InteractionAlreadyRepliedError,
   InteractionCollectorError,
   InteractionNotRepliedError,
@@ -80,7 +118,7 @@ export {
   type MessageInput,
   type Presence,
   type Category,
-  type Role,
+  type Role as APIRole,
   type ServerEmoji,
   type Member as ServerMember,
   type VoiceTicket,
@@ -97,7 +135,7 @@ export {
   UserManager,
   VoiceManager,
   WebhookManager,
-  type Webhook,
+  type Webhook as APIWebhook,
   type WebhookInfo,
   type WebhookSendOptions,
   emoji,
@@ -105,3 +143,118 @@ export {
 export { API, type APIOptions } from "../core/API.js";
 export { ERROR_CODES, type ErrorCode } from "../api/error-codes.js";
 export * from "./types.js";
+export { Collection, type ReadonlyCollection } from "./collection.js";
+export {
+  BitField,
+  type BitFieldResolvable,
+  GatewayIntentBits,
+  type GatewayIntentsString,
+  IntentsBitField,
+  type IntentsResolvable,
+  PermissionFlagsBits,
+  type PermissionResolvable,
+  PermissionsBitField,
+  type PermissionsString,
+  UNSUPPORTED_INTENTS,
+  UNSUPPORTED_PERMISSIONS,
+} from "./bitfield.js";
+export {
+  type RESTOptions,
+  type RateLimitData,
+  type RawFile,
+  type RequestData,
+  REST,
+  RESTEvents,
+  Routes,
+  isRequestData,
+} from "./rest.js";
+export * from "./formatters.js";
+export {
+  Events,
+  Typing,
+  UNSUPPORTED_EVENTS,
+  type ClientEvents,
+} from "./events.js";
+export type { Message as APIMessage, User as APIUser } from "./types.js";
+export { Base, hybrid, ulidTimestamp } from "./structures/base.js";
+export {
+  BaseChannel,
+  CategoryChannel,
+  type Channel,
+  ChannelMessageManager,
+  DMChannel,
+  ForumChannel,
+  GroupDMChannel,
+  GuildChannel,
+  type GuildBasedChannel,
+  GuildTextThreadManager,
+  PermissionOverwriteManager,
+  PermissionOverwrites,
+  type TextBasedChannel,
+  TextChannel,
+  ThreadChannel,
+  VoiceChannel,
+} from "./structures/channel.js";
+export {
+  ClientChannelManager,
+  ClientEmojiManager,
+  ClientUserManager,
+  GuildManager,
+} from "./structures/client-managers.js";
+export {
+  Guild,
+  GuildApplicationCommandManager,
+  GuildBan,
+  GuildBanManager,
+  GuildChannelManager,
+  GuildEmoji,
+  GuildEmojiManager,
+  GuildInviteManager,
+  GuildMember,
+  type GuildMemberEditOptions,
+  GuildMemberManager,
+  GuildMemberRoleManager,
+  GuildRoleManager,
+  Invite,
+  Role,
+  RoleIdList,
+  VoiceState,
+} from "./structures/guild.js";
+export {
+  Attachment,
+  Embed,
+  Message,
+  MessageMentions,
+  MessageReaction,
+  MessageType,
+  ReactionManager,
+  ReactionUserManager,
+} from "./structures/message.js";
+export {
+  type AllowedMentions,
+  AttachmentBuilder,
+  type FileInput,
+  type MessageCreateOptions,
+  type MessagePayload,
+  type PollData,
+} from "./structures/payload.js";
+export {
+  ActivityType,
+  ClientUser,
+  Presence as PresenceStructure,
+  type PresenceData,
+  type PresenceStatus,
+  User,
+} from "./structures/user.js";
+export {
+  Webhook,
+  WebhookClient,
+  type WebhookMessageCreateOptions,
+} from "./structures/webhook.js";
+export {
+  Collector,
+  MessageCollector,
+  type MessageCollectorOptions,
+  ReactionCollector,
+  type ReactionCollectorOptions,
+} from "./collectors.js";

@@ -1,6 +1,9 @@
 import type { API } from "../core/API.js";
 
-import { type EmbedBuilder, resolve } from "./builders.js";
+import { PermissionsBitField } from "./bitfield.js";
+import type { EmbedBuilder } from "./builders.js";
+import type { Client } from "./client.js";
+import { Collection } from "./collection.js";
 import {
   type ComponentType,
   MessageFlags,
@@ -14,12 +17,23 @@ import {
 } from "./components.js";
 import {
   InteractionAlreadyRepliedError,
+  InteractionCollectorError,
   InteractionNotRepliedError,
 } from "./errors.js";
+import {
+  CommandInteractionOptionResolver,
+  ResolvedData,
+  memberStructure,
+} from "./interaction-options.js";
+import { hybrid } from "./structures/base.js";
+import { Message as MessageStructure } from "./structures/message.js";
+import { prepareMessageSync } from "./structures/payload.js";
+import { User as UserStructure } from "./structures/user.js";
 import type {
   CallbackType,
   ComponentBlock,
   InteractionOption,
+  Message,
   Modal,
   ModalFieldValue,
   OptionChoice,
@@ -31,13 +45,26 @@ import type {
 } from "./types.js";
 
 export interface ReplyOptions {
-  content?: string;
-  embeds?: (SendableEmbed | EmbedBuilder)[];
+  content?: string | null;
+  embeds?: (SendableEmbed | EmbedBuilder | object)[];
   components?: ComponentInput[];
   /** Only the user who triggered the interaction sees it */
   ephemeral?: boolean;
   /** `MessageFlags.Ephemeral` is the same as `ephemeral: true` */
-  flags?: number;
+  flags?: number | readonly number[];
+  /** discord.js: resolve with the sent message (`reply` only; not for private answers) */
+  fetchReply?: boolean;
+  /** discord.js: resolve with `{ interaction, resource: { message } }` */
+  withResponse?: boolean;
+  /** Zrzur's interaction answers carry no files: this throws */
+  files?: unknown[];
+  allowedMentions?: {
+    parse?: string[];
+    users?: string[];
+    roles?: string[];
+    repliedUser?: boolean;
+  };
+  tts?: boolean;
 }
 
 /** What the bot keeps for its interactions (set by `Client`) */
@@ -46,6 +73,10 @@ export interface InteractionContext {
   components(messageId: string): ComponentBlock[] | undefined;
   remember(messageId: string, components: ComponentBlock[] | undefined): void;
   awaitModalSubmit(options: AwaitModalOptions): Promise<Interaction>;
+  /** The client, for discord.js-style structures (`interaction.channel`, `options.getUser`, …) */
+  client?: Client;
+  /** The channel message an interaction's answer became */
+  waitForReply?(interactionId: string, ms: number): Promise<MessageStructure>;
 }
 
 export interface AwaitModalOptions {
@@ -56,16 +87,52 @@ export interface AwaitModalOptions {
 
 type Reply = string | ReplyOptions;
 
-function toData(reply: Reply) {
+const flagsOf = (flags: ReplyOptions["flags"]) =>
+  Array.isArray(flags)
+    ? flags.reduce((all: number, flag: number) => all | flag, 0)
+    : ((flags as number | undefined) ?? 0);
+
+/** The `data` of an interaction answer, from discord.js-style options */
+function toData(reply: Reply, _rest?: API) {
   const options = typeof reply === "string" ? { content: reply } : reply;
+  const ephemeral =
+    options.ephemeral ??
+    (flagsOf(options.flags) & MessageFlags.Ephemeral) !== 0;
+  const { body } = prepareMessageSync(
+    {
+      content: options.content,
+      embeds: options.embeds,
+      components: options.components,
+      files: options.files as never,
+      allowedMentions: options.allowedMentions as never,
+      tts: options.tts,
+    },
+    { interaction: true },
+  );
   return {
-    content: options.content,
-    embeds: options.embeds?.map(resolve),
-    components: toBlocks(options.components),
-    ephemeral:
-      options.ephemeral ??
-      ((options.flags ?? 0) & MessageFlags.Ephemeral) !== 0,
+    content: body.content as string | undefined,
+    embeds: body.embeds as SendableEmbed[] | undefined,
+    components:
+      (body.components as ComponentBlock[] | undefined) ?? toBlocks(undefined),
+    ephemeral,
   };
+}
+
+/**
+ * Permissions as discord.js's `PermissionsBitField`; still a number in
+ * arithmetic (`i.memberPermissions & Permissions.BanMembers`), as in 2.1.0
+ */
+export class InteractionPermissions extends PermissionsBitField {
+  override valueOf() {
+    return Number(this.bitfield) as unknown as bigint;
+  }
+  [Symbol.toPrimitive]() {
+    return Number(this.bitfield);
+  }
+  /** A number, as 2.1.0 wrote it */
+  override toJSON() {
+    return Number(this.bitfield) as unknown as string;
+  }
 }
 
 /** Milliseconds since 1970 in a ULID (its first 10 characters) */
@@ -158,13 +225,148 @@ export class Interaction {
   get message() {
     const id = this.raw.message_id;
     if (!id) return null;
-    return {
+    const small = {
       id,
       _id: id,
       channelId: this.raw.channel_id,
       ephemeral: this.raw.message_ephemeral ?? false,
       components: this.context?.components(id) ?? [],
     };
+    const client = this.context?.client;
+    if (!client) return small;
+    // discord.js's Message (edit, delete, react, …), with the 2.1.0 fields on it
+    const channel = client.channels.cache.get(this.raw.channel_id) as
+      { messages?: { cache: Map<string, MessageStructure> } } | undefined;
+    const cached = channel?.messages?.cache.get(id);
+    const structure = new MessageStructure(
+      client,
+      cached?.raw ?? ({ _id: id, channel: this.raw.channel_id } as Message),
+    );
+    return hybrid(structure, small) as typeof small &
+      Omit<MessageStructure, keyof typeof small>;
+  }
+
+  /** The client that received the interaction */
+  get client(): Client {
+    if (!this.context?.client)
+      throw new Error("This interaction was not received by a Client");
+    return this.context.client;
+  }
+  /** The interaction's token (valid 15 minutes) */
+  get token() {
+    return this.raw.token ?? "";
+  }
+  get version() {
+    return this.raw.version;
+  }
+  /** The channel the interaction came from */
+  get channel() {
+    const client = this.context?.client;
+    return client ? client.channels._get(this.raw.channel_id) : null;
+  }
+  /** The server the interaction came from (null in direct messages) */
+  get guild() {
+    const client = this.context?.client;
+    const id = this.raw.server_id;
+    return client && id ? (client.guilds.cache.get(id) ?? null) : null;
+  }
+  inCachedGuild() {
+    return !!this.guild;
+  }
+  inRawGuild() {
+    return this.inGuild() && !this.guild;
+  }
+  /** Zrzur servers have no language; the user's `locale` is the one to use */
+  get guildLocale() {
+    return null;
+  }
+  get entitlements() {
+    return new Collection<string, never>();
+  }
+  get #resolvedData() {
+    return new ResolvedData(this.context?.client, this.raw, this.resolved);
+  }
+  /** discord.js's option resolver: `options.getString("name")`, `getSubcommand()`, … */
+  get options() {
+    return new CommandInteractionOptionResolver(this.raw, this.#resolvedData);
+  }
+  get commandId() {
+    return this.raw.command?.id ?? null;
+  }
+  /** `ChatInput`, `User` or `Message` (`ApplicationCommandType`) */
+  get commandType() {
+    return this.raw.command?.type ?? null;
+  }
+  /** The command (`{ id, name, type }`) */
+  get command() {
+    return this.raw.command
+      ? {
+          id: this.raw.command.id,
+          name: this.raw.command.name,
+          type: this.raw.command.type,
+        }
+      : null;
+  }
+  /** The server a server command belongs to, when the interaction came from one */
+  get commandGuildId() {
+    return null;
+  }
+  /** User context menu: the user picked */
+  get targetUser() {
+    const id = this.targetId;
+    return id ? this.#resolvedData.user(id) : null;
+  }
+  /** User context menu: the member picked */
+  get targetMember() {
+    const id = this.targetId;
+    return id ? this.#resolvedData.member(id) : null;
+  }
+  /**
+   * Message context menu: the message picked. Zrzur sends only its id: the
+   * cached message, or one to `fetch()`.
+   */
+  get targetMessage() {
+    const id = this.targetId;
+    const client = this.context?.client;
+    if (!id || !client || this.raw.command?.type !== "Message") return null;
+    const channel = client.channels.cache.get(this.raw.channel_id) as
+      { messages?: { cache: Map<string, MessageStructure> } } | undefined;
+    return (
+      channel?.messages?.cache.get(id) ??
+      new MessageStructure(client, {
+        _id: id,
+        channel: this.raw.channel_id,
+      } as Message)
+    );
+  }
+  /** The button or menu used, as the bot sent it */
+  get component() {
+    const id = this.raw.component?.custom_id;
+    if (!id || !this.raw.message_id) return null;
+    const find = (blocks: unknown): unknown => {
+      if (Array.isArray(blocks)) {
+        for (const block of blocks) {
+          const found = find(block);
+          if (found) return found;
+        }
+      } else if (blocks && typeof blocks === "object") {
+        if ((blocks as { custom_id?: string }).custom_id === id) return blocks;
+        for (const value of Object.values(blocks)) {
+          if (value && typeof value === "object") {
+            const found = find(value);
+            if (found) return found;
+          }
+        }
+      }
+      return null;
+    };
+    return find(
+      this.context?.components(this.raw.message_id) ?? [],
+    ) as ComponentBlock | null;
+  }
+  /** Modal submits: whether the form was opened from a message's button */
+  isFromMessage() {
+    return !!this.raw.message_id;
   }
 
   // what kind of interaction this is
@@ -236,13 +438,23 @@ export class Interaction {
   isRepliable() {
     return this.raw.type !== "Autocomplete";
   }
-  /** What the person may do here (bits of `Permissions`) */
+  /**
+   * What the person may do here: discord.js's bit field
+   * (`memberPermissions.has(PermissionFlagsBits.BanMembers)`), still a
+   * number in arithmetic as in 2.1.0
+   */
   get memberPermissions() {
-    return this.raw.user_permissions;
+    return new InteractionPermissions(
+      BigInt(
+        this.raw.user_permissions_string ?? this.raw.user_permissions ?? 0,
+      ),
+    ).freeze();
   }
-  /** What the bot may do here */
+  /** What the bot may do here (a bit field, as `memberPermissions`) */
   get appPermissions() {
-    return this.raw.app_permissions;
+    return new InteractionPermissions(
+      BigInt(this.raw.app_permissions_string ?? this.raw.app_permissions ?? 0),
+    ).freeze();
   }
   /**
    * Whether the person (or with `"app"` the bot) has every given permission:
@@ -251,8 +463,8 @@ export class Interaction {
   has(permissions: number | bigint, who: "member" | "app" = "member") {
     const held = BigInt(
       who === "app"
-        ? (this.raw.app_permissions_string ?? this.raw.app_permissions)
-        : (this.raw.user_permissions_string ?? this.raw.user_permissions),
+        ? (this.raw.app_permissions_string ?? this.raw.app_permissions ?? 0)
+        : (this.raw.user_permissions_string ?? this.raw.user_permissions ?? 0),
     );
     const wanted = BigInt(permissions);
     return (held & wanted) === wanted;
@@ -277,11 +489,30 @@ export class Interaction {
   get type() {
     return this.raw.type;
   }
-  get user() {
-    return this.raw.user;
+  #user?: Interaction["raw"]["user"];
+  #member?: unknown;
+  /** Who used it: discord.js's `User`, with the API's fields on it as in 2.1.0 */
+  get user(): RawInteraction["user"] & UserStructure {
+    const client = this.context?.client;
+    if (!client) return this.raw.user as RawInteraction["user"] & UserStructure;
+    this.#user ??= hybrid(
+      new UserStructure(client, this.raw.user),
+      this.raw.user,
+    ) as unknown as RawInteraction["user"];
+    return this.#user as RawInteraction["user"] & UserStructure;
   }
+  /** Their membership: discord.js's `GuildMember`, with the API's fields on it as in 2.1.0 */
   get member() {
-    return this.raw.member;
+    const client = this.context?.client;
+    const data = this.raw.member;
+    if (!client || !data || !this.raw.server_id) return data;
+    this.#member ??= memberStructure(
+      client,
+      client.guilds._get(this.raw.server_id),
+      data,
+    );
+    return this.#member as NonNullable<RawInteraction["member"]> &
+      ReturnType<typeof memberStructure>;
   }
   get serverId() {
     return this.raw.server_id;
@@ -320,18 +551,50 @@ export class Interaction {
   get resolved(): Resolved {
     return this.raw.command?.resolved ?? this.raw.component?.resolved ?? {};
   }
-  /** Picked or mentioned users, by id */
+  /** Picked or mentioned users, by id (discord.js's `User`s, with the API's fields) */
   get users() {
-    return asMap(this.resolved.users);
+    const resolved = this.#resolvedData;
+    return this.context?.client
+      ? new Collection(
+          Object.keys(this.resolved.users ?? {}).map((id) => [
+            id,
+            resolved.user(id)!,
+          ]),
+        )
+      : asMap(this.resolved.users);
   }
   get members() {
-    return asMap(this.resolved.members);
+    const resolved = this.#resolvedData;
+    return this.context?.client && this.raw.server_id
+      ? new Collection(
+          Object.keys(this.resolved.members ?? {}).map((id) => [
+            id,
+            resolved.member(id)!,
+          ]),
+        )
+      : asMap(this.resolved.members);
   }
   get roles() {
-    return asMap(this.resolved.roles);
+    const resolved = this.#resolvedData;
+    return this.context?.client && this.raw.server_id
+      ? new Collection(
+          Object.keys(this.resolved.roles ?? {}).map((id) => [
+            id,
+            resolved.role(id)!,
+          ]),
+        )
+      : asMap(this.resolved.roles);
   }
   get channels() {
-    return asMap(this.resolved.channels);
+    const resolved = this.#resolvedData;
+    return this.context?.client
+      ? new Collection(
+          Object.keys(this.resolved.channels ?? {}).map((id) => [
+            id,
+            resolved.channel(id)!,
+          ]),
+        )
+      : asMap(this.resolved.channels);
   }
   /** File given to an `Attachment` option */
   attachment(name: string): ResolvedFile | undefined {
@@ -438,7 +701,15 @@ export class Interaction {
       throw new Error(
         "awaitModalSubmit needs an interaction received by Client",
       );
-    return this.context.awaitModalSubmit(options);
+    // only the form this person submits: the modal was shown to them alone
+    const userId = this.raw.user._id;
+    const filter = options.filter;
+    return this.context.awaitModalSubmit({
+      ...options,
+      filter: (submitted) =>
+        submitted.raw.user._id === userId &&
+        (filter ? filter(submitted) : true),
+    });
   }
 
   /** Autocomplete: the option being typed into and its partial text */
@@ -482,30 +753,93 @@ export class Interaction {
     if (id && data.components) this.context?.remember(id, data.components);
   }
 
-  /** Answer with a new message (`ephemeral: true` for the user only) */
+  /**
+   * Answer with a new message (`flags: MessageFlags.Ephemeral` or
+   * `ephemeral: true` for the user only). With `withResponse` or
+   * `fetchReply` it resolves with the message once it is in the channel.
+   */
   reply(reply: Reply) {
-    const data = toData(reply);
+    let data: ReturnType<typeof toData>;
+    try {
+      data = toData(reply);
+    } catch (error) {
+      return Promise.reject(error);
+    }
     return this.#callback(
       "Message",
       { data },
       { replied: true, ephemeral: data.ephemeral },
-    );
+    ).then(() => this.#response(reply, data.ephemeral));
+  }
+
+  /** What `reply` and `deferReply` resolve with */
+  async #response(
+    reply: Reply | { fetchReply?: boolean; withResponse?: boolean },
+    ephemeral: boolean,
+  ) {
+    const options = typeof reply === "string" ? {} : reply;
+    if (!options.fetchReply && !options.withResponse)
+      return new InteractionResponse(this);
+    const message = ephemeral
+      ? null
+      : await this.fetchReply().catch(() => null);
+    if (options.fetchReply) return message;
+    return {
+      interaction: new InteractionResponse(this),
+      resource: { message },
+    };
+  }
+
+  /**
+   * The channel message the answer became. Zrzur doesn't return it, so it
+   * is the message the gateway brings for this interaction (a few seconds
+   * at most). Private (ephemeral) answers are not channel messages: null.
+   */
+  async fetchReply(messageId = "@original") {
+    if (messageId !== "@original") {
+      const client = this.client;
+      const channel = client.channels._get(this.raw.channel_id) as {
+        messages: { fetch(id: string): Promise<MessageStructure> };
+      };
+      return channel.messages.fetch(messageId);
+    }
+    if (this.#ephemeral)
+      throw new Error(
+        "A private answer is not a channel message and can't be fetched",
+      );
+    if (!this.context?.waitForReply)
+      throw new Error("fetchReply needs an interaction received by Client");
+    return this.context.waitForReply(this.raw._id, 5000);
   }
 
   /** Show "thinking…" now; finish later with `editReply` */
-  defer(options: { ephemeral?: boolean; flags?: number } = {}) {
+  defer(
+    options: {
+      ephemeral?: boolean;
+      flags?: number | readonly number[];
+      fetchReply?: boolean;
+      withResponse?: boolean;
+    } = {},
+  ) {
     const ephemeral =
       options.ephemeral ??
-      ((options.flags ?? 0) & MessageFlags.Ephemeral) !== 0;
+      (flagsOf(options.flags) & MessageFlags.Ephemeral) !== 0;
     return this.#callback(
       "DeferredMessage",
       { data: { ephemeral } },
       { deferred: true, ephemeral },
-    );
+    ).then(() => this.#response(options, ephemeral));
   }
 
   /** Same as `defer` */
-  deferReply(options: { ephemeral?: boolean; flags?: number } = {}) {
+  deferReply(
+    options: {
+      ephemeral?: boolean;
+      flags?: number | readonly number[];
+      fetchReply?: boolean;
+      withResponse?: boolean;
+    } = {},
+  ) {
     return this.defer(options);
   }
 
@@ -518,11 +852,14 @@ export class Interaction {
       { replied: true },
     );
     this.#remember(data);
+    return new InteractionResponse(this);
   }
 
   /** Components: acknowledge now, change the message later with `editReply` */
-  deferUpdate() {
-    return this.#callback("DeferredUpdate", {}, { deferred: true });
+  deferUpdate(_options?: { fetchReply?: boolean; withResponse?: boolean }) {
+    return this.#callback("DeferredUpdate", {}, { deferred: true }).then(
+      () => new InteractionResponse(this),
+    );
   }
 
   /** Open a form for the user (also a `ModalBuilder`) */
@@ -542,6 +879,10 @@ export class Interaction {
   }
 
   /** Another message after the first answer (up to 5); `ephemeral` works here too */
+  /**
+   * Another message after the first answer (up to 5); `ephemeral` works here
+   * too. Resolves with the API's answer (`{ _id, ephemeral }`), as in 2.1.0.
+   */
   followUp(reply: Reply) {
     this.#needsAnswer();
     return this.rest.req(
@@ -571,9 +912,10 @@ export class Interaction {
     );
   }
 
-  /** Delete the first answer */
-  deleteReply() {
+  /** Delete the first answer (or, with an id, a follow-up) */
+  deleteReply(messageId = "@original") {
     this.#needsAnswer();
+    if (messageId !== "@original") return this.deleteFollowUp(messageId);
     return this.rest.req(
       "delete",
       `/interactions/${this.raw._id}/${this.raw.token}/original`,
@@ -581,8 +923,14 @@ export class Interaction {
   }
 
   /** Edit the answer (or finish a deferred one) until the token expires */
-  async editReply(reply: Reply) {
+  async editReply(reply: Reply | (ReplyOptions & { message?: string })) {
     this.#needsAnswer();
+    const target =
+      typeof reply === "object" && "message" in reply
+        ? reply.message
+        : undefined;
+    if (target && target !== "@original")
+      return this.editFollowUp(target, reply);
     const data = toData(reply);
     const result = await this.rest.req(
       "patch",
@@ -593,5 +941,73 @@ export class Interaction {
     if (this.#deferred && this.#ephemeral === null) this.#remember(data);
     this.#replied = true;
     return result;
+  }
+}
+
+/** What `reply()` resolves with (discord.js's `InteractionResponse`) */
+export class InteractionResponse {
+  constructor(readonly interaction: Interaction) {}
+  get id() {
+    return this.interaction.id;
+  }
+  get client() {
+    return this.interaction.client;
+  }
+  /** The message the answer became (see `interaction.fetchReply`) */
+  fetch() {
+    return this.interaction.fetchReply();
+  }
+  edit(reply: Reply) {
+    return this.interaction.editReply(reply);
+  }
+  delete() {
+    return this.interaction.deleteReply();
+  }
+  /**
+   * Clicks on the answer's buttons and menus. The answer is found by the
+   * interaction it came from; for a private answer, the same person's clicks
+   * on private messages in that channel.
+   */
+  createMessageComponentCollector(
+    options: import("./collector.js").CollectorOptions = {},
+  ) {
+    const source = this.interaction;
+    const client = this.client;
+    const filter = options.filter;
+    return client.createMessageComponentCollector({
+      ...options,
+      channelId: source.channelId,
+      filter: async (interaction, collected) => {
+        const raw = interaction.raw;
+        const mine = source.ephemeral
+          ? raw.message_ephemeral === true &&
+            raw.user._id === source.raw.user._id
+          : (
+              client.channels.cache.get(raw.channel_id) as
+                | { messages?: { cache: Map<string, MessageStructure> } }
+                | undefined
+            )?.messages?.cache.get(raw.message_id ?? "")?.raw.interaction
+              ?._id === source.id;
+        return mine && (filter ? await filter(interaction, collected) : true);
+      },
+    });
+  }
+  awaitMessageComponent(
+    options: import("./collector.js").CollectorOptions = {},
+  ) {
+    const collector = this.createMessageComponentCollector({
+      ...options,
+      max: 1,
+    });
+    return new Promise<Interaction>((resolve, reject) => {
+      collector.once(
+        "end",
+        (collected: Map<string, Interaction>, reason: string) => {
+          const first = collected.values().next().value;
+          if (first) resolve(first);
+          else reject(new InteractionCollectorError(reason));
+        },
+      );
+    });
   }
 }

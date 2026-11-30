@@ -25,7 +25,7 @@ function render(id) {
     return `${option}: ${counts[index]} (${share}%)`;
   });
   return {
-    content: `**${poll.question}**\n${lines.join("\n")}\n${total} صوت`,
+    content: `**${poll.question}**\n${lines.join("\n")}\n${total} votes`,
     components: poll.options.map((option, index) => ({
       type: "button",
       style: "secondary",
@@ -42,7 +42,7 @@ bot.command("poll", async (i) => {
     .filter(Boolean)
     .slice(0, 5);
   if (options.length < 2) {
-    return i.reply({ content: "اكتب خيارين على الأقل، مفصولة بفواصل.", ephemeral: true });
+    return i.reply({ content: "Write at least two choices, separated by commas.", ephemeral: true });
   }
   const id = i.id;
   polls.set(id, { question: String(i.option("question")), options, votes: new Map() });
@@ -53,7 +53,7 @@ bot.component(/^poll:[0-9A-Z]{26}:\d$/, async (i) => {
   const [, id, index] = i.customId.split(":");
   const poll = polls.get(id);
   if (!poll) {
-    return i.reply({ content: "انتهى هذا الاستطلاع.", ephemeral: true });
+    return i.reply({ content: "This poll has ended.", ephemeral: true });
   }
   // one vote per member: a second click moves it
   poll.votes.set(i.user._id, Number(index));
