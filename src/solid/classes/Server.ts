@@ -1231,10 +1231,41 @@ export class Server {
   }
 
   #synced: undefined | "partial" | "full";
+  /** The sync that is running, so a second caller waits for it */
+  #syncing: Promise<void> | undefined;
+  /** Whether that running sync loads offline members too */
+  #syncingFull = false;
 
-  async syncMembers(excludeOffline?: boolean): Promise<void> {
-    if (this.#synced && (this.#synced === "full" || excludeOffline)) return;
+  /**
+   * Loads the server's members (only the online ones with `excludeOffline`)
+   * once per connection: the result is kept, and a reconnect resets it
+   * (resetSyncStatus). Before, every visit to the server loaded all of them
+   * again (up to 10,000), which cost network, CPU and memory each time.
+   */
+  syncMembers(excludeOffline?: boolean): Promise<void> {
+    if (this.#synced && (this.#synced === "full" || excludeOffline))
+      return Promise.resolve();
+    if (this.#syncing) {
+      // a full sync asked for while an online-only one runs: after it
+      if (!excludeOffline && !this.#syncingFull)
+        return this.#syncing.then(() => this.syncMembers(false));
+      return this.#syncing;
+    }
+    const run = this.#syncMembers(excludeOffline).then(() => {
+      // a reset during the sync (reconnect) wins: the data may be stale
+      if (this.#syncing === run)
+        this.#synced = excludeOffline ? "partial" : "full";
+    });
+    this.#syncing = run;
+    this.#syncingFull = !excludeOffline;
+    const done = () => {
+      if (this.#syncing === run) this.#syncing = undefined;
+    };
+    run.then(done, done);
+    return run;
+  }
 
+  async #syncMembers(excludeOffline?: boolean): Promise<void> {
     // a page at a time; very large servers stop after MAX_SYNC_PAGES
     let after: string | undefined;
     for (let page = 0; page < Server.MAX_SYNC_PAGES; page++) {
@@ -1290,6 +1321,7 @@ export class Server {
    */
   resetSyncStatus(): void {
     this.#synced = undefined;
+    this.#syncing = undefined;
   }
 
   /** Members per page when syncing or fetching every member */
