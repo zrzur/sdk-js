@@ -19,6 +19,7 @@ import type { StageChange } from "../core/protocol.js";
 import type { Client } from "./Client.js";
 import type { Channel } from "./classes/Channel.js";
 import type { Server } from "./classes/Server.js";
+import { withoutTrailingSlashes } from "./lib/trailingSlash.js";
 
 export type {
   DataAddLibrarySound,
@@ -310,7 +311,7 @@ export function soundLibraryPreviewUrl(
   client: Client,
   sound: Pick<SoundLibrarySound, "id" | "version">,
 ): string {
-  const base = client.options.baseURL.replace(/\/+$/, "");
+  const base = withoutTrailingSlashes(client.options.baseURL);
   return `${base}/soundboard/library/${encodeURIComponent(sound.id)}/audio?v=${encodeURIComponent(sound.version)}`;
 }
 
