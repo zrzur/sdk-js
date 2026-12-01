@@ -316,8 +316,8 @@
     },
     {
       "path": "examples/python/hello.py",
-      "sha256": "9a143f845ec76a424b8057796a1b49c519b7af1803807a39187a7ba7783d5a8a",
-      "bytes": 6196,
+      "sha256": "e62b24f21aa12a48fe305b6da4ee076f4c78724c0da3e3e1d6eccfb0ea2a5a32",
+      "bytes": 6287,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -352,14 +352,14 @@
     },
     {
       "path": "package.json",
-      "sha256": "0a81719e1b9036cc3349db4439511492beb3416854d6b78c87a5f12ed191624a",
-      "bytes": 3488,
+      "sha256": "a0107a58f7c565ffe2728fa3b5bc82951676a7d0066cc967a400e5e0ba46638d",
+      "bytes": 3811,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "pnpm-lock.yaml",
-      "sha256": "807baf674e498fe31343eeeb0e708f527393e173ce3d1cf49a7cb532f84505a5",
-      "bytes": 59749,
+      "sha256": "4c53e51c1d7da867e62bb73eefe3cd3a26f16f7e4977beef6e4a80b4410257ba",
+      "bytes": 59317,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -730,8 +730,8 @@
     },
     {
       "path": "src/solid/classes/Server.ts",
-      "sha256": "6fc68deec365f9c86b4c642f21e1fc46f6a93bccd937e2aba67ed0d9ffea1cf8",
-      "bytes": 43984,
+      "sha256": "b88f27056e7ffc27fbc1581745c00f403b1df09368f88b69f6a28f86004e2cba",
+      "bytes": 45285,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -958,14 +958,20 @@
     },
     {
       "path": "src/solid/lib/proxy.ts",
-      "sha256": "b7194c42e50ae7d75106ab989c4c09adfe20199a58b770222f19e124b01f2bdc",
-      "bytes": 1261,
+      "sha256": "c12a4cbe9fc76e6483cb3f6ad2e10cb898c75ff8f067c1854d61a2d71ed9efd7",
+      "bytes": 1327,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/solid/lib/proxyTicket.ts",
       "sha256": "b062d3a79ade4c24fce4b936289bae8ef2acb2867de4069dd4b659af48142c53",
       "bytes": 1808,
+      "category": "product-source-or-build-manifest"
+    },
+    {
+      "path": "src/solid/lib/trailingSlash.ts",
+      "sha256": "5a2a020147354e362f4fe660989bb352ea505b3e2d499194292fa0debd018789",
+      "bytes": 350,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -994,8 +1000,8 @@
     },
     {
       "path": "src/solid/voiceExtras.ts",
-      "sha256": "256680bf3a9d1c045c3d6d6a5d90cfa3a065a1e6e4dfff58ff084215016ad43f",
-      "bytes": 9933,
+      "sha256": "a04a07f3db560721e2b6eef1726ac6422f59b3ecbaff0856daa359226932d455",
+      "bytes": 10002,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1200,6 +1206,12 @@
       "path": "test/unit/legacy-bot.test.mjs",
       "sha256": "439e837f3d6125a2cec3e254e206b772d4b1b9682cf967fbd3f56c5e1341b66e",
       "bytes": 7793,
+      "category": "synthetic-test-source-or-fixture"
+    },
+    {
+      "path": "test/unit/member-sync-once.test.mjs",
+      "sha256": "564ce3e631742dbeb27fefb24c3eb1f5550ad4d43848dfb3c245018e2efa8373",
+      "bytes": 3143,
       "category": "synthetic-test-source-or-fixture"
     },
     {
