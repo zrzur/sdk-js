@@ -1,8 +1,20 @@
 # Changelog
 
-## Unreleased
+All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [semantic versioning](https://semver.org/). Release notes are also on [GitHub Releases](https://github.com/zrzur/sdk-js/releases) and the package on [npm](https://www.npmjs.com/package/@zrzur/sdk).
 
-### 2.2.0: the bot `Client` (2026-11-30)
+## [Unreleased]
+
+### Fixed
+
+- A server's members load once per connection instead of on every visit; two loads at the same moment share one request. ([#37](https://github.com/zrzur/sdk-js/pull/37))
+
+### Security
+
+- `soundLibraryPreviewUrl` and `proxiedImageURL` trim trailing slashes without a slow regular expression, and the Python example refuses TLS older than 1.2. ([#38](https://github.com/zrzur/sdk-js/pull/38))
+
+## [2.2.0] - 2026-11-30
+
+### The bot `Client` (2026-11-30)
 
 `@zrzur/sdk/bot` gains a full bot client: `Client` with intents, events, structures, managers and caches, plus builders, `REST` and `Routes`, permissions and collectors. It is additive: every 2.1.0 API keeps working unchanged, and nothing is deprecated. See `docs/migration-2.2.md` and the guide in `docs/guide/`.
 
@@ -145,12 +157,12 @@ For the next version after 2.0.0 (2.0.0 on npm is final and does not have this).
 - Voice extras: stage channels (`Channel.isStage`), the soundboard (permissions `UseSoundboard`, bit 47, in the server defaults, and `ManageSoundboard`, bit 48) and stream previews. The solid client keeps no stage or soundboard state: it hands the gateway events `StageUpdate` (now only what changed, `StageChange`), `SoundboardPlay`, `SoundboardSoundCreate`/`Update`/`Delete` on as `voiceEvent`. Requests and helpers are plain functions in the entry `@zrzur/sdk/solid/voiceExtras` (`fetchStage`, `editStage`, `endStage`, `raiseHand`, `lowerHand`, `inviteToSpeak`, `moveToAudience`, `applyStageChange`, `toStageState`, `playSound`, `sendStreamPreview`, `fetchStreamPreview`, `fetchSoundboard`, `createSound`, `editSound`, `deleteSound`), so apps that load voice screens lazily keep them out of their first download. `DataEditChannel.voice` is `DataEditVoiceInformation` (fields left out keep their value); `Metadata` Audio has `duration_ms`; audit actions `SoundboardSoundCreate`, `SoundboardSoundDelete`, `StageEnd`. Error codes `TooManySounds`, `TooManySpeakers`. Routes in the hand-edited snapshot until the coordinator re-exports it.
 - Voice: a Ready after a reconnect empties rooms that emptied while the gateway was down (they kept their old participants).
 
-## 2.1.0 (2026-11-24)
+## [2.1.0] - 2026-11-24
 
 - New entry point `@zrzur/sdk/rpc` (Node.js only): `ZrzurRpc` lets a game or app on the same computer tell the Zrzur desktop app what the person is doing, over the local pipe `zrzur-ipc-0` to `zrzur-ipc-9` (`connect()`, `setActivity()`, `close()`), plus `pipePath()` and `encodeFrame()`. The desktop app shows it only while the person shares their activity. Guide: https://developers.zrzur.com/rich-presence
 - Nothing else changes: this version is 2.0.0 plus the new entry point.
 
-## 2.0.0 (unreleased)
+## [2.0.0] - 2026-11-14
 
 `@zrzur/sdk` is now the one official Zrzur library for apps and bots; `@zrzur/bot` (zrzur/bot-js) is part of it.
 
@@ -203,7 +215,9 @@ Added:
 - Bot tests, live tests and examples (JavaScript and Python) moved in.
 
 
-## 1.0.0 (unreleased)
+## 1.0.0 - not published
+
+Never published to npm: these changes first reached npm in 2.0.0.
 
 First release as `@zrzur/sdk`, the client library for the Zrzur API. It continues the Stoat (Revolt) JavaScript SDK 7.3; the version starts again at 1.0.0 under the new name.
 
@@ -217,3 +231,8 @@ First release as `@zrzur/sdk`, the client library for the Zrzur API. It continue
 - Threads and forums: `Channel.createThread()`, `fetchThreads()`, `editThread()`, `threadOf()`, `parent`, `thread`, `forum`, `isThread`, `isForum`; a thread uses its parent's permissions in the calculator.
 - Ownership transfer with an MFA ticket: `Server.transferOwnership(userId, ticket)`.
 - Category permissions: `Server.setCategoryPermissions()`, `Channel.permissionsSynced`, `Channel.syncedCategory`, `Channel.syncPermissions()`; the permission calculator uses the category's overrides for synced channels.
+
+[Unreleased]: https://github.com/zrzur/sdk-js/commits/main
+[2.2.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.2.0
+[2.1.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.1.0
+[2.0.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.0.0
