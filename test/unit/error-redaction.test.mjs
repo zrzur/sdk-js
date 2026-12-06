@@ -30,3 +30,20 @@ for (const path of [
     );
   });
 }
+
+// Account links carry single-use tokens in the path too.
+for (const [method, path] of [
+  ["POST", `/auth/account/verify/${SECRET}`],
+  ["GET", `/auth/account/change-request/${SECRET}`],
+  ["POST", `/auth/account/change-request/${SECRET}?x=1`],
+]) {
+  test(`no token in an error for ${method} ${path.split("/").slice(1, 4).join("/")}`, () => {
+    const error = new ApiError(400, method, path, { type: "InvalidToken" });
+    assert.ok(!inspect(error, { depth: 5 }).includes(SECRET), "inspect(error)");
+    assert.ok(!JSON.stringify(error).includes(SECRET), "JSON.stringify(error)");
+    assert.ok(!String(error.stack).includes(SECRET), "error.stack");
+    assert.ok(!error.message.includes(SECRET), "error.message");
+    assert.ok(!error.path.includes(SECRET), "error.path");
+    assert.ok(error.path.includes("***"), "the token is replaced");
+  });
+}

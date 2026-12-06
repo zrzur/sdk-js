@@ -13,7 +13,7 @@ export class ApiError extends Error {
    */
   readonly type: string;
   readonly method: string;
-  /** Path of the request; interaction and webhook tokens are replaced by `***` */
+  /** Path of the request; interaction and webhook tokens and account-link codes are replaced by `***` */
   readonly path: string;
   /** Extra detail, e.g. which field failed validation or which permission is missing */
   readonly detail?: string;
@@ -65,7 +65,12 @@ export class ApiError extends Error {
   }
 }
 
-/** Interaction and webhook tokens must never end up in logs */
+/**
+ * Interaction and webhook tokens, and the codes in account links (verify an
+ * email, answer a change request), must never end up in logs
+ */
 export function redact(path: string): string {
-  return path.replace(/(\/(?:interactions|webhooks)\/[^/]+\/)[^/?]+/, "$1***");
+  return path
+    .replace(/(\/(?:interactions|webhooks)\/[^/]+\/)[^/?]+/, "$1***")
+    .replace(/(\/auth\/account\/(?:verify|change-request)\/)[^/?]+/, "$1***");
 }
