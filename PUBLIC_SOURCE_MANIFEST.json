@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0fb17d8600cd5857ef10744165f3256c46bb37405d47a5091f8d644d902c2fa5",
-      "bytes": 40310,
+      "sha256": "7b6e4cf0a7acb0cd3dd354e3927862c15e5bd80c886be10834ac199a015dd05d",
+      "bytes": 40599,
       "category": "public-documentation"
     },
     {
@@ -400,8 +400,8 @@
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "ad07275b18a13eab19a6a323f0cb3577aabdf9ae3c1b6ebe0962017936d0a940",
-      "bytes": 1037637,
+      "sha256": "50ad68ae60a6f96c1aceb1cc2f9aaf55a549bf7f3302b43447b035186cbc1437",
+      "bytes": 1037992,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -886,8 +886,8 @@
     },
     {
       "path": "src/solid/hydration/channel.ts",
-      "sha256": "708b4f52ddaa8b9d4fb904dc5cd20f05f98ac138b3b09b8af5bca90464c1c92c",
-      "bytes": 7458,
+      "sha256": "fb1bdd7e3b61b81bee3e96f3afc41c3fe588aee1869777d581094cd80b661aff",
+      "bytes": 7657,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1192,8 +1192,8 @@
     },
     {
       "path": "test/unit/hydration.test.mjs",
-      "sha256": "d917031d22a032aef4cf804adc77412301cb50ce3fecd2d8c8a5491b6c3ce1b2",
-      "bytes": 3472,
+      "sha256": "0bd1c1b6d193de2dfa4332a4a4af876fd5b1eac1bc3269d994e9ac227ab231ee",
+      "bytes": 4010,
       "category": "synthetic-test-source-or-fixture"
     },
     {
