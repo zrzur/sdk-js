@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "827b872ddb58ffb202ab761c0903bad154c9fe88408ed72b420cd69e374d1027",
-      "bytes": 39905,
+      "sha256": "0fb17d8600cd5857ef10744165f3256c46bb37405d47a5091f8d644d902c2fa5",
+      "bytes": 40310,
       "category": "public-documentation"
     },
     {
@@ -412,8 +412,8 @@
     },
     {
       "path": "src/bot/bitfield.ts",
-      "sha256": "30f781bfd22cbd974db6cab9b88f7dba7751d9401bbb6f4010449c2a374e28e2",
-      "bytes": 14670,
+      "sha256": "d9e6b4230f4720671421719805c11d854338d61840520fbd561f9f788dcf6db3",
+      "bytes": 14692,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -616,8 +616,8 @@
     },
     {
       "path": "src/core/permissions.ts",
-      "sha256": "eb7f92fa0bc655b864281f4b4f02dc6fa85d0378404aaa294f3f03738814ac19",
-      "bytes": 8704,
+      "sha256": "5752c5192f615ebdd20177b352a6de9a6f01043950f0c4790defbeaa61809f81",
+      "bytes": 8917,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -730,8 +730,8 @@
     },
     {
       "path": "src/solid/classes/Server.ts",
-      "sha256": "6fc68deec365f9c86b4c642f21e1fc46f6a93bccd937e2aba67ed0d9ffea1cf8",
-      "bytes": 43984,
+      "sha256": "b88f27056e7ffc27fbc1581745c00f403b1df09368f88b69f6a28f86004e2cba",
+      "bytes": 45285,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -844,8 +844,8 @@
     },
     {
       "path": "src/solid/collections/ServerEventCollection.ts",
-      "sha256": "b48f201af61a485bc50ea7a45614bff7a8577457bb3006b515788d628f626f10",
-      "bytes": 26836,
+      "sha256": "27ff846c8209825ebe7b5f12c0834e6c78c7ab3e28e66791e42dc2e9017a5e9f",
+      "bytes": 27520,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1072,8 +1072,8 @@
     },
     {
       "path": "test/unit/client-foundation.test.mjs",
-      "sha256": "55e432af70d790502fc68f5ecaf2f136c6ab28c7e0eaa6cd979a9b7e0fdb8a38",
-      "bytes": 21129,
+      "sha256": "9f0caff5d1fa998bfcd0934ea93dd1634b4aca6dc8862cf6ec777a1561a2cc21",
+      "bytes": 21191,
       "category": "synthetic-test-source-or-fixture"
     },
     {
@@ -1200,6 +1200,12 @@
       "path": "test/unit/legacy-bot.test.mjs",
       "sha256": "439e837f3d6125a2cec3e254e206b772d4b1b9682cf967fbd3f56c5e1341b66e",
       "bytes": 7793,
+      "category": "synthetic-test-source-or-fixture"
+    },
+    {
+      "path": "test/unit/member-sync-once.test.mjs",
+      "sha256": "564ce3e631742dbeb27fefb24c3eb1f5550ad4d43848dfb3c245018e2efa8373",
+      "bytes": 3143,
       "category": "synthetic-test-source-or-fixture"
     },
     {
