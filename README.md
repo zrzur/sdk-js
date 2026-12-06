@@ -1,5 +1,23 @@
 <!-- zrzur-publication -->
-# @zrzur/sdk
+<p align="center">
+  <a href="https://developers.zrzur.com"><img src="https://zrzur.com/brand/favicon.svg" alt="Zrzur" width="96"></a>
+</p>
+
+<h1 align="center">@zrzur/sdk</h1>
+
+<p align="center">The official library for building Zrzur bots and apps in JavaScript and TypeScript.</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@zrzur/sdk"><img src="https://img.shields.io/npm/v/@zrzur/sdk?label=npm" alt="npm version"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/zrzur/sdk-js" alt="License: MIT"></a>
+  <a href="https://github.com/zrzur/sdk-js/actions/workflows/ci.yml"><img src="https://github.com/zrzur/sdk-js/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+</p>
+
+<p align="center">
+  <a href="https://zrzur.com">Website</a> ·
+  <a href="https://developers.zrzur.com">Developers</a> ·
+  <a href="https://zrzur.cc/zrzur">Official server</a>
+</p>
 
 ## About
 
