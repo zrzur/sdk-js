@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Security
+
+- `redact()` also hides the code in account links (`/auth/account/verify/…`, `/auth/account/change-request/…`) in `ApiError`, its message and the paths given to hooks.
+
 ### The room's chat beside a voice room (2026-12-06)
 
 - `channel.voice.chat`: the text channel linked as a voice room's chat (proposal 0004); none means the room's own messages. `VoiceInformation.chat` and `DataEditVoiceInformation.chat` in the API types (an empty text clears the link).
