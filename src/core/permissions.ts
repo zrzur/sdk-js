@@ -125,8 +125,13 @@ export const Permission = {
   /// default; Manage Server implies it)
   ManageEvents: 2n ** 49n,
 
+  // * Polls
+  /// Start a poll in a channel (on top of Send Messages and Send Embeds; in
+  /// the defaults, so an owner takes it away from whom they choose)
+  CreatePolls: 2n ** 50n,
+
   // * Misc. permissions
-  // % Bits 50 to 52: free area
+  // % Bits 51 to 52: free area
   // % Bits 53 to 64: do not use
 
   // * Grant all permissions
@@ -171,7 +176,8 @@ export const DEFAULT_PERMISSION =
   Permission.Connect +
   Permission.Speak +
   Permission.Video +
-  Permission.Listen;
+  Permission.Listen +
+  Permission.CreatePolls;
 
 /**
  * Permissions in saved messages channel

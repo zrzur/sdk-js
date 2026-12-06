@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Create polls permission, events list (2026-12-06)
+
+- `Permission.CreatePolls` (bit 50), in `DEFAULT_PERMISSION`: starting a poll needs it on servers that run the matching backend. The bot client maps `SendPolls` and `CreatePolls` to it; `SendPolls` no longer throws as unsupported.
+- `serverEvents.fetchForServer` no longer drops an event that arrived over the connection while the list was loading.
+
 ### 2.2.0: the bot `Client` (2026-11-30)
 
 `@zrzur/sdk/bot` gains a full bot client: `Client` with intents, events, structures, managers and caches, plus builders, `REST` and `Routes`, permissions and collectors. It is additive: every 2.1.0 API keeps working unchanged, and nothing is deprecated. See `docs/migration-2.2.md` and the guide in `docs/guide/`.

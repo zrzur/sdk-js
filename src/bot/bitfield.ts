@@ -36,7 +36,6 @@ export const UNSUPPORTED_PERMISSIONS: Readonly<Record<string, string>> = {
   CreateGuildExpressions: "use ManageGuildExpressions (Manage Customisation)",
   UseEmbeddedActivities: "Zrzur has no embedded activities",
   SendVoiceMessages: "Zrzur has no separate voice-message permission",
-  SendPolls: "Zrzur has no separate poll permission",
   UseExternalApps: "Zrzur has no user-installed apps",
   UseExternalSounds: "use UseSoundboard",
   ViewCreatorMonetizationAnalytics: "Zrzur has no monetization analytics",
@@ -93,6 +92,8 @@ export const PermissionFlagsBits = Object.freeze({
   /** Time members out */
   ModerateMembers: Permission.TimeoutMembers,
   UseSoundboard: Permission.UseSoundboard,
+  SendPolls: Permission.CreatePolls,
+  CreatePolls: Permission.CreatePolls,
   BypassSlowmode: Permission.BypassSlowmode,
   // Zrzur only
   ManagePermissions: Permission.ManagePermissions,

@@ -71,6 +71,8 @@ export class ServerEventCollection {
   readonly #store: Record<string, Stored>;
   readonly #set: ReturnType<typeof createStore<Record<string, Stored>>>[1];
   readonly #loaded: Record<string, boolean>;
+  /** When each event last arrived (a fetch or the gateway), by id */
+  readonly #arrived = new Map<string, number>();
   readonly #setLoaded: ReturnType<
     typeof createStore<Record<string, boolean>>
   >[1];
@@ -171,6 +173,8 @@ export class ServerEventCollection {
     options?: { drafts?: boolean },
   ): Promise<ServerEvent[]> {
     const drafts = options?.drafts === true;
+    // what arrives while the list is on its way is newer than the list
+    const asked = Date.now();
     const list = await this.client.api.get(
       `/servers/${serverId as ""}/events`,
       drafts ? { drafts: true } : {},
@@ -182,10 +186,16 @@ export class ServerEventCollection {
         const known = new Map(
           Object.entries(store).map(([id, stored]) => [id, stored?.rsvp]),
         );
-        // drop what the server no longer lists
+        // whether you may run an event is not in a list: it stays as known
+        const organiser = new Map(
+          Object.entries(store).map(([id, stored]) => [id, stored?.organiser]),
+        );
+        // drop what the server no longer lists (but not an event that came
+        // over the gateway while the list was on its way)
         for (const [id, stored] of Object.entries(store)) {
           if (
             stored?.event.server === serverId &&
+            (this.#arrived.get(id) ?? 0) < asked &&
             (isUpcoming(stored.event) ||
               (drafts && stored.event.status === "Draft"))
           ) {
@@ -200,6 +210,7 @@ export class ServerEventCollection {
               ownAnswer(list.answers, event._id),
               known.get(event._id),
             ),
+            organiser: organiser.get(event._id),
           };
         }
       }),
@@ -795,6 +806,7 @@ export class ServerEventCollection {
   clear(): void {
     this.#set(reconcile({}));
     this.#setLoaded(reconcile({}));
+    this.#arrived.clear();
   }
 
   /**
@@ -832,6 +844,7 @@ export class ServerEventCollection {
       organiser?: boolean;
     } = {},
   ) {
+    this.#arrived.set(event._id, Date.now());
     // reconcile keeps the same objects for what did not change, so lists
     // keyed by them keep their rows (and the focus in them)
     if (this.#store[event._id]) {
