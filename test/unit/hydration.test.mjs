@@ -81,6 +81,25 @@ test("a direct message keeps who its message request is for", () => {
   assert.equal(out.requestFor, ID("U2"));
 });
 
+test("a voice room keeps its linked chat; an empty one means its own messages", () => {
+  const room = (chat) =>
+    hydrate(
+      "channel",
+      {
+        _id: ID("V1"),
+        channel_type: "TextChannel",
+        server: ID("S1"),
+        name: "Games",
+        voice: { max_users: 10, chat },
+      },
+      {},
+    );
+  assert.equal(room(ID("C1")).voice.chat, ID("C1"));
+  assert.equal(room("").voice.chat, undefined);
+  assert.equal(room(undefined).voice.chat, undefined);
+  assert.equal(room(ID("C1")).voice.maxUsers, 10);
+});
+
 test("initial hydration fills defaults and the input wins", () => {
   const out = hydrate("channel", { _id: ID("C3"), channel_type: "TextChannel", name: "x" }, {}, true);
   assert.equal(out.id, ID("C3"));

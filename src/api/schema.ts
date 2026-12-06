@@ -10120,6 +10120,8 @@ export type components = {
             hidden?: boolean;
             /** @description Room maker: how its rooms are named; `{name}` stands for the member (at most 32 characters; none: the member's name alone) */
             room_name?: string | null;
+            /** @description The room's chat: the id of a linked text channel of the same server; none means the room's own messages */
+            chat?: string | null;
         };
         /** @description State of a thread */
         ThreadInformation: {
@@ -10939,6 +10941,8 @@ export type components = {
             maker?: boolean | null;
             /** @description Room maker: how its rooms are named, `{name}` stands for the member; an empty text goes back to the member's name alone */
             room_name?: string | null;
+            /** @description Link the room's chat to a text channel of the same server (its id); an empty text goes back to the room's own messages */
+            chat?: string | null;
         };
         /**
          * @description Optional fields on channel object

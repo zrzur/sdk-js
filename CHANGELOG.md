@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The room's chat beside a voice room (2026-12-06)
+
+- `channel.voice.chat`: the text channel linked as a voice room's chat (proposal 0004); none means the room's own messages. `VoiceInformation.chat` and `DataEditVoiceInformation.chat` in the API types (an empty text clears the link).
+
 ### Create polls permission, events list (2026-12-06)
 
 - `Permission.CreatePolls` (bit 50), in `DEFAULT_PERMISSION`: starting a poll needs it on servers that run the matching backend. The bot client maps `SendPolls` and `CreatePolls` to it; `SendPolls` no longer throws as unsupported.

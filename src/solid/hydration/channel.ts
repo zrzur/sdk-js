@@ -51,6 +51,9 @@ export type HydratedChannel = {
     hidden?: boolean;
     /** Room maker: how its rooms are named; `{name}` stands for the member */
     roomName?: string;
+    /** The room's chat: a linked text channel of the same server; none
+     * means the room's own messages (proposal 0004) */
+    chat?: string;
   };
   /** Announcement channel: only people who can manage messages post */
   announcement: boolean;
@@ -199,6 +202,7 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
             locked: channel.voice?.locked || undefined,
             hidden: channel.voice?.hidden || undefined,
             roomName: channel.voice?.room_name ?? undefined,
+            chat: channel.voice?.chat || undefined,
           }
         : undefined,
   },
