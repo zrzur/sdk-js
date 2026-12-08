@@ -1,3 +1,5 @@
+import { withoutTrailingSlashes } from "./trailingSlash.js";
+
 /**
  * Address to load an outside image (embed icons, masquerade avatars)
  * from. Outside images only ever load through the media proxy: loading
@@ -22,7 +24,7 @@ export function proxiedImageURL(
   }
   if (ownMedia && sameOrigin(url, ownMedia)) return url;
   if (!proxy) return undefined;
-  const address = `${proxy.replace(/\/+$/, "")}/proxy?url=${encodeURIComponent(url)}`;
+  const address = `${withoutTrailingSlashes(proxy)}/proxy?url=${encodeURIComponent(url)}`;
   return ticket ? `${address}&t=${encodeURIComponent(ticket)}` : address;
 }
 

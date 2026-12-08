@@ -43,7 +43,9 @@ class WebSocket:
         port = parts.port or (443 if parts.scheme == "wss" else 80)
         sock = socket.create_connection((parts.hostname, port))
         if parts.scheme == "wss":
-            sock = ssl.create_default_context().wrap_socket(sock, server_hostname=parts.hostname)
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
+            sock = context.wrap_socket(sock, server_hostname=parts.hostname)
         key = base64.b64encode(os.urandom(16)).decode()
         path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
         sock.sendall(
