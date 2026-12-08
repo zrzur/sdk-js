@@ -4,6 +4,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+
+- The bot guide is checked against the server's code: wrong limits, return values and permission rules are fixed. New pages: [Server features](docs/guide/server-features.md) (scheduled events, tournaments, teams, tickets) and the [API reference index](docs/guide/api-reference.md) (every route a bot can call, with its permission). The guide now also covers close codes, rate limit buckets, system messages, poll and component limits, and the routes that refuse bots.
+
 ### Fixed
 
 - A server's members load once per connection instead of on every visit; two loads at the same moment share one request. ([#37](https://github.com/zrzur/sdk-js/pull/37))

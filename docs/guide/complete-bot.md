@@ -84,8 +84,8 @@ const route = process.env.ZRZUR_SERVER_ID
   ? Routes.applicationGuildCommands(me._id, process.env.ZRZUR_SERVER_ID) // one server
   : Routes.applicationCommands(me._id); // everywhere
 
-const data = await rest.put(route, { body });
-console.log(`Registered ${data.length} commands.`);
+await rest.put(route, { body });
+console.log(`Registered ${body.length} commands.`);
 ```
 
 Run it once, and again whenever the commands change:
@@ -286,6 +286,7 @@ async function report(interaction) {
   const log =
     client.channels.cache.get(process.env.MOD_LOG_CHANNEL_ID) ??
     (await client.channels.fetch(process.env.MOD_LOG_CHANNEL_ID));
+  if (!log?.isSendable()) throw new Error("MOD_LOG_CHANNEL_ID is not a channel the bot can post in");
   await log.send({
     embeds: [
       new EmbedBuilder()

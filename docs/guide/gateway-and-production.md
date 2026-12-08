@@ -5,10 +5,11 @@
 `client.login()` opens one WebSocket to Zrzur's gateway. The client handles
 the connection for you:
 
-- **Heartbeats.** The client pings every 20 seconds. If no answer comes for 60 seconds, the connection counts as dead and is reopened. `client.ws.ping` is the last round trip in milliseconds.
+- **Sign-in.** The client connects with `?version=1&format=json` and sends the token in an `Authenticate` message, never in the URL. The server waits 15 seconds for it. It answers `Authenticated`, then `Ready`. The client waits up to 60 seconds for `Ready`.
+- **Heartbeats.** The client pings every 20 seconds. If no answer comes for 60 seconds, the connection counts as dead and is reopened. `client.ws.ping` is the last round trip in milliseconds. The server also pings every 30 seconds; the client answers by itself.
 - **Reconnect.** After a drop, the client reconnects with a growing wait: 1 s, 2 s, 4 s … up to 30 s, with some randomness so many bots don't reconnect at once.
-- **Resume.** The client asks for a resumable session. After a drop it first tries to resume: the server sends the missed events again, in order, then `Resumed`. The server keeps a session for about 120 seconds and up to 1000 events.
-- **New session.** If the server can't resume (the window passed, too much was missed, or the server restarted), it says so and the client signs in again on the same socket. A full `Ready` follows and the caches are filled again. Events from the gap are lost; fetch what you need over REST.
+- **Resume.** The client asks for a resumable session. After a drop it first tries to resume with the last `seq` it saw: the server sends the missed events again, in order, then `Resumed`. The server keeps a dropped session for 120 seconds and up to 1000 events (4 MiB).
+- **New session.** If the server can't resume (the window passed, too much was missed, or the server restarted), it sends `InvalidSession` and the client signs in again on the same socket. A full `Ready` follows and the caches are filled again. Events from the gap are lost; fetch what you need over REST.
 
 ### Events about the connection
 
@@ -19,6 +20,10 @@ the connection for you:
 | `shardResume` (`0, 0`) | A resume worked. No `clientReady` follows. |
 | `shardReady` (`0`) | Every `Ready`, including a new session after a reconnect. |
 | `clientReady` | The first `Ready` only. |
+| `guildAvailable` (`guild`) | Each cached server, after a new `Ready` that was not a resume. |
+| `shardError` (`error, 0`) | The gateway sent an error (for example a refused token). |
+| `invalidated` | The gateway gave up for good after the bot had been ready. |
+| `debug` (`message`) | Each change of the connection state. |
 
 ```js
 client.on(Events.ShardDisconnect, (event) => console.warn("Gateway closed", event.code, event.reason));
@@ -28,8 +33,22 @@ client.on(Events.ShardResume, () => console.log("Resumed"));
 ### When the client stops trying
 
 - A privileged intent is not enabled for the bot (close code 4014). `login()` rejects with an error that says which. The client does not retry.
-- The token is refused three times in a row. `login()` rejects with "The gateway refused the bot".
+- The token is refused three times in a row. `login()` rejects with "The gateway refused the bot". This also happens when the bot is disabled or its owner is suspended.
 - You call `client.destroy()`.
+
+### Close codes and errors
+
+Before it closes, the gateway often sends an `Error` packet with a `type`.
+
+| Close code | Error `type` | Why | What the SDK does |
+|---|---|---|---|
+| 4014 | `MissingIntent` | A privileged intent was asked for but is not switched on. The reason says which, and which are on: `Disallowed intents: PRESENCE (switched on: MESSAGE_CONTENT)`. | Stops. `login()` rejects. |
+| (none) | `InvalidSession` | No token within 15 seconds, a wrong token, a disabled bot or a suspended owner. | Retries; stops after three in a row. |
+| 1013 | `InternalError` | The server could not read the bot. Try again. | Reconnects. |
+| 1013 | (none) | The connection was too slow and missed events ("Missed events, connect again"). | Reconnects and resumes. |
+| 1008 | (none) | Too many connections for this bot. The default limit is 100 sockets per bot. | Reconnects with backoff. Close the old connections. |
+
+`shardDisconnect` gives you the code and reason of every close.
 
 ## Shards
 
@@ -59,6 +78,20 @@ const nodes = await client.voice.nodes(); // [] when voice is off on this server
 
 Moving, muting and deafening members is done with the SDK, not LiveKit:
 see [Roles and members](roles-and-members.md#voice-state).
+
+The SDK's `member.voice.disconnect()` throws. The API itself can take a
+member out of voice: edit the member with `remove: ["VoiceChannel"]`. This
+needs Move Members in the channel they are in.
+
+```js
+import { Routes } from "@zrzur/sdk/bot";
+
+await client.rest.patch(Routes.guildMember(serverId, userId), {
+  body: { remove: ["VoiceChannel"] },
+});
+```
+
+A bot can't use `force_disconnect` when it joins a call itself.
 
 ## Running in production
 
@@ -106,6 +139,6 @@ process.on("SIGTERM", () => {
 
 - No sharding and no `ShardingManager`.
 - Voice is LiveKit. Other voice libraries and voice receive do not work; use a LiveKit client with a ticket from `client.voice.join()`.
-- Bots can't disconnect members from voice.
+- `member.voice.disconnect()` throws in the SDK. Use the API's member edit with `remove: ["VoiceChannel"]` instead (see [Voice](#voice)).
 - `shardResume` always reports 0 replayed events.
-- The `invalidated`, `shardError`, `warn` and `debug` events are never emitted.
+- One bot may hold up to 100 gateway connections at once (the server's default).

@@ -33,7 +33,16 @@ client.on(Events.InteractionCreate, async (interaction) => {
 ```
 
 `showModal` must be the first answer. You can't defer and then show a
-modal, and you can't answer a submitted form with another form.
+modal, and you can't answer a submitted form or an autocomplete with a
+form. Forms work in servers and in DMs with the bot.
+
+The person has until the opening interaction's token expires (15 minutes
+after it was created) to send the form. Each form can be sent once. Nobody
+is told when a person closes a form without sending it.
+
+A form opened from a button or menu remembers that message. Its submit can
+answer with `update` or `deferUpdate` to change the message;
+`interaction.isFromMessage()` tells you whether that is the case.
 
 ## ModalBuilder
 
@@ -45,7 +54,21 @@ modal, and you can't answer a submitted form with another form.
 | `addComponents(...rows)`, `addActionRowComponents(...rows)` | The older form: rows with one `TextInputBuilder` each. The input's `setLabel` is the label. |
 | `setComponents(...parts)`, `setLabelComponents(...labels)`, `spliceLabelComponents(i, n, ...labels)` | Replace parts. |
 
-A form holds up to five fields.
+The server checks every form:
+
+| Limit | Value |
+|---|---|
+| Form `custom_id` | 1 to 100 characters |
+| Title | 1 to 45 characters |
+| Blocks (fields and text paragraphs) | 1 to 10 |
+| Fields | 1 to 5 |
+| Field label | 1 to 45 characters |
+| Field description | 1 to 100 characters |
+| Text of all paragraphs together | 4000 characters |
+| Field `custom_id` | 1 to 100 characters, unique in the form |
+
+Forms hold labelled fields, older-style rows with exactly one field, and
+text. Buttons are not allowed. Fields cannot be disabled or restricted.
 
 ## LabelBuilder
 
@@ -74,13 +97,17 @@ function that gets a new builder.
 ### Text input
 
 `TextInputBuilder` has `setCustomId` (required), `setStyle`
-(`TextInputStyle.Short`, the default, or `.Paragraph`), `setPlaceholder`,
-`setMinLength`, `setMaxLength`, `setValue` (pre-filled text) and
-`setRequired`.
+(`TextInputStyle.Short`, the default, or `.Paragraph`), `setPlaceholder`
+(up to 100 characters), `setMinLength`, `setMaxLength` (up to 4000, the
+default), `setValue` (pre-filled text, not longer than the maximum) and
+`setRequired` (default `true`). In an older-style row the input needs its
+own `setLabel` (1 to 45 characters). The server checks the length of what
+the person typed.
 
 ### Select menus
 
-Every select menu builder works in a form, inside a label:
+Every select menu builder works in a form, inside a label. The same
+limits as on messages apply (see [Components](components.md#select-menus)):
 
 ```js
 new LabelBuilder()
@@ -124,6 +151,10 @@ It has `setCustomId`, `setRequired`, `setMinValues`, `setMaxValues`,
 `addOptions` and `setOptions`. Option builders have `setLabel`, `setValue`,
 `setDescription` and `setDefault`.
 
+It has 1 to 10 options. `required` defaults to `true`. `minValues`
+defaults to 1 when required, else 0, and must be at least 1 when required.
+`maxValues` defaults to the number of options and cannot be more.
+
 ### Radio group
 
 Exactly one choice.
@@ -142,6 +173,9 @@ new LabelBuilder().setLabel("Size").setRadioGroupComponent(
 );
 ```
 
+A radio group has 2 to 10 options and at most one default. `required`
+defaults to `true`.
+
 ### File upload
 
 ```js
@@ -154,7 +188,12 @@ new LabelBuilder().setLabel("Screenshot").setFileUploadComponent(
 
 It has `setCustomId`, `setMinValues`, `setMaxValues`, `setRequired` and,
 Zrzur only, `setFileTypes(...)`: `image`, `video`, `audio`, or extensions
-such as `.pdf`.
+such as `.pdf` (a dot and 1 to 15 letters or digits).
+
+`maxValues` defaults to 1 and is at most 10. `required` defaults to `true`;
+then `minValues` defaults to (and must be at least) 1. Up to 10 file types.
+No file types means any file. The server checks each uploaded file's type
+(`image`, `video` and `audio` by its content type, extensions by its name).
 
 ## Reading the answers
 
@@ -169,7 +208,7 @@ does not have throws a `TypeError`.
 | `getCheckbox(id)` | `boolean` |
 | `getCheckboxGroup(id)` | `string[]` of the ticked values |
 | `getRadioGroup(id)` | the chosen value, or `null` |
-| `getUploadedFiles(id)` | the uploaded files, as the API's file objects |
+| `getUploadedFiles(id)` | the uploaded files, as the API's file objects (`_id`, `tag`, `filename`, `content_type`, `size`, …) |
 | `getField(id)` | the raw field `{ custom_id, value?, values?, checked? }` |
 | `fields` | a `Map` of every field by id |
 
@@ -204,8 +243,10 @@ try {
 }
 ```
 
-Always pass a `filter` that checks the user and the custom id. The wait sees
-every submitted form the bot gets, not only the one you opened.
+`interaction.awaitModalSubmit` already waits only for forms from the person
+who used that interaction. Still pass a `filter` that checks the custom id:
+that person may send another of your forms. `client.awaitModalSubmit` sees
+every form, so filter it by user and custom id too.
 
 It rejects with `InteractionCollectorError` when the time runs out.
 
@@ -229,4 +270,6 @@ client.modal("feedback", (i) => i.reply(`Thanks: ${i.field("text")}`));
 - Selected users, roles, channels and mentionables come back as arrays of ids, not as collections of structures.
 - `CheckboxBuilder`, `CheckboxGroupBuilder` and `RadioGroupBuilder` exist on Zrzur. `setFileTypes` on `FileUploadBuilder` is Zrzur only.
 - `interaction.awaitModalSubmit` waits only for forms from the person who used that interaction. `client.awaitModalSubmit` sees every form, so filter it by user and custom id.
+- The server checks every answer against the form you opened (lengths, counts, options, file types) before your bot gets it.
+- Selected users, roles, channels and uploaded files are also in `interaction.raw.modal.resolved`.
 - The Zrzur app tells users that answers go to your bot and never to share passwords. Treat form answers as untrusted input.

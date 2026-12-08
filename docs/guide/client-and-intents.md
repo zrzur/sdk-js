@@ -68,9 +68,36 @@ Rules:
 - `Interactions` is always added when you pass `intents`. Commands, buttons and forms always arrive.
 - If you leave `intents` out, the server uses every free intent (Servers, ServerMessages, DirectMessages, Reactions, VoiceStates and Interactions).
 - A privileged intent must be switched on for the bot in the Developer Portal. If it is not, `login()` rejects with an error that says so. The gateway does not retry.
-- Without `MessageContent`, messages arrive without text, embeds, files or components. The bot's own messages, its DMs and messages that mention it still arrive whole.
+- Without `MessageContent`, other people's messages arrive with empty `content` and without embeds, files, components or polls. The bot's own messages, its DMs (not group DMs) and messages that mention it still arrive whole. The same rule holds when the bot fetches or searches messages over REST.
 - `AutoModerationConfiguration` and `AutoModerationExecution` do not exist on Zrzur. Naming them throws a `RangeError`.
-- A number with bits Zrzur does not use (such as `33281`) throws a `RangeError`. Use the names.
+- A number with bits Zrzur does not use (such as `33281`) throws a `RangeError` in the SDK. Use the names. (The gateway itself ignores unknown bits.)
+
+### What each intent filters
+
+The gateway checks intents per event. This is what each one does today:
+
+| Zrzur intent | Without it |
+|---|---|
+| Servers (1) | `Ready` has no servers, server channels or emojis, so the caches start empty. Server, channel, role and emoji events still arrive later. |
+| ServerMessages (2) | No messages, edits, deletes or typing in server channels. |
+| DirectMessages (4) | No messages, edits, deletes or typing in DMs and group DMs. |
+| Reactions (8) | No reaction events. |
+| VoiceStates (16) | No voice join, leave, move or voice state events, no stage, soundboard play, voice capture or call events, and no voice states in `Ready`. |
+| Interactions (32) | No `InteractionCreate`. The SDK always asks for it. |
+| MessageContent (1024) | See the rule above. |
+| ServerMembers (2048) | No member join, leave or update events about other people, no members but the bot in `Ready`, and no names or avatars in other people's `UserUpdate` from servers. `GET /servers/{id}/members` and the member search refuse with `MissingIntent`. |
+| Presence (4096) | Other people look offline, with no status and no activities, in events and in REST answers. `InteractionCreate` carries no presence either. |
+
+Events about the bot itself (its own member, its own user) always arrive.
+Packets not named here (tournaments, scheduled events, webhooks, …) need no
+intent.
+
+### Privileged intents and the 100-server limit
+
+- The owner switches privileged intents on in the Developer Portal. A new connection reads them; a running connection keeps what it had.
+- A bot that is not verified can be in at most 100 servers. Adding it to one more fails with `BotNeedsVerification`.
+- Past 100 servers, only the privileged intents Trust & Safety approved stay on. The others are left out of the connection without an error: the bot keeps running, it just gets less. REST checks (member list, message content, presence) follow the same rule.
+- REST checks use the intents switched on for the bot, not the ones the connection asked for.
 
 `IntentsBitField` holds a set of intents:
 
@@ -99,7 +126,7 @@ with `Intents` from `@zrzur/sdk/bot`.
 | `client.ws.status` | The gateway's `ConnectionState`. |
 | `client.ws.shards` | A `Collection` with one shard, id `0`. |
 | `client.user` | The bot's `ClientUser` after login: `id`, `username`, `tag`, `setPresence()`, and the API's fields (`_id`, `display_name`, …). |
-| `client.application` | `null` before login. After login: `{ id, commands, fetch() }`. `id` is the bot's id. `commands` has `fetch()`, `set(list)`, `create(cmd)`, `edit(id, cmd)` and `delete(id)` for global commands. |
+| `client.application` | `null` before login. After login: `{ id, commands, fetch() }`. `id` is the bot's id. `commands` has `fetch()`, `set(list, serverId?)`, `create(cmd)`, `edit(id, cmd)` and `delete(id)`. Without `serverId` they work on global commands. |
 | `client.token` | The token in use, or `null`. |
 | `client.generateInvite()` | The link that adds the bot to a server. |
 | `client.loginHttp(token?)` | Signs in without a gateway, for a bot that gets interactions over HTTP. See [Interactions](interactions.md#interactions-over-http). |
@@ -166,4 +193,5 @@ and `client.typing(channelId)` are also still there.
 - Intent numbers with bits Zrzur does not use are refused.
 - `partials` changes nothing.
 - There is no sharding: `client.ws.shards` always holds shard `0`.
-- `client.application.commands.set(list)` sets global commands only. For one server use `guild.commands.set(list)`.
+- `client.application.commands.set(list)` sets global commands. `set(list, serverId)` or `guild.commands.set(list)` sets them for one server.
+- An unverified bot can be in at most 100 servers. Past that, only approved privileged intents stay on.

@@ -109,6 +109,7 @@ The 2.1.0 style, with `client.command("ping", (i) => i.reply("Pong!"))`, `client
 ## Documentation
 
 - [Guide](docs/guide/README.md): every feature, and how to build a complete bot.
+- [API reference index](docs/guide/api-reference.md): every route a bot can call, with the permission it needs.
 - [Examples](examples/):
   - The `Client` API: [`examples/client/`](examples/client/).
   - 2.1.0 style: moderation, tickets, polls, roles, welcome messages, interactions over HTTP.
