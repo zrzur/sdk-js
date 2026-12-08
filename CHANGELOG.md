@@ -2,7 +2,7 @@
 
 All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [semantic versioning](https://semver.org/). Release notes are also on [GitHub Releases](https://github.com/zrzur/sdk-js/releases) and the package on [npm](https://www.npmjs.com/package/@zrzur/sdk).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-09
 
 ### Changed
 
@@ -246,7 +246,7 @@ First release as `@zrzur/sdk`, the client library for the Zrzur API. It continue
 - Ownership transfer with an MFA ticket: `Server.transferOwnership(userId, ticket)`.
 - Category permissions: `Server.setCategoryPermissions()`, `Channel.permissionsSynced`, `Channel.syncedCategory`, `Channel.syncPermissions()`; the permission calculator uses the category's overrides for synced channels.
 
-[Unreleased]: https://github.com/zrzur/sdk-js/commits/main
+[2.3.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.3.0
 [2.2.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.2.0
 [2.1.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.1.0
 [2.0.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.0.0
