@@ -7,7 +7,14 @@ This page takes you from nothing to a running bot with one slash command.
 1. Open the Developer Portal at [developers.zrzur.com](https://developers.zrzur.com) and create a bot.
 2. Copy its token. The token is a password for your bot. Never put it in code or in git.
 3. If the bot needs a privileged intent (`MessageContent`, `GuildMembers` or `GuildPresences`), switch it on for the bot there. See [Client and intents](client-and-intents.md).
-4. Add the bot to a test server with the invite link from the bot's settings. After login, `client.generateInvite()` gives the same kind of link.
+4. Add the bot to a test server with the invite link from the bot's settings. After login, `client.generateInvite()` gives the same kind of link (`https://zrzur.com/bot/<bot id>`).
+
+Who can add the bot:
+
+- The person who adds it needs Manage Server in that server.
+- A private bot can only be added by its owner.
+- The bot gets the default permissions its owner set, through a role of its own. The person adding it can only give permissions they hold themselves, and only if they have Manage Roles. Permissions they can't give are left out.
+- A bot that is not verified can be in at most 100 servers. To grow past that, apply for verification in the Developer Portal.
 
 Put the token in an environment variable:
 
