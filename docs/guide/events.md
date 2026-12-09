@@ -28,15 +28,21 @@ the event with structures (`Message`, `GuildMember`, …).
 | `ShardResume` | `shardResume` | `0, 0` | `Resumed` |
 | `ShardDisconnect` | `shardDisconnect` | `{ code, reason }, 0` | the connection closed |
 | `ShardReconnecting` | `shardReconnecting` | `0` | the gateway starts to reconnect |
+| `ShardError` | `shardError` | `error, 0` | the gateway reported an error (not a refused intent) |
+| `Invalidated` | `invalidated` | (none) | the gateway gave up for good after the bot was ready |
+| `GuildAvailable` | `guildAvailable` | `guild` | every cached server, after a new `Ready` that was not a resume |
 | `Raw` | `raw` | `packet` | every packet, as sent |
 | `Error` | `error` | `error` | an error in a listener or handler (see [Errors](#errors)) |
+| `Warn` | `warn` | `message` | the SDK met an option Zrzur does not have (see [unsupported options](#events-zrzur-never-sends)) |
+| `Debug` | `debug` | `message` | the gateway's state changed (`[gateway] Connected`, …) |
 | `InteractionCreate` | `interactionCreate` | `interaction` | `InteractionCreate` (also over HTTP) |
 | `MessageCreate` | `messageCreate` | `message` | `Message` |
-| `MessageUpdate` | `messageUpdate` | `oldMessage, newMessage` | `MessageUpdate`, `MessageAppend` |
+| `MessageUpdate` | `messageUpdate` | `oldMessage, newMessage` | `MessageUpdate`, `MessageAppend`, `MessagePollEnd` |
 | `MessageDelete` | `messageDelete` | `message` | `MessageDelete` |
 | `MessageBulkDelete` | `messageDeleteBulk` | `messages` (Collection), `channel` | `BulkMessageDelete` |
 | `MessageReactionAdd` | `messageReactionAdd` | `reaction, user, { type: 0, burst: false }` | `MessageReact` |
 | `MessageReactionRemove` | `messageReactionRemove` | `reaction, user, { type: 0, burst: false }` | `MessageUnreact` |
+| `MessageReactionRemoveAll` | `messageReactionRemoveAll` | `message, reactions` | `MessageUpdate` that empties the reactions |
 | `MessageReactionRemoveEmoji` | `messageReactionRemoveEmoji` | `reaction` | `MessageRemoveReaction` |
 | `MessagePollVoteAdd` | `messagePollVoteAdd` | `answer, null` | `MessagePollVoteAdd` |
 | `MessagePollVoteRemove` | `messagePollVoteRemove` | `answer, null` | `MessagePollVoteRemove` |
@@ -61,7 +67,7 @@ the event with structures (`Message`, `GuildMember`, …).
 | `GuildEmojiUpdate` | `emojiUpdate` | `oldEmoji, newEmoji` | `EmojiUpdate` |
 | `GuildEmojiDelete` | `emojiDelete` | `emoji` | `EmojiDelete` |
 | `UserUpdate` | `userUpdate` | `oldUser, newUser` | `UserUpdate` that changes the name, avatar, discriminator or flags |
-| `PresenceUpdate` | `presenceUpdate` | `oldPresence, newPresence` | `UserUpdate` that changes status or online, `UserPresence` |
+| `PresenceUpdate` | `presenceUpdate` | `oldPresence, newPresence` | `UserUpdate` that changes status or online |
 | `VoiceStateUpdate` | `voiceStateUpdate` | `oldState, newState` | `VoiceChannelJoin`, `VoiceChannelLeave`, `VoiceChannelMove`, `UserVoiceStateUpdate` |
 | `WebhooksUpdate` | `webhooksUpdate` | `channel` | `WebhookCreate`, `WebhookUpdate`, `WebhookDelete` |
 | `GuildScheduledEventCreate` | `guildScheduledEventCreate` | `event` (API JSON) | `ServerEventCreate` |
@@ -78,10 +84,8 @@ Notes:
 - `messagePollVoteAdd` gives `{ id, poll, message, voteCount }` and `null` for the user: Zrzur's poll events are anonymous.
 - `typing` is a `Typing` object with `channel`, `user`, `guild`, `member`, `startedAt` and `inGuild()`.
 - Pins arrive as `messageUpdate` (`newMessage.pinned`).
-
-`Events` also lists `Warn`, `Debug`, `ShardError`, `Invalidated`,
-`GuildAvailable` and `MessageReactionRemoveAll`. You can listen to them,
-but the client never emits them today.
+- When a poll closes (early or at its end time), `messageUpdate` carries the final counts and `poll.ended`.
+- `messageReactionRemoveAll` fires when a `MessageUpdate` clears every reaction of a cached message.
 
 ### Zrzur only: `start`
 
@@ -126,7 +130,49 @@ client.on("ServerMemberJoin", (packet) => console.log(packet.user, "joined", pac
 ```
 
 The client also emits two packets of its own: `DisallowedIntents` (a
-privileged intent was refused) and `Disconnected`.
+privileged intent was refused) and `Disconnected`. These two never reach
+`raw`.
+
+### Packets without a client event
+
+Some packets have no event with structures. Listen to them by their packet
+name, or read them in `raw`. The packet is the gateway's JSON.
+
+| Packet | What it says | Intent needed |
+|---|---|---|
+| `TournamentUpdate` | A tournament of a server the bot is in is new or changed (drafts are not sent). The packet is the tournament. | none |
+| `TournamentDelete` | `{ id, server }`: a tournament is gone. | none |
+| `TournamentParticipantUpdate` | `{ server, participant }`: an entry is new or changed. Registration answers and invitations are left out. | none |
+| `TournamentMatchUpdate` | `{ server, match }`: a match is new or changed. The sides' reports are left out. | none |
+| `TournamentCommentaryClosing` | `{ id, server, closes_at }`: the commentary room closes soon (sent ten minutes before). | none |
+| `ServerEventCounts` | `{ id, server, channel?, counts }`: the answer counts of a scheduled event changed. It does not say who answered. | none |
+| `ServerEventInterest` | `{ id, server, channel?, user, interested, count }`: the older form of `ServerEventCounts`. `user` is empty. | none |
+| `SoundboardSoundCreate`, `SoundboardSoundUpdate`, `SoundboardSoundDelete` | A server's soundboard changed. | none |
+| `ApplicationCommandsUpdate` | `{ application_id, server_id }`: an app changed its commands for a server. | none |
+| `ChannelStopTyping` | `{ id, user }`: someone stopped typing. | `GuildMessages` or `DirectMessages` |
+| `ChannelGroupJoin`, `ChannelGroupLeave` | Someone joined or left a group DM the bot is in. | none |
+| `StageUpdate` | `{ id, data }`: a stage's topic, speakers or raised hands changed. | `GuildVoiceStates` |
+| `VoiceCaptureUpdate` | `{ id, data }`: clips or a recording in a voice room changed. | `GuildVoiceStates` |
+| `SoundboardPlay` | `{ channel_id, sound_id, user }`: someone played a sound in voice. | `GuildVoiceStates` |
+| `VoiceCallUpdate`, `VoiceRingEnd` | A DM or group call started, ended or stopped ringing someone. | `GuildVoiceStates` |
+| `Error` | `{ data }`: the gateway refused something. See [Gateway and production](gateway-and-production.md#close-codes-and-errors). | none |
+
+```js
+client.on(Events.Raw, (/** @type {any} */ packet) => {
+  if (packet.type === "TournamentMatchUpdate") {
+    console.log(`Match ${packet.match._id} in server ${packet.server} changed`);
+  }
+});
+```
+
+The SDK's packet types (version 2.2.0) do not list the `Tournament*`
+packets yet. In JavaScript, `client.on("TournamentMatchUpdate", …)` also
+works. In TypeScript, read them in `raw` as above.
+
+Teams are for people only. A bot can't be in a team, so it never gets the
+`Team*` packets. Tournament and scheduled event announcements in channels
+arrive as normal `messageCreate` messages with a `system` field (see
+[Messages and embeds](messages-and-embeds.md)).
 
 The 2.1.0 helpers are still there too:
 
@@ -169,7 +215,7 @@ to the same place. A collector `filter` that throws emits the collector's
 ## Zrzur specifics
 
 - No invite, unban, pin, audit-log, automod, sticker, stage, thread-member or entitlement events. See the table above.
-- `warn`, `debug`, `shardError`, `invalidated`, `guildAvailable` and `messageReactionRemoveAll` are never emitted.
+- Tournament, soundboard, stage and some voice packets have no client event. Listen to their packet names (see [Packets without a client event](#packets-without-a-client-event)).
 - Poll vote events have no user.
 - `shardResume` always reports `0` replayed events.
 - Scheduled event events pass the API's JSON, not a structure. The update event has no old value.

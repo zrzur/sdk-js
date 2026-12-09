@@ -2,7 +2,11 @@
 
 All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [semantic versioning](https://semver.org/). Release notes are also on [GitHub Releases](https://github.com/zrzur/sdk-js/releases) and the package on [npm](https://www.npmjs.com/package/@zrzur/sdk).
 
-## [Unreleased]
+## [2.3.0] - 2026-12-09
+
+### Changed
+
+- The bot guide is checked against the server's code: wrong limits, return values and permission rules are fixed. New pages: [Server features](docs/guide/server-features.md) (scheduled events, tournaments, teams, tickets) and the [API reference index](docs/guide/api-reference.md) (every route a bot can call, with its permission). The guide now also covers close codes, rate limit buckets, system messages, poll and component limits, and the routes that refuse bots.
 
 ### Fixed
 
@@ -10,7 +14,17 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ### Security
 
+- `redact()` also hides the code in account links (`/auth/account/verify/…`, `/auth/account/change-request/…`) in `ApiError`, its message and the paths given to hooks.
 - `soundLibraryPreviewUrl` and `proxiedImageURL` trim trailing slashes without a slow regular expression, and the Python example refuses TLS older than 1.2. ([#38](https://github.com/zrzur/sdk-js/pull/38))
+
+### The room's chat beside a voice room (2026-12-06)
+
+- `channel.voice.chat`: the text channel linked as a voice room's chat (proposal 0004); none means the room's own messages. `VoiceInformation.chat` and `DataEditVoiceInformation.chat` in the API types (an empty text clears the link).
+
+### Create polls permission, events list (2026-12-06)
+
+- `Permission.CreatePolls` (bit 50), in `DEFAULT_PERMISSION`: starting a poll needs it on servers that run the matching backend. The bot client maps `SendPolls` and `CreatePolls` to it; `SendPolls` no longer throws as unsupported.
+- `serverEvents.fetchForServer` no longer drops an event that arrived over the connection while the list was loading.
 
 ## [2.2.0] - 2026-11-30
 
@@ -232,7 +246,7 @@ First release as `@zrzur/sdk`, the client library for the Zrzur API. It continue
 - Ownership transfer with an MFA ticket: `Server.transferOwnership(userId, ticket)`.
 - Category permissions: `Server.setCategoryPermissions()`, `Channel.permissionsSynced`, `Channel.syncedCategory`, `Channel.syncPermissions()`; the permission calculator uses the category's overrides for synced channels.
 
-[Unreleased]: https://github.com/zrzur/sdk-js/commits/main
+[2.3.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.3.0
 [2.2.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.2.0
 [2.1.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.1.0
 [2.0.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.0.0

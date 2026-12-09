@@ -33587,6 +33587,11 @@
             "type": "string",
             "maxLength": 32,
             "nullable": true
+          },
+          "chat": {
+            "description": "The room's chat: the id of a linked text channel of the same server; none means the room's own messages",
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -35710,6 +35715,11 @@
             "description": "Room maker: how its rooms are named, `{name}` stands for the member; an empty text goes back to the member's name alone",
             "type": "string",
             "maxLength": 32,
+            "nullable": true
+          },
+          "chat": {
+            "description": "Link the room's chat to a text channel of the same server (its id); an empty text goes back to the room's own messages",
+            "type": "string",
             "nullable": true
           }
         }

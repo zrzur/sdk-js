@@ -46,8 +46,13 @@ const client = new Client({
 - Only the first activity is used.
 - `url` (streaming) is ignored.
 - `activities: []` removes the status text.
+- The status text is at most 128 characters.
 
-`setPresence` resolves with the bot's new `Presence`.
+`setPresence` resolves with the bot's new `Presence`. It sends
+`PATCH /users/@me` with `status: { text, presence }`.
+
+Bots can't set a rich activity (a game with details and pictures). The
+gateway refuses `SetActivity` from a bot with `IsBot`.
 
 ### The 2.1.0 short form
 
@@ -88,12 +93,18 @@ presence.zrzurPresence; // Zrzur only: "Online", "Idle", "Focus", "Busy", "Invis
 | Invisible | `offline` |
 
 The status text appears as one activity of type `Custom`, with the text in
-`state`.
+`state` and the status emoji in `emoji`.
+
+People can also share what they play or do (rich activities). The SDK does
+not turn these into `presence.activities`. Read them from the API's user
+object: `user.raw.activities` is a list of `{ source, type, name, details,
+state, started_at, ends_at, … }`. It is empty when the person is offline,
+hides their activity, or the bot lacks `GuildPresences`.
 
 ### Presence updates
 
 ```js
-import { Events, GatewayIntentBits } from "@zrzur/sdk/bot";
+import { Client, Events, GatewayIntentBits } from "@zrzur/sdk/bot";
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildPresences],
@@ -105,11 +116,12 @@ client.on(Events.PresenceUpdate, (oldPresence, newPresence) => {
 ```
 
 `GuildPresences` is privileged. Switch it on in the Developer Portal.
-Without it, users look offline.
+Without it, users look offline, with no status text and no activities. This
+holds for gateway events and for users read over REST.
 
 ## Zrzur specifics
 
-- No activity types, URLs, timestamps, assets or buttons for bots. The status text is all others see.
+- No activity types, URLs, timestamps, assets or buttons for bots. The status text is all others see. Rich activities are for people only.
 - `offline` and `invisible` are both Zrzur's Invisible.
 - Zrzur has Focus and Busy; both read as `dnd`.
 - Presence is per user, not per server or per device (`clientStatus` does not exist).

@@ -143,6 +143,8 @@ test("every permission name maps to the Zrzur bit of the same action", () => {
     SendMessagesInThreads: "SendMessageInThreads",
     ModerateMembers: "TimeoutMembers",
     UseSoundboard: "UseSoundboard",
+    SendPolls: "CreatePolls",
+    CreatePolls: "CreatePolls",
     BypassSlowmode: "BypassSlowmode",
     ManagePermissions: "ManagePermissions",
     AssignRoles: "AssignRoles",

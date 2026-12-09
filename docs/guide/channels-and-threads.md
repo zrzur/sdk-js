@@ -36,11 +36,15 @@ On Zrzur, a category is part of the server, not a channel. The SDK shows
 each one as a `CategoryChannel` so `channel.parent` works.
 
 ```js
-const category = channel.parent; // CategoryChannel or null
-category.children.cache; // its channels
-await category.children.create({ name: "announcements" });
-await category.setName("Info");
-await category.delete(); // its channels stay, outside any category
+import { CategoryChannel } from "@zrzur/sdk/bot";
+
+const category = channel.parent; // CategoryChannel, or the parent of a thread, or null
+if (category instanceof CategoryChannel) {
+  category.children.cache; // its channels
+  await category.children.create({ name: "announcements" });
+  await category.setName("Info");
+  await category.delete(); // its channels stay, outside any category
+}
 ```
 
 - `guild.channels.cache` holds the categories next to the channels.
@@ -71,6 +75,11 @@ const info = await guild.channels.create({ name: "Info", type: ChannelType.Guild
 `GuildCategory`. Other types throw. A category whose title already exists
 (in any case) is reused, not created twice.
 
+- Creating a channel needs Manage Channel (`ManageChannels`).
+- A name is 1 to 32 characters. A topic is up to 1024 characters.
+- A server can have 200 channels.
+- Slowmode (`rateLimitPerUser`) is 0 to 21600 seconds (6 hours).
+
 `rateLimitPerUser` and `permissionOverwrites` are set with more requests
 right after the channel is created.
 
@@ -96,15 +105,46 @@ post.
 
 ```js
 const voice = guild.channels.cache.get(voiceId);
-voice.members; // members in the channel now
-voice.userLimit; // 0 means no limit
-await voice.setUserLimit(10);
-voice.joinable; voice.speakable; // can the bot connect and speak
-await voice.send("Voice chat message"); // voice channels have a chat
+if (voice?.isVoiceBased()) {
+  voice.members; // members in the channel now
+  voice.userLimit; // 0 means no limit
+  await voice.setUserLimit(10);
+  voice.joinable; voice.speakable; // can the bot connect and speak
+  await voice.send("Voice chat message"); // voice channels have a chat
+}
 ```
 
 `bitrate` is always `0` and `rtcRegion` is always `null`. Zrzur voice uses
 LiveKit. See [Gateway and production](gateway-and-production.md#voice).
+
+### Stages, room makers and rooms
+
+A voice channel can be more than a call. The API shows this in the
+channel's `voice` object (`channel.raw.voice`). SDK 2.2.0 has no
+properties for it.
+
+| `voice` field | What it means |
+|---|---|
+| `max_users` | Most people in the call at once. |
+| `stage` | A stage: speakers talk, everyone else listens and can raise a hand. |
+| `maker` | A room maker: a member who asks gets a voice room of their own next to it. |
+| `room_name` | A room maker's name for its rooms. `{name}` stands for the member. Up to 32 characters. |
+| `temporary` | A temporary room: the id of the member it was made for. It is removed when the last person leaves. |
+| `locked`, `hidden` | A temporary room that only the people let in can join, or see. |
+| `chat` | The id of a text channel whose messages show beside the call. None: the room's own messages. |
+
+Change them with `PATCH /channels/{id}` and a `voice` object. This needs
+Manage Channel. A channel becomes a stage (or a plain voice channel again)
+only while nobody is in the call.
+
+```js
+await rest.patch(Routes.channel(voiceId), { body: { voice: { stage: true } } });
+```
+
+Bots can't make a room (`POST /channels/{id}/rooms`), and a room can't be
+handed to a bot. A bot can read the stage (`GET /channels/{id}/stage`).
+See [Gateway and production](gateway-and-production.md#voice) for joining a
+call.
 
 ## Forums
 
@@ -123,15 +163,19 @@ const post = await forum.threads.create({
 A forum post needs text. A forum has no `send`: post with
 `threads.create`.
 
+- A forum has up to 20 tags. A tag name is 1 to 20 characters.
+- A post carries up to 5 tags, all from the forum. If the forum requires a tag, a post needs at least one.
+- Starting a post needs Send Messages and Create Forum Posts.
+
 ## Threads
 
 ```js
 // from a message
-const thread = await message.startThread({ name: "Discussion" });
+await message.startThread({ name: "Discussion" });
 
 // in a text channel, from a message or with a first message
 const t1 = await channel.threads.create({ name: "Plans", startMessage: messageId });
-const t2 = await channel.threads.create({ name: "Ideas", message: { content: "Post ideas here" } });
+const thread = await channel.threads.create({ name: "Ideas", message: { content: "Post ideas here" } });
 
 await thread.send("Hello thread");
 await thread.setName("Renamed");
@@ -152,10 +196,31 @@ const all = await guild.channels.fetchActiveThreads();
 | `archived`, `locked`, `appliedTags`, `messageCount` | |
 | `autoArchiveDuration` | Always `null`. |
 
+- Threads live in text channels and forums. Not in voice channels, and not in other threads.
+- A thread name is 1 to 100 characters. A first message is 1 to 2000 characters.
+- Starting a thread needs Send Messages and Create Threads (`CreatePublicThreads`). From a message it also needs Read Message History. A message can start one thread only.
+- Writing in a thread needs Send Message in Threads (`SendMessagesInThreads`).
+- A server can switch threads or forums off. Then starting one fails with `ThreadsDisabled` or `ForumsDisabled`.
 - Threads use their parent channel's permissions.
-- Renaming, archiving and locking someone else's thread needs Manage Messages.
+- The thread's owner may rename, archive, reopen and tag it. For someone else's thread this needs Manage Messages. Locking (only moderators write) and reopening a locked thread always need Manage Messages.
+- The API lists 50 threads per page (`limit` up to 100). `fetchActive()` returns the first page only.
 - `thread.join()` and `thread.leave()` do nothing: everyone who can see the parent is in the thread.
 - `thread.edit()` changes `name`, `archived`, `locked` and `appliedTags` only. On a thread, `setTopic`, `setNSFW` and `setRateLimitPerUser` change nothing today.
+
+## Invites
+
+```js
+const invite = await channel.createInvite({ maxAge: 86400, maxUses: 10 });
+console.log(invite.url); // https://zrzur.com/invite/<code>
+const all = await guild.invites.fetch(); // every invite of the server
+await guild.invites.delete(invite.code);
+```
+
+- Creating an invite needs Invite Others (`CreateInstantInvite`). Bots may create invites.
+- `maxAge` is in seconds. Left out, the invite lasts 7 days. `0` keeps it until it is deleted. At most 30 days.
+- `maxUses` is 1 to 100.
+- Listing the server's invites needs Manage Server.
+- A bot can't join a server through an invite. A person adds the bot.
 
 ## Direct messages
 
@@ -169,9 +234,12 @@ dm.recipient; // the user
 user.dmChannel; // the cached DM channel, or null
 ```
 
-A bot can message a user only when it shares a server with them and their
-privacy settings allow it. Otherwise the send fails with an `ApiError`
-whose code is `RESTJSONErrorCodes.CannotSendMessagesToThisUser`
+A bot can start a conversation only when it shares a server or group with
+the user and their privacy settings allow direct messages (from everyone,
+or from people they share a server with). A bot can always answer someone
+who wrote to it first, unless one of them blocked the other. Otherwise the
+send fails with an `ApiError` whose code is
+`RESTJSONErrorCodes.CannotSendMessagesToThisUser`
 (`DirectMessagesRestricted`).
 
 2.1.0 short forms: `client.users.openDM(userId)` and
@@ -180,10 +248,11 @@ whose code is `RESTJSONErrorCodes.CannotSendMessagesToThisUser`
 ## Zrzur specifics
 
 - Categories are part of the server, not channels. They have no member overrides. Deleting one keeps its channels.
-- Only text, voice and forum channels and categories. No announcement-following, stage or media channels.
+- Only text, voice and forum channels and categories. A stage, a room maker and a temporary room are voice channels with settings in `voice`. No announcement-following or media channels.
 - Channel positions are read only.
 - No private threads: `threads.create({ type: 12 })` (the private thread type) throws.
 - Threads don't archive on their own. `autoArchiveDuration` is accepted, warns once and does nothing.
 - Threads have no member list.
 - Voice has no bitrate or region.
-- DMs need a shared server and the user's permission.
+- A bot starts a DM only with a shared server or group and the user's permission. It can always answer someone who wrote first.
+- Bots can't create groups, add or remove group members, make voice rooms, forward messages or mark channels as read. Search works for pinned messages only.

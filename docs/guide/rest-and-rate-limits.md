@@ -44,7 +44,7 @@ await rest.delete(Routes.guildMember(serverId, userId), { reason: "Spam" });
 | `files` | `[{ name, data, contentType? }]`. Uploaded to the file server first; their ids are added to the body's `attachments`. `data` is a `Blob`, `ArrayBuffer`, `Uint8Array` or string. |
 | `query` | A `URLSearchParams`. |
 | `reason` | Written to the audit log (`X-Audit-Log-Reason`). On a ban it is also the ban's reason. |
-| `headers` | Extra headers. |
+| `headers` | Extra headers, such as `Idempotency-Key` (the same key twice sends one message). |
 | `auth` | `false` sends the request without the token. |
 | `signal` | An `AbortSignal`. |
 
@@ -146,6 +146,22 @@ try {
 | `retryAfter` | Milliseconds to wait, for a 429. |
 | `body`, `rawError` | The error body as the server sent it. Its fields are also on the error itself. |
 
+An error body is JSON: `{ "type": "MissingPermission", "permission": "ManageMessages", "location": "…" }`.
+`type` names the error. Some types carry fields: `permission`,
+`max`, `retry_after`, `error` (for `FailedValidation`).
+
+Common types and their HTTP status:
+
+| Status | Types |
+|---|---|
+| 400 | `FailedValidation`, `InvalidOperation`, `InvalidProperty`, `IsBot`, `TooManyAttachments`, `TooManyEmbeds`, `MasqueradeNameTaken`, `FeatureDisabled` |
+| 401 | `InvalidSession` (the token is wrong) |
+| 403 | `MissingPermission`, `DirectMessagesRestricted`, `Banned`, `AutoModBlocked` |
+| 404 | `NotFound`, `UnknownChannel`, `UnknownMessage`, `UnknownUser` |
+| 409 | `PollEnded` |
+| 422 | `EmptyMessage`, `PayloadTooLarge` (text too long), `FileTooLarge` |
+| 429 | a rate limit (no `type`), `InSlowmode`, `RateLimited` (webhook limits) |
+
 Zrzur's errors have names, not numbers. So each value of
 `RESTJSONErrorCodes` is a Zrzur type:
 
@@ -202,14 +218,63 @@ Other errors the SDK throws:
 
 ## Rate limits
 
-You don't handle rate limits yourself.
+You don't handle most rate limits yourself.
 
-- Zrzur counts requests in 10-second buckets per resource, with a global limit of 50 requests per second for bots. A busy channel does not slow down the others.
+### How Zrzur counts
+
+- A bot is counted by its id, from any address.
+- Each route belongs to a bucket. A bucket allows a number of requests in a 10-second window.
+- Many buckets count per resource: each channel and each server has its own. A busy channel does not slow down the others.
+- On top of that, a bot may make 50 requests a second across all routes (the global limit).
+
+Buckets a bot meets most (requests per 10 seconds):
+
+| Bucket | Routes | Limit | Counted per |
+|---|---|---|---|
+| `messaging` | `POST /channels/{id}/messages…` | 10 | channel |
+| `typing` | `POST /channels/{id}/typing` | 5 | channel |
+| `channels` | other `/channels/{id}/…` routes (edits, reactions, pins, deletes, permissions, threads) | 15 | channel |
+| `servers` | `/servers/{id}/…` (members, roles, bans, channels, settings) | 5 | server |
+| `member_list` | `GET /servers/{id}/members…` | 15 | server |
+| `server_events_read`, `server_events` | `GET`, other `/servers/{id}/events…` | 20, 10 | bot; server |
+| `tournaments_read`, `tournaments` | `GET`, other `/servers/{id}/tournaments…` | 30, 15 | bot; server |
+| `users` | `/users/…` | 20 | bot |
+| `bots` | `/bots/…` | 10 | bot |
+| `interaction_callbacks` | `/interactions/{id}/…` | 10 | interaction |
+| `interactions_autocomplete` | `/interactions/autocomplete…` | 30 | bot |
+| `webhook_send` | `POST /webhooks/{id}/{token}…` | 100 | caller |
+| `teams` | `/teams/…`, `/team-requests/…` | 30 | bot |
+| any other route | | 20 | bot |
+
+Every answer has these headers:
+
+| Header | Value |
+|---|---|
+| `X-RateLimit-Limit` | The bucket's limit. |
+| `X-RateLimit-Bucket` | An id for the bucket. |
+| `X-RateLimit-Remaining` | Requests left in this window. |
+| `X-RateLimit-Reset-After` | Milliseconds until the window resets. |
+| `X-RateLimit-Global` | `true` when the global limit was the one hit. |
+| `Retry-After` | On a 429: seconds to wait, rounded up. |
+
+A refused request gets 429 with the body `{ "retry_after": 1234, "global": false }`
+(milliseconds). This body has no `type`. A 429 with a `type`, such as
+`InSlowmode` or `RateLimited`, is a different refusal.
+
+Webhooks have limits of their own (see
+[Webhooks](reactions-emojis-webhooks.md#webhook-rate-limits)).
+
+Many 401 answers from one address block that address for ten minutes. A
+bot with a working token is never blocked this way, and its 403 answers do
+not count.
+
+### What the SDK does
+
 - The SDK reads `X-RateLimit-Remaining` and `X-RateLimit-Reset-After` on every answer. It waits before a request that would be refused.
 - A 429 is waited out and sent again, up to `retries` times (default 2), for waits up to 30 seconds.
 - After a global 429 every request pauses until the limit resets.
 - A longer limit throws an `ApiError` with `status` 429 and `retryAfter` in milliseconds.
-- A 429 with a type, such as `InSlowmode`, is a refusal. It throws at once.
+- A 429 with a type, such as `InSlowmode` or a webhook's `RateLimited`, is a refusal. It throws at once. For `RateLimited`, `error.retryAfter` is the wait in milliseconds. For `InSlowmode`, read `error.body.retry_after`: it is in seconds.
 - An interaction answer waits out a 429 only when it still lands in time.
 
 Listen to rate limits:
@@ -239,4 +304,5 @@ each 429 the server sends.
 - Error codes are strings (Zrzur types), not numbers. Several `RESTJSONErrorCodes` names map to `NotFound`.
 - There is no API version in paths.
 - `rateLimited` fires only on a real 429, not when the SDK waits ahead of time.
+- Many routes under `/servers/{id}` share one bucket of 5 requests per 10 seconds per server. Spread out bulk member or role changes.
 - `Routes` has helpers only for routes Zrzur has.

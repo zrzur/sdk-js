@@ -11,6 +11,10 @@ import { Client, GatewayIntentBits } from "@zrzur/sdk/bot";
 Each page ends with a "Zrzur specifics" section. It lists the options Zrzur
 does not have and the places where Zrzur works in its own way.
 
+Limits, permissions and errors in this guide come from the Zrzur server's
+code. Where the 2.2.0 SDK has no helper for something the server can do,
+the page shows the REST call or the raw gateway packet instead.
+
 ## Pages
 
 1. [Getting started](getting-started.md): create a bot, install the SDK, register commands and run a first bot.
@@ -27,8 +31,10 @@ does not have and the places where Zrzur works in its own way.
 12. [Reactions, emojis and webhooks](reactions-emojis-webhooks.md): reactions and their collectors, custom emojis, webhooks.
 13. [Presence](presence.md): the bot's status and the presence of users.
 14. [REST and rate limits](rest-and-rate-limits.md): `REST`, every `Routes` helper, errors, rate limits.
-15. [Gateway and production](gateway-and-production.md): resume, reconnect, shards, voice, running a bot safely.
-16. [Build a complete bot](complete-bot.md): a moderation and utility bot, step by step.
+15. [Gateway and production](gateway-and-production.md): resume, reconnect, close codes, shards, voice, running a bot safely.
+16. [Server features](server-features.md): scheduled events, tournaments, teams and tickets through REST and raw packets.
+17. [Build a complete bot](complete-bot.md): a moderation and utility bot, step by step.
+18. [API reference index](api-reference.md): every route a bot can call, with the permission it needs, and the routes that refuse bots.
 
 ## Words used in this guide
 

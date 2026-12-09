@@ -54,11 +54,11 @@ console.log(member.displayName, member.roles.cache.map((r) => r.name));
 
 | Method | Notes |
 |---|---|
-| `setNickname(nick, reason?)` | `null` or `""` removes it. |
-| `timeout(ms, reason?)` | Up to 28 days. `null` ends the timeout. |
-| `disableCommunicationUntil(date, reason?)` | The same, with an end date. |
-| `kick(reason?)` | |
-| `ban({ reason, deleteMessageSeconds })` | |
+| `setNickname(nick, reason?)` | 1 to 32 characters. `null` or `""` removes it. Others' nicknames need Manage Nicknames; the bot's own needs Change Nickname. |
+| `timeout(ms, reason?)` | Up to 28 days (the server's limit). `null` ends the timeout. |
+| `disableCommunicationUntil(date, reason?)` | The same, with an end date. The date must be in the future. |
+| `kick(reason?)` | Needs Kick Members. |
+| `ban({ reason, deleteMessageSeconds })` | Needs Ban Members. `reason`: up to 1024 characters. `deleteMessageSeconds`: 0 to 604800 (7 days). |
 | `edit({ nick, roles, mute, deaf, channel, communicationDisabledUntil, reason })` | |
 | `send(options)`, `createDM()` | A direct message. |
 | `fetch()` | Reloads the member. |
@@ -83,7 +83,9 @@ await member.roles.set([roleA]);
 
 `add`, `remove` and `set` send the member's whole new role list. The bot
 needs `AssignRoles` (`ManageRoles` is not enough), and the member must rank below the
-bot.
+bot. Each role it adds must also rank below the bot's highest role. A bot's
+own role (see [Managed roles](#managed-roles)) can't be given or taken by
+hand.
 
 ### Can the bot act on a member?
 
@@ -99,6 +101,10 @@ Zrzur decides by rank:
 A member without roles has the lowest rank. So does the bot if it has no
 role: then it can't manage anyone.
 
+The server checks the same rules. Nobody but the owner can edit the owner.
+A bot can't time itself out, and a timeout does not hold an administrator,
+so the server refuses it.
+
 ### Voice state
 
 ```js
@@ -113,9 +119,19 @@ await state.setDeaf(true);
 await state.setChannel(otherVoiceChannel);
 ```
 
-Or with `member.edit({ mute, deaf, channel })`. Bots can't disconnect
-members from voice: `state.disconnect()` and `edit({ channel: null })`
-throw. Move them instead.
+Or with `member.edit({ mute, deaf, channel })`. Server mute needs Mute
+Members, deafen needs Deafen Members. Moving needs Move Members in the
+channel the member is in, and Connect in the target channel.
+
+In SDK 2.2.0, `state.disconnect()` and `edit({ channel: null })` throw.
+The API can disconnect a member: send `remove: ["VoiceChannel"]` with
+`REST`. It needs Move Members in the member's channel.
+
+```js
+await rest.patch(Routes.guildMember(serverId, userId), {
+  body: { remove: ["VoiceChannel"] },
+});
+```
 
 ## Fetching members
 
@@ -150,7 +166,7 @@ const role = guild.roles.cache.find((r) => r.name === "Moderator");
 | `permissions`, `deniedPermissions` | What it allows and denies server-wide. |
 | `members` | Cached members with the role. |
 | `editable` | Whether the bot can change it. |
-| `managed` | Always `false`. |
+| `managed` | Always `false` in SDK 2.2.0. Read `role.raw.owner` instead (see below). |
 | `mentionable` | Always `true`. |
 
 | Method | Notes |
@@ -184,7 +200,28 @@ guild.roles.comparePositions(roleA, roleB);
 ```
 
 `create` makes the role, then sets color, hoist, permissions and position
-with more requests. A server can have 200 roles.
+with more requests. A new role starts at the bottom. A server can have 200
+roles. Creating, editing, reordering and deleting roles needs Manage Role
+(`ManageRoles`). To edit, move or delete a role, it must rank below the
+bot's highest role.
+Setting a role's permissions needs Manage Permissions.
+
+### Managed roles
+
+When someone adds a bot to a server with permissions, the server gives the
+bot a role of its own. The role is named after the bot and holds those
+permissions. The API marks it with `owner`: the bot's id.
+
+- Nobody can give, take away or delete a managed role by hand.
+- It is deleted when the bot is kicked, banned or removed from the server's apps.
+- If the bot is added with no permissions, it gets no role.
+
+SDK 2.2.0 does not show this: `role.managed` is `false` and
+`guild.roles.botRoleFor()` returns `null`. Read the API field:
+
+```js
+const myRole = guild.roles.cache.find((r) => r.raw.owner === client.user.id);
+```
 
 ## Bans
 
@@ -194,17 +231,26 @@ await guild.bans.create(userId, { reason: "Spam" }); // the same
 await guild.members.unban(userId, "Appeal accepted");
 await guild.bans.remove(userId);
 
-const bans = await guild.bans.fetch(); // Collection of GuildBan
-const ban = await guild.bans.fetch(userId); // throws if not banned
-console.log(ban.user.tag, ban.reason);
+await guild.bans.fetch(); // fills guild.bans.cache: GuildBan by user id
+const ban = guild.bans.cache.get(userId); // undefined if not banned
+if (ban) console.log(ban.user.tag, ban.reason);
 ```
 
-Zrzur keeps the reason with the ban and in the audit log.
+`guild.bans.fetch(userId)` returns one `GuildBan` and throws if the user is
+not banned.
+
+- Banning, unbanning and listing bans need Ban Members.
+- You can ban someone who is not a member, for example a spammer who already left.
+- `deleteMessageSeconds` (0 to 604800, 7 days) deletes their messages from that time in every channel of the server, member or not.
+- A banned member in a voice call is removed from it.
+- `reason` is up to 1024 characters. Zrzur keeps it with the ban and in the audit log.
+- Nobody can ban the server owner or themselves. A member must rank below the bot.
 
 ## Moderation and audit-log reasons
 
 Every moderation method takes a `reason`. The SDK sends it as the
-`X-Audit-Log-Reason` header, so it shows in the server's audit log.
+`X-Audit-Log-Reason` header, so it shows in the server's audit log. The
+header may hold up to 512 characters, in any language: the SDK encodes it.
 
 ```js
 await member.timeout(10 * 60 * 1000, "Spam"); // 10 minutes
@@ -238,8 +284,8 @@ await client.members.canManage(serverId, userId); // owner or Manage Server
 - Roles can deny permissions server-wide.
 - Giving roles needs `AssignRoles`.
 - Role colors may be gradients (`role.colour`); `role.color` is then `0`.
-- `role.managed` is always `false`. There is no bot role: `guild.roles.botRoleFor()` returns `null`.
-- Bots can't disconnect members from voice.
+- A bot added with permissions gets a managed role of its own (API field `owner`). SDK 2.2.0 does not show it: `role.managed` is `false` and `guild.roles.botRoleFor()` returns `null`.
+- The SDK's voice `disconnect()` throws. The API disconnects with `remove: ["VoiceChannel"]` (Move Members).
 - `memberCount` is approximate.
 - `member.pending` is always `false`. `guild.preferredLocale` is always `"en-US"`: Zrzur servers have no language.
 - There is no unban event.
