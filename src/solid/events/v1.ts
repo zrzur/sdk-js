@@ -441,6 +441,10 @@ export async function handleEvent(
               case "RequestFor":
                 changes["requestFor"] = undefined;
                 break;
+              // it left the Spam folder
+              case "RequestSpam":
+                changes["requestSpam"] = false;
+                break;
             }
           }
         }
