@@ -742,8 +742,8 @@
     },
     {
       "path": "src/solid/classes/Server.ts",
-      "sha256": "b88f27056e7ffc27fbc1581745c00f403b1df09368f88b69f6a28f86004e2cba",
-      "bytes": 45285,
+      "sha256": "d41b5e2e7ba92945bd046de1964de41fa14030d52a3403827666a1dda2ec3ef5",
+      "bytes": 45592,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -934,8 +934,8 @@
     },
     {
       "path": "src/solid/hydration/server.ts",
-      "sha256": "e235580c8e79f6070f0a3d91f01722ee6cc024d4f699619cf1d2e539b8bec720",
-      "bytes": 12136,
+      "sha256": "4f036689530432d76938e8fc735226fda32b4c94b9bcbe9b441b0521999cc026",
+      "bytes": 12380,
       "category": "product-source-or-build-manifest"
     },
     {
