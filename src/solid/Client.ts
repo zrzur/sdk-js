@@ -20,6 +20,7 @@ import {
 import type {
   DataActivity,
   DesignEvent,
+  E2eeEvent,
   ProtocolV1,
   VoiceEvent,
 } from "../core/protocol.js";
@@ -58,6 +59,7 @@ import type { HydratedMessage } from "./hydration/message.js";
 import type { HydratedServer } from "./hydration/server.js";
 import type { HydratedServerMember } from "./hydration/serverMember.js";
 import type { HydratedUser } from "./hydration/user.js";
+import type { MessageCodec } from "./lib/e2ee.js";
 import { proxiedImageURL } from "./lib/proxy.js";
 import { type ProxyTicket, ProxyTicketKeeper } from "./lib/proxyTicket.js";
 
@@ -139,6 +141,10 @@ export type Events = {
   voiceEvent: [event: VoiceEvent];
   /** The public Designs gallery changed */
   designEvent: [event: DesignEvent];
+  /** End-to-end encryption: a commit or a Welcome for the app's codec */
+  e2eeEvent: [event: E2eeEvent];
+  /** An encrypted message's text was filled in (or could not be) */
+  messageDecrypted: [message: Message];
   userMoveVoiceChannel: [
     move: { node: string; from: string; to: string; token: string },
   ];
@@ -231,6 +237,11 @@ export class Client extends AsyncEventEmitter<Events> {
 
   readonly api: API;
   readonly options: ClientOptions;
+  /**
+   * End-to-end encryption of direct messages and groups, set by the app
+   * once its keys are unlocked (Zrzur, proposal 0023)
+   */
+  messageCodec: MessageCodec | undefined;
   readonly events: Gateway;
 
   readonly configuration: RevoltConfig | undefined;

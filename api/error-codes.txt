@@ -158,3 +158,5 @@ VanityTaken
 VanityUnavailable
 VerificationRequired
 VosoUnavailable
+E2eeConflict
+E2eeRequired

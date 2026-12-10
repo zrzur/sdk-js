@@ -9,6 +9,7 @@ export type {
   Session as PrivateSession,
 } from "./Client.js";
 export * from "./collections/index.js";
+export type { E2eeState, MessageCodec } from "./lib/e2ee.js";
 export { BotFlags } from "./hydration/bot.js";
 export type {
   ForumInformation,

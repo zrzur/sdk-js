@@ -441,7 +441,8 @@ export type ServerMessage =
       user?: User | null;
     }
   | VoiceEvent
-  | DesignEvent;
+  | DesignEvent
+  | E2eeEvent;
 
 /**
  * Changes to the public Designs gallery (decorations, nameplates, effects,
@@ -477,6 +478,26 @@ export type StageChange = {
   /** The stage ended: topic, speakers and hands are gone */
   ended?: boolean;
 };
+
+/**
+ * End-to-end encryption events (Zrzur, proposal 0023; the client hands them
+ * on as `e2eeEvent`). Every byte field is base64 the server cannot read.
+ */
+export type E2eeEvent =
+  | {
+      /** A chat's MLS group moved from `epoch` to the next */
+      type: "E2eeCommit";
+      channel: string;
+      epoch: number;
+      device: string;
+      data: string;
+    }
+  | {
+      /** A Welcome waits for one of this account's sessions */
+      type: "E2eeWelcome";
+      channel: string;
+      device: string;
+    };
 
 /**
  * Stage and soundboard events (the client hands them on as `voiceEvent`)

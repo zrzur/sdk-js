@@ -5,6 +5,7 @@ import { ReactiveSet } from "@solid-primitives/set";
 
 import type {
   DesignEvent,
+  E2eeEvent,
   ServerMessage,
   VoiceEvent,
 } from "../../core/protocol.js";
@@ -234,6 +235,15 @@ export async function handleEvent(
           // only real edits carry `edited`; a bot updating its message from a
           // button or menu does not
         });
+
+        // an edit of an encrypted message: the new ciphertext is read again
+        if (event.data.e2ee) {
+          client.messages.updateUnderlyingObject(event.id, {
+            content: undefined,
+            e2eeState: "pending",
+          });
+          client.messageCodec?.decode(message);
+        }
 
         client.emit("messageUpdate", message, previousMessage);
       }
@@ -1084,6 +1094,9 @@ export async function handleEvent(
       // the Designs gallery keeps its own list
       else if (event.type.startsWith("CommunityItem"))
         client.emit("designEvent", event as DesignEvent);
+      // end-to-end encryption: the app's codec follows the chat's group
+      else if (event.type === "E2eeCommit" || event.type === "E2eeWelcome")
+        client.emit("e2eeEvent", event as E2eeEvent);
   }
 }
 

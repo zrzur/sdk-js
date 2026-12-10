@@ -7298,6 +7298,238 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/channels/{target}/e2ee/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Commit
+         * @description Move a chat's MLS group from `epoch` to the next. Accepted only when `epoch` is the group's current epoch: of two commits for one epoch, exactly one is accepted and the other gets `E2eeConflict` (catch up with the commits and try again).
+         *
+         *     The commit goes to the chat as `E2eeCommit`; each Welcome waits for its device, which is told with `E2eeWelcome`. Only devices of the chat's people can be welcomed.
+         */
+        post: operations["super_e2ee_groups_send_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channels/{target}/e2ee/commits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Commits
+         * @description The chat group's current epoch and the commits from epoch `from` on (oldest first, at most 100): what a device at `from` needs to catch up.
+         */
+        get: operations["super_e2ee_groups_fetch_commits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channels/{target}/e2ee/group_info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Group Info
+         * @description A chat group's epoch and its latest signed GroupInfo: a new session of someone in the chat joins by itself from it (an external commit, sent with Send Commit at that epoch).
+         */
+        get: operations["super_e2ee_groups_fetch_group_info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Encryption Bundle
+         * @description The wraps of your account's bundle key: one per passkey and one for the recovery words. The server cannot open any of them.
+         */
+        get: operations["bundle_fetch_bundle"];
+        /**
+         * Save Encryption Bundle
+         * @description Set the wraps of your account's bundle key, replacing all before.
+         *
+         *     The first save needs only the session. Changing wraps that exist needs a validated MFA ticket (`X-MFA-Ticket`), like other security changes: a stolen session alone cannot swap the wraps.
+         */
+        put: operations["bundle_save_bundle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/devices/@me/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Device State
+         * @description This session's locked MLS state and its version (0 and no state when nothing was saved yet).
+         */
+        get: operations["devices_fetch_state"];
+        /**
+         * Save Device State
+         * @description Save this session's locked MLS state. `if_version` is the version the save builds on (0 the first time); when another tab saved first the save is refused with `E2eeConflict`: fetch, merge and try again.
+         */
+        put: operations["devices_save_state"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/devices/@me/key_packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload KeyPackages
+         * @description Keep KeyPackages of this session on the server, so others can add it to a chat. At most 100 wait at a time. The session must have saved its state first.
+         */
+        post: operations["devices_upload_key_packages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/key_packages/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim KeyPackages
+         * @description Take one KeyPackage of every device of each person, to add them to an encrypted chat. Each KeyPackage is handed out once. A device with none left is missing from the answer. Your own session and the devices in `have` are never claimed. `devices` lists every device these people have now, so the caller can remove a member that was signed out. With `dry_run` nothing is claimed: only `devices` is filled.
+         */
+        post: operations["devices_claim_key_packages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/welcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Welcomes
+         * @description The Welcomes waiting for this session (oldest first, at most 100). Each stays until it is acknowledged, so a tab that closes before joining finds it again.
+         */
+        get: operations["groups_fetch_welcomes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/welcomes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Acknowledge Welcome
+         * @description This session joined from the Welcome (or cannot use it): remove it.
+         */
+        delete: operations["groups_ack_welcome"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save To Archive
+         * @description Keep messages in this account's history archive, each locked under a key only the account's unlocked sessions hold. A new session reads old messages from it. Only encrypted messages of chats the account is in.
+         */
+        put: operations["archive_save_archive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/archive/fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetch From Archive
+         * @description This account's archive entries for these messages (those that exist).
+         */
+        post: operations["archive_fetch_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -7382,6 +7614,11 @@ export type components = {
             legal_links: components["schemas"]["LegalLinks"];
             /** @description Asset link */
             assets: string;
+            /**
+             * @description Whether direct messages and groups can be end-to-end encrypted (`/e2ee`, encrypted messages). Off: clients send plain messages
+             * @default false
+             */
+            e2ee?: boolean;
         };
         /** Captcha Configuration (Cloudflare Turnstile) */
         CaptchaFeature: {
@@ -8200,6 +8437,12 @@ export type components = {
         } | {
             /** @enum {string} */
             type: "VoiceNotAgreed";
+        } | {
+            /** @enum {string} */
+            type: "E2eeConflict";
+        } | {
+            /** @enum {string} */
+            type: "E2eeRequired";
         });
         /** @description User */
         User: {
@@ -8729,6 +8972,8 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number;
+            /** @description End-to-end encrypted body (direct messages and groups, proposal 0023): when set, `content` is empty and only members can read it */
+            e2ee?: components["schemas"]["MessageE2ee"] | null;
         };
         /** @description Server Member */
         Member: {
@@ -11045,6 +11290,8 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number | null;
+            /** @description End-to-end encrypted body instead of `content` (direct messages and groups only, with `features.e2ee` on) */
+            e2ee?: components["schemas"]["DataMessageE2ee"] | null;
         };
         /** @description What this message should reply to and how */
         ReplyIntent: {
@@ -11162,6 +11409,8 @@ export type components = {
             embeds?: components["schemas"]["SendableEmbed"][] | null;
             /** @description Replace the components (bots only); an empty list removes them */
             components?: components["schemas"]["ComponentBlock"][] | null;
+            /** @description New encrypted body of an encrypted message (proposal 0023) */
+            e2ee?: components["schemas"]["DataMessageE2ee"] | null;
         };
         /** @description Options for bulk deleting messages */
         OptionsBulkDelete: {
@@ -16459,6 +16708,167 @@ export type components = {
             value?: number | null;
             /** Format: int64 */
             needed?: number | null;
+        };
+        /** @description Messages to keep in the account's history archive */
+        DataE2eeArchive: {
+            entries: components["schemas"]["E2eeArchiveEntry"][];
+        };
+        /** @description A Welcome into a chat for this device */
+        E2eeWelcomeOut: {
+            /** @description Acknowledge it with `DELETE /e2ee/welcomes/{id}` once joined */
+            id: string;
+            channel: string;
+            data: string;
+        };
+        /** @description A chat group's epoch and its latest GroupInfo */
+        E2eeGroupInfo: {
+            /** Format: uint64 */
+            epoch: number;
+            group_info?: string | null;
+        };
+        /** @description Encrypted body of a message to send (proposal 0023) */
+        DataMessageE2ee: {
+            /**
+             * Format: uint64
+             * @description MLS epoch of the group the ciphertext was made in
+             */
+            epoch: number;
+            /** @description Session (device) sending it: one of the sender's own sessions */
+            device: string;
+            /** @description Base64 of the MLS ciphertext; at most 64 KiB once decoded */
+            data: string;
+        };
+        /** @description One message of the account's history archive, locked */
+        E2eeArchiveEntry: {
+            message: string;
+            data: string;
+        };
+        /** @description How many KeyPackages of this device wait on the server */
+        E2eeKeyPackageCount: {
+            /** Format: uint */
+            count: number;
+        };
+        /** @description A chat's group: its epoch and the commits since the asked epoch */
+        E2eeGroupCommits: {
+            /** Format: uint64 */
+            epoch: number;
+            commits: components["schemas"]["E2eeCommit"][];
+        };
+        /** @description The wraps of an account's bundle key */
+        E2eeBundleWraps: {
+            /** @description At most 20 (checked by the route): one per passkey and one for the recovery words */
+            wraps: components["schemas"]["E2eeWrap"][];
+        };
+        /** @description KeyPackages of this device to keep on the server */
+        DataE2eeKeyPackages: {
+            key_packages: string[];
+        };
+        /** @description Claimed KeyPackages; a device with none left is missing */
+        E2eeClaimed: {
+            key_packages: components["schemas"]["E2eeClaimedKeyPackage"][];
+            /**
+             * @description Every device these people have now (the caller's own session included): a member of the chat that is not here was signed out
+             * @default []
+             */
+            devices?: components["schemas"]["E2eeDeviceRef"][];
+        };
+        /** @description Messages of the history archive (those that exist) */
+        E2eeArchive: {
+            entries: components["schemas"]["E2eeArchiveEntry"][];
+        };
+        /** @description One claimed KeyPackage */
+        E2eeClaimedKeyPackage: {
+            user: string;
+            device: string;
+            data: string;
+        };
+        /** @description Ask for KeyPackages of every device of these people */
+        DataE2eeClaim: {
+            users: string[];
+            /**
+             * @description Devices the caller already has in the chat: none of theirs is claimed
+             * @default []
+             */
+            have?: string[];
+            /**
+             * @description Only list the devices; claim nothing (to see whether everyone in a chat can take part before using anyone's KeyPackages)
+             * @default false
+             */
+            dry_run?: boolean;
+        };
+        /** @description An end-to-end encrypted message body: MLS ciphertext the server cannot read (proposal 0023) */
+        MessageE2ee: {
+            /**
+             * Format: uint64
+             * @description MLS epoch of the group when it was sent
+             */
+            epoch: number;
+            /** @description Session (device) that sent it */
+            device: string;
+            /** @description Base64 (standard, padded) of the MLS ciphertext */
+            data: string;
+        };
+        /** @description A commit of a chat's group */
+        E2eeCommit: {
+            /**
+             * Format: uint64
+             * @description The epoch it moved the group from
+             */
+            epoch: number;
+            device: string;
+            data: string;
+        };
+        /** @description Save this device's locked state */
+        DataE2eeState: {
+            /** @description The locked MLS state */
+            state: string;
+            /**
+             * Format: uint64
+             * @description The version this save builds on (0 the first time)
+             */
+            if_version: number;
+        };
+        /** @description Move a chat's group from `epoch` to the next */
+        DataE2eeCommit: {
+            /** Format: uint64 */
+            epoch: number;
+            commit: string;
+            /** @default [] */
+            welcomes?: components["schemas"]["DataE2eeWelcome"][];
+            /** @description The group's signed GroupInfo after this commit: lets a new session of someone in the chat join by itself */
+            group_info?: string | null;
+        };
+        /** @description This device's locked state */
+        E2eeState: {
+            state?: string | null;
+            /**
+             * Format: uint64
+             * @description 0 when nothing was saved yet
+             */
+            version: number;
+        };
+        /** @description Ask for messages of the account's history archive */
+        DataE2eeArchiveFetch: {
+            messages: string[];
+        };
+        /** @description A Welcome for one new device */
+        DataE2eeWelcome: {
+            device: string;
+            data: string;
+        };
+        /** @description A device of a person */
+        E2eeDeviceRef: {
+            user: string;
+            device: string;
+        };
+        /** @description One wrap of an account's bundle key */
+        E2eeWrap: {
+            /** @description `passkey` or `recovery` */
+            kind: string;
+            /** @description The passkey's credential id (base64url), for `passkey` */
+            credential_id?: string | null;
+            /** @description The wrapped bundle key */
+            data: string;
         };
     };
     responses: never;
@@ -31000,6 +31410,405 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_send_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeCommit"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_fetch_commits: {
+        parameters: {
+            query?: {
+                /** @description The epoch this device is at */
+                from?: number | null;
+            };
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeGroupCommits"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_fetch_group_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeGroupInfo"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    bundle_fetch_bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeBundleWraps"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    bundle_save_bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["E2eeBundleWraps"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_fetch_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeState"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_save_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeState"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeState"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_upload_key_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeKeyPackages"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeKeyPackageCount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_claim_key_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeClaim"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeClaimed"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    groups_fetch_welcomes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeWelcomeOut"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    groups_ack_welcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    archive_save_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeArchive"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    archive_fetch_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeArchiveFetch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeArchive"];
                 };
             };
             /** @description An error occurred. */

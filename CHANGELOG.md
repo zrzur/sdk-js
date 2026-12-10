@@ -2,6 +2,12 @@
 
 All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [semantic versioning](https://semver.org/). Release notes are also on [GitHub Releases](https://github.com/zrzur/sdk-js/releases) and the package on [npm](https://www.npmjs.com/package/@zrzur/sdk).
 
+## [Unreleased]
+
+### Added
+
+- End-to-end encryption hook (proposal 0023): the SDK holds no key and runs no crypto. An app that encrypts direct messages and groups sets `client.messageCodec` (`MessageCodec`); `Channel.sendMessage` and `Message.edit` then send its ciphertext in DMs and groups, and every encrypted message loaded or received is passed to its `decode`. `Message.e2ee`, `Message.e2eeState` (`pending`, `ok`, `failed`), `Message.setDecrypted()`, the `messageDecrypted` and `e2eeEvent` events, and the `/e2ee` routes and types.
+
 ## [2.3.0] - 2026-12-09
 
 ### Changed
