@@ -412,8 +412,8 @@
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "50ad68ae60a6f96c1aceb1cc2f9aaf55a549bf7f3302b43447b035186cbc1437",
-      "bytes": 1037992,
+      "sha256": "8536f2c2e21b0de32ac9707a8fbce84957df362e7c2dd1143a40d4477d4c069b",
+      "bytes": 1038320,
       "category": "product-source-or-build-manifest"
     },
     {
