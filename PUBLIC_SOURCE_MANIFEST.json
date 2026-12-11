@@ -124,8 +124,8 @@
     },
     {
       "path": "api/openapi.json",
-      "sha256": "0d8276e8267799b21d8ba83dc7450e1fc3f45d2d1f18f77ee2066fcc572d6397",
-      "bytes": 1484953,
+      "sha256": "f01d8e8586350438696e5532d9f7230c59f2e7252b0e79ec59a38ee48deedfc6",
+      "bytes": 1485437,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -412,8 +412,8 @@
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "3e2b20ab051ffc4826628eda793a94dc2f747e52a420539c77bc2ba92b01c51b",
-      "bytes": 1106431,
+      "sha256": "b3604994c1cdccec559f3032e95463aecb187b29f6a0784de627260edc365e74",
+      "bytes": 1106801,
       "category": "product-source-or-build-manifest"
     },
     {
