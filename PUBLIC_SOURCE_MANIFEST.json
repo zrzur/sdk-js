@@ -412,8 +412,8 @@
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "8536f2c2e21b0de32ac9707a8fbce84957df362e7c2dd1143a40d4477d4c069b",
-      "bytes": 1038320,
+      "sha256": "8bb8d09ad382acb2a7f439ff8a22ea4db947ac5c97b2b734c98fafef12ff1d47",
+      "bytes": 1038625,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -676,8 +676,8 @@
     },
     {
       "path": "src/solid/classes/Channel.ts",
-      "sha256": "42f27dd1e27005d0d3209c252aee8a2dde2063136ae5a5a0adda6b6e6eb50964",
-      "bytes": 35151,
+      "sha256": "20816780b515349da52a8be0b17a9e0ea7c69aee358aecfffc34ec1d21f71f80",
+      "bytes": 35486,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -886,8 +886,8 @@
     },
     {
       "path": "src/solid/events/v1.ts",
-      "sha256": "1243b79a3a157c2a3c6f8e470f6a80bbb68b48e42f2620393d6368e6ee1db82a",
-      "bytes": 35181,
+      "sha256": "dcb5af9f01bc2d4ded4974fd8e9fbe2f9fcfb532051d08c2071c5cdfcba798dd",
+      "bytes": 35327,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -898,8 +898,8 @@
     },
     {
       "path": "src/solid/hydration/channel.ts",
-      "sha256": "fb1bdd7e3b61b81bee3e96f3afc41c3fe588aee1869777d581094cd80b661aff",
-      "bytes": 7657,
+      "sha256": "74dde052e30afc5aae3c8c5a8a9ed87ae1730746c8f5232e75fd466adcbda643",
+      "bytes": 7865,
       "category": "product-source-or-build-manifest"
     },
     {
