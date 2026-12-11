@@ -27,6 +27,11 @@ export type MessageForward = APITypes.MessageForward;
  */
 export type MessagePoll = APITypes.Poll;
 
+/**
+ * The sticker a message carries, as it was when sent (Zrzur)
+ */
+export type MessageSticker = APITypes.MessageSticker;
+
 export type HydratedMessage = {
   id: string;
   nonce?: string;
@@ -53,6 +58,8 @@ export type HydratedMessage = {
   forwarded?: MessageForward;
   /** Poll carried by this message (Zrzur) */
   poll?: MessagePoll;
+  /** Sticker carried by this message (Zrzur) */
+  sticker?: MessageSticker;
   flags?: MessageFlags;
 };
 
@@ -103,6 +110,7 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     pinned: (message) => message.pinned!,
     forwarded: (message) => message.forwarded ?? undefined,
     poll: (message) => message.poll ?? undefined,
+    sticker: (message) => message.sticker ?? undefined,
     flags: (message) => message.flags!,
   },
   initialHydration: () => ({

@@ -20,6 +20,7 @@ export type {
   MessageForward,
   MessageInteraction,
   MessagePoll,
+  MessageSticker,
 } from "./hydration/message.js";
 export { pollClosed } from "./hydration/message.js";
 export { ServerFlags } from "./hydration/server.js";

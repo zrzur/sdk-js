@@ -74,6 +74,7 @@ server's events.
 | `ManageJoinRequests` | 42 | Approve or reject requests to join. |
 | `CreateForumPosts` | 45 | Start posts in forums. |
 | `ManageSoundboard` | 48 | Add, change and remove soundboard sounds. |
+| `ManageStickers` | 5 | Add, change and remove the server's stickers (Manage Customisation allows it too). |
 
 ### Bits the 2.2.0 SDK has no name for
 
@@ -111,7 +112,7 @@ them.
 | `ViewGuildInsights` | No separate permission. Server insights (`GET /servers/{id}/insights`) need Manage Server. |
 | `UseApplicationCommands` | Every member may use commands. Hide one with `setDefaultMemberPermissions`. |
 | `CreatePrivateThreads` | No private threads. |
-| `UseExternalStickers` | No stickers. |
+| `UseExternalStickers` | A server's stickers are sent in that server only. |
 | `CreateGuildExpressions`, `ManageEmojisAndStickers` | Use `ManageGuildExpressions`. |
 | `UseEmbeddedActivities` | No embedded activities. |
 | `SendVoiceMessages` | No separate permission. |

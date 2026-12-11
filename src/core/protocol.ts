@@ -441,7 +441,17 @@ export type ServerMessage =
       user?: User | null;
     }
   | VoiceEvent
-  | DesignEvent;
+  | DesignEvent
+  | StickerEvent;
+
+/**
+ * Changes to a server's stickers (the client hands them on as
+ * `stickerEvent`; the stickers themselves are fetched when needed)
+ */
+export type StickerEvent =
+  | ({ type: "StickerCreate" } & APITypes.Sticker)
+  | ({ type: "StickerUpdate" } & APITypes.Sticker)
+  | { type: "StickerDelete"; id: string; server: string };
 
 /**
  * Changes to the public Designs gallery (decorations, nameplates, effects,
