@@ -7658,6 +7658,66 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/billing/gifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your gift links
+         * @description The gift links you bought, newest first, with who redeemed them.
+         */
+        get: operations["gifts_list_gifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look at a gift link
+         * @description What a gift link gives, who bought it and whether it can still be redeemed.
+         */
+        get: operations["gifts_fetch_gift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts/{code}/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem a gift link
+         * @description Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.
+         */
+        post: operations["gifts_redeem_gift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -15176,6 +15236,12 @@ export type components = {
             /** @enum {string} */
             type: "BotPromoted";
             bot: string;
+        } | {
+            /** @enum {string} */
+            type: "GiftCode";
+            item: components["schemas"]["GiftItem"];
+            /** @description Note shown on the gift */
+            note?: string | null;
         };
         /**
          * @description Why an order exists
@@ -15515,9 +15581,10 @@ export type components = {
          *
          *     - `Plus`: Included with Plus, lasts as long as Plus does
          *     - `Purchase`: Bought on its own, renews monthly until cancelled
+         *     - `Gift`: Redeemed from a gift link someone bought (P7-14), for a fixed time, does not renew. Counts like a bought one.
          * @enum {string}
          */
-        SuperchargeSource: "Plus" | "Purchase";
+        SuperchargeSource: "Plus" | "Purchase" | "Gift";
         /** @description Give Plus to someone without payment (staff only, needs an MFA ticket, kept in the audit log) */
         DataGrantPlus: {
             user: string;
@@ -17213,6 +17280,46 @@ export type components = {
             credential_id?: string | null;
             /** @description The wrapped bundle key */
             data: string;
+        };
+        /** @description A gift link (P7-14). Anyone who has the code sees what it gives and who bought it; who redeemed it is shown only to the buyer and to the one who redeemed it. */
+        GiftCode: {
+            /** @description The code, the last part of the link */
+            code: string;
+            item: components["schemas"]["GiftItem"];
+            /** @description Who bought it */
+            from: string;
+            note?: string | null;
+            created_at: components["schemas"]["ISO8601Timestamp"];
+            state: components["schemas"]["GiftCodeState"];
+            redeemed_by?: string | null;
+            redeemed_at?: components["schemas"]["ISO8601Timestamp"] | null;
+            /** @description Bought in test mode: no money was involved */
+            test: boolean;
+            /** @description Full link to share, e.g. `https://zrzur.com/gift/<code>` */
+            url: string;
+        };
+        /**
+         * @description Where a gift link is
+         *
+         *     - `Open`: Waiting to be redeemed
+         *     - `Redeemed`: Someone redeemed it
+         *     - `Revoked`: Refunded or withdrawn: it can't be redeemed any more
+         * @enum {string}
+         */
+        GiftCodeState: "Open" | "Redeemed" | "Revoked";
+        /** @description What a gift link gives */
+        GiftItem: {
+            /** @enum {string} */
+            type: "Plus";
+            /** Format: uint32 */
+            months: number;
+        } | {
+            /** @enum {string} */
+            type: "Wings";
+            /** Format: uint32 */
+            count: number;
+            /** Format: uint32 */
+            months: number;
         };
     };
     responses: never;
@@ -32411,6 +32518,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["E2eeArchive"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_list_gifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_fetch_gift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_redeem_gift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
                 };
             };
             /** @description An error occurred. */
