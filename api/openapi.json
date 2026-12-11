@@ -25223,6 +25223,202 @@
           }
         ]
       }
+    },
+    "/game-invites/{target}/join": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Join a Game Invite",
+        "description": "Where to go for an invite to play: the game, its join secret (when the game gave one) and the voice channel to meet in. For members who can see the chat the invite was sent to, before it expires; not for the person who sent it.",
+        "operationId": "join_invite",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameJoin"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Ask to Join",
+        "description": "Ask the person playing to let you join their game. Only when their game can take people in and they allow join requests from you (friends, or people sharing a server or group with them). They get a notice; the answer comes as `GameJoinAnswer`. Expires after 2 minutes; asking again while one waits gives the waiting one.",
+        "operationId": "ask_to_join",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameJoinRequest"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}/accept": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Accept a Join Request",
+        "description": "Let the person in. The game's join secret, if the desktop app has one, is passed to them in one private event and not kept.",
+        "operationId": "accept_request",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataAcceptJoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}/decline": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Decline a Join Request",
+        "description": "Say no. The person who asked is told it was declined.",
+        "operationId": "decline_request",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -29195,6 +29391,24 @@
             "items": {
               "$ref": "#/components/schemas/ActivityButton"
             }
+          },
+          "party": {
+            "description": "The group they play in, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "join_requests": {
+            "description": "Who may ask to join (the game can take people in and the person allows join requests); the server checks again on every request",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinAudience"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -29994,6 +30208,15 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/MessageSticker"
+              }
+            ],
+            "nullable": true
+          },
+          "game_invite": {
+            "description": "Invite to play a game (proposal 0031)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageGameInvite"
               }
             ],
             "nullable": true
@@ -33174,6 +33397,15 @@
           "message_requests_off": {
             "description": "Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved.",
             "type": "boolean"
+          },
+          "join_requests": {
+            "description": "Who may ask to join the game you are playing. Off until chosen; under 18 (or with no stated age) and with a private account at most friends, whatever is saved.",
+            "default": "Nobody",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinRequestPrivacy"
+              }
+            ]
           }
         }
       },
@@ -33235,6 +33467,15 @@
           "message_requests_off": {
             "description": "Turn message requests off (ignored under 18)",
             "type": "boolean",
+            "nullable": true
+          },
+          "join_requests": {
+            "description": "Who may ask to join the game you are playing",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinRequestPrivacy"
+              }
+            ],
             "nullable": true
           }
         }
@@ -36404,6 +36645,15 @@
           "sticker": {
             "description": "Id of a sticker of this channel's server to send",
             "type": "string",
+            "nullable": true
+          },
+          "game_invite": {
+            "description": "Invite to play the game you are playing (people only)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataGameInvite"
+              }
+            ],
             "nullable": true
           }
         }
@@ -51336,6 +51586,249 @@
             "nullable": true
           }
         }
+      },
+      "DataAcceptJoinRequest": {
+        "description": "Accept a join request",
+        "type": "object",
+        "properties": {
+          "secret": {
+            "description": "The game's join secret (at most 256 characters), from the desktop app; passed on to the person who asked and not kept",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "A voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "GameJoinRequest": {
+        "description": "Someone asks to join the game you are playing (only sent to you)",
+        "type": "object",
+        "required": [
+          "_id",
+          "expires_at",
+          "game",
+          "host",
+          "user"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Id of the request",
+            "type": "string"
+          },
+          "user": {
+            "description": "Who asks",
+            "type": "string"
+          },
+          "host": {
+            "description": "Whose game",
+            "type": "string"
+          },
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "expires_at": {
+            "description": "After this it can no longer be answered",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ]
+          }
+        }
+      },
+      "GameRef": {
+        "description": "The game an invite or a join request is about",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the game, 1 to 128 characters",
+            "type": "string"
+          },
+          "application_id": {
+            "description": "Id the game gave the desktop app (letters, digits, `.`, `_`, `-`; at most 64): where the desktop app hands the join secret",
+            "type": "string",
+            "nullable": true
+          },
+          "game_id": {
+            "description": "Id in Zrzur's own list of games (`game.counter-strike-2`): the desktop app starts the game from its own list, never from this",
+            "type": "string",
+            "nullable": true
+          },
+          "large_image": {
+            "description": "Picture of the game: an address on Zrzur's file or proxy server",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "GameJoin": {
+        "description": "What Join gives: where to go",
+        "type": "object",
+        "required": [
+          "game"
+        ],
+        "properties": {
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "secret": {
+            "description": "The game's join secret, when there is one",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "Voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DataGameInvite": {
+        "description": "An invite to play, to send with a message",
+        "type": "object",
+        "required": [
+          "game"
+        ],
+        "properties": {
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "party": {
+            "description": "The group, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "secret": {
+            "description": "The game's join secret (at most 256 characters). Kept with the invite until it expires and given only to members who press Join.",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "A voice channel of the same server (or this direct message or group) to meet in",
+            "type": "string",
+            "nullable": true
+          },
+          "lifetime_minutes": {
+            "description": "Minutes it stays valid, 5 to 60 (15 when left out)",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0,
+            "nullable": true
+          }
+        }
+      },
+      "ActivityParty": {
+        "description": "The group someone plays in",
+        "type": "object",
+        "required": [
+          "max",
+          "size"
+        ],
+        "properties": {
+          "size": {
+            "description": "People in it now, 1 to `max`",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
+          },
+          "max": {
+            "description": "Room for, at most 100",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
+          }
+        }
+      },
+      "MessageGameInvite": {
+        "description": "An invite to play, as a message carries it. The join secret is never here: Join asks the server for it.",
+        "type": "object",
+        "required": [
+          "_id",
+          "expires_at",
+          "game"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Id of the invite",
+            "type": "string"
+          },
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "party": {
+            "description": "The group, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "Voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          },
+          "joinable": {
+            "description": "The game gave a join secret: Join can put people into the game",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "description": "After this, Join is refused",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ]
+          }
+        }
+      },
+      "JoinRequestPrivacy": {
+        "description": "Who may ask to join the game you are playing (proposal 0031)\n\n- `Nobody`: Nobody: no \"Ask to join\" button anywhere\n- `Friends`: Friends only\n- `Mutual`: Friends and people sharing a server or group",
+        "type": "string",
+        "enum": [
+          "Nobody",
+          "Friends",
+          "Mutual"
+        ]
+      },
+      "JoinAudience": {
+        "description": "Who may ask to join, as an activity shows it. A hint for showing the button: the server checks again on every request.\n\n- `Friends`: Friends only\n- `Mutual`: Friends and people sharing a server or group",
+        "type": "string",
+        "enum": [
+          "Friends",
+          "Mutual"
+        ]
       }
     },
     "securitySchemes": {

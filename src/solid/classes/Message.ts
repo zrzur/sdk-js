@@ -19,6 +19,7 @@ import {
 } from "../hydration/message.js";
 import type {
   MessageForward,
+  MessageGameInvite,
   MessageInteraction,
   MessagePoll,
   MessageSticker,
@@ -302,6 +303,13 @@ export class Message {
    */
   get sticker(): MessageSticker | undefined {
     return this.#collection.getUnderlyingObject(this.id).sticker;
+  }
+
+  /**
+   * Invite to play a game, if any (Zrzur). Join asks the server where to go.
+   */
+  get gameInvite(): MessageGameInvite | undefined {
+    return this.#collection.getUnderlyingObject(this.id).gameInvite;
   }
 
   /**

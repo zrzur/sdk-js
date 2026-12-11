@@ -34,7 +34,16 @@ export type PollAnswerCount = { id: number; count: number };
  * An activity as an app sends it (`SetActivity`): a `UserActivity` without
  * its `source`. Only in the gateway schema, so not in the generated types.
  */
-export type DataActivity = Omit<APITypes.UserActivity, "source">;
+export type DataActivity = Omit<
+  APITypes.UserActivity,
+  "source" | "join_requests"
+> & {
+  /**
+   * The game set a join secret, so it can take people in (Zrzur, P7-08).
+   * The server works out who may ask; the secret itself is never sent here.
+   */
+  joinable?: boolean;
+};
 
 /**
  * Version 1 of the events protocol
@@ -442,7 +451,8 @@ export type ServerMessage =
     }
   | VoiceEvent
   | DesignEvent
-  | StickerEvent;
+  | StickerEvent
+  | GameJoinEvent;
 
 /**
  * Changes to a server's stickers (the client hands them on as
@@ -452,6 +462,20 @@ export type StickerEvent =
   | ({ type: "StickerCreate" } & APITypes.Sticker)
   | ({ type: "StickerUpdate" } & APITypes.Sticker)
   | { type: "StickerDelete"; id: string; server: string };
+
+/**
+ * Ask to Join (Zrzur): someone asks to join your game, or your request was
+ * answered. Only ever sent to you. An accepted answer may carry the game's
+ * join secret: hand it to the desktop app, never show or keep it.
+ */
+export type GameJoinEvent =
+  | ({ type: "GameJoinRequest" } & APITypes.GameJoinRequest)
+  | {
+      type: "GameJoinAnswer";
+      id: string;
+      accepted: boolean;
+      join?: APITypes.GameJoin;
+    };
 
 /**
  * Changes to the public Designs gallery (decorations, nameplates, effects,

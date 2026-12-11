@@ -32,6 +32,12 @@ export type MessagePoll = APITypes.Poll;
  */
 export type MessageSticker = APITypes.MessageSticker;
 
+/**
+ * An invite to play a game a message carries (Zrzur). Never the join
+ * secret: Join asks the server for it.
+ */
+export type MessageGameInvite = APITypes.MessageGameInvite;
+
 export type HydratedMessage = {
   id: string;
   nonce?: string;
@@ -60,6 +66,8 @@ export type HydratedMessage = {
   poll?: MessagePoll;
   /** Sticker carried by this message (Zrzur) */
   sticker?: MessageSticker;
+  /** Invite to play a game (Zrzur) */
+  gameInvite?: MessageGameInvite;
   flags?: MessageFlags;
 };
 
@@ -73,6 +81,7 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     mentions: "mentionIds",
     role_mentions: "roleMentionIds",
     replies: "replyIds",
+    game_invite: "gameInvite",
   },
   functions: {
     id: (message) => message._id,
@@ -111,6 +120,7 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     forwarded: (message) => message.forwarded ?? undefined,
     poll: (message) => message.poll ?? undefined,
     sticker: (message) => message.sticker ?? undefined,
+    gameInvite: (message) => message.game_invite ?? undefined,
     flags: (message) => message.flags!,
   },
   initialHydration: () => ({

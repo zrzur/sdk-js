@@ -7346,6 +7346,86 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/game-invites/{target}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join a Game Invite
+         * @description Where to go for an invite to play: the game, its join secret (when the game gave one) and the voice channel to meet in. For members who can see the chat the invite was sent to, before it expires; not for the person who sent it.
+         */
+        post: operations["join_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to Join
+         * @description Ask the person playing to let you join their game. Only when their game can take people in and they allow join requests from you (friends, or people sharing a server or group with them). They get a notice; the answer comes as `GameJoinAnswer`. Expires after 2 minutes; asking again while one waits gives the waiting one.
+         */
+        post: operations["ask_to_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a Join Request
+         * @description Let the person in. The game's join secret, if the desktop app has one, is passed to them in one private event and not kept.
+         */
+        post: operations["accept_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a Join Request
+         * @description Say no. The person who asked is told it was declined.
+         */
+        post: operations["decline_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -8476,6 +8556,10 @@ export type components = {
             small_text?: string | null;
             /** @description At most two link buttons */
             buttons?: components["schemas"]["ActivityButton"][];
+            /** @description The group they play in, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description Who may ask to join (the game can take people in and the person allows join requests); the server checks again on every request */
+            join_requests?: components["schemas"]["JoinAudience"] | null;
         };
         /**
          * @description Where an activity came from. When several report at once the first one here is the main activity: the app itself knows most.
@@ -8784,6 +8868,8 @@ export type components = {
             flags?: number;
             /** @description Sticker carried by this message, as it was when sent */
             sticker?: components["schemas"]["MessageSticker"] | null;
+            /** @description Invite to play a game (proposal 0031) */
+            game_invite?: components["schemas"]["MessageGameInvite"] | null;
         };
         /** @description Server Member */
         Member: {
@@ -9884,6 +9970,11 @@ export type components = {
             share_steam_activity?: boolean;
             /** @description Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved. */
             message_requests_off?: boolean;
+            /**
+             * @description Who may ask to join the game you are playing. Off until chosen; under 18 (or with no stated age) and with a private account at most friends, whatever is saved.
+             * @default Nobody
+             */
+            join_requests?: components["schemas"]["JoinRequestPrivacy"];
         };
         /**
          * @description Who can start a direct message with a user
@@ -9919,6 +10010,8 @@ export type components = {
             activity_intro_seen?: boolean | null;
             /** @description Turn message requests off (ignored under 18) */
             message_requests_off?: boolean | null;
+            /** @description Who may ask to join the game you are playing */
+            join_requests?: components["schemas"]["JoinRequestPrivacy"] | null;
         };
         /** @description The person's linked accounts */
         LinkedAccounts: {
@@ -11163,6 +11256,8 @@ export type components = {
             flags?: number | null;
             /** @description Id of a sticker of this channel's server to send */
             sticker?: string | null;
+            /** @description Invite to play the game you are playing (people only) */
+            game_invite?: components["schemas"]["DataGameInvite"] | null;
         };
         /** @description What this message should reply to and how */
         ReplyIntent: {
@@ -16588,6 +16683,107 @@ export type components = {
             /** Format: int64 */
             needed?: number | null;
         };
+        /** @description Accept a join request */
+        DataAcceptJoinRequest: {
+            /** @description The game's join secret (at most 256 characters), from the desktop app; passed on to the person who asked and not kept */
+            secret?: string | null;
+            /** @description A voice channel to meet in */
+            voice_channel?: string | null;
+        };
+        /** @description Someone asks to join the game you are playing (only sent to you) */
+        GameJoinRequest: {
+            /** @description Id of the request */
+            _id: string;
+            /** @description Who asks */
+            user: string;
+            /** @description Whose game */
+            host: string;
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description After this it can no longer be answered */
+            expires_at: components["schemas"]["ISO8601Timestamp"];
+        };
+        /** @description The game an invite or a join request is about */
+        GameRef: {
+            /** @description Name of the game, 1 to 128 characters */
+            name: string;
+            /** @description Id the game gave the desktop app (letters, digits, `.`, `_`, `-`; at most 64): where the desktop app hands the join secret */
+            application_id?: string | null;
+            /** @description Id in Zrzur's own list of games (`game.counter-strike-2`): the desktop app starts the game from its own list, never from this */
+            game_id?: string | null;
+            /** @description Picture of the game: an address on Zrzur's file or proxy server */
+            large_image?: string | null;
+        };
+        /** @description What Join gives: where to go */
+        GameJoin: {
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The game's join secret, when there is one */
+            secret?: string | null;
+            /** @description Voice channel to meet in */
+            voice_channel?: string | null;
+        };
+        /** @description An invite to play, to send with a message */
+        DataGameInvite: {
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The group, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description The game's join secret (at most 256 characters). Kept with the invite until it expires and given only to members who press Join. */
+            secret?: string | null;
+            /** @description A voice channel of the same server (or this direct message or group) to meet in */
+            voice_channel?: string | null;
+            /**
+             * Format: uint32
+             * @description Minutes it stays valid, 5 to 60 (15 when left out)
+             */
+            lifetime_minutes?: number | null;
+        };
+        /** @description The group someone plays in */
+        ActivityParty: {
+            /**
+             * Format: uint32
+             * @description People in it now, 1 to `max`
+             */
+            size: number;
+            /**
+             * Format: uint32
+             * @description Room for, at most 100
+             */
+            max: number;
+        };
+        /** @description An invite to play, as a message carries it. The join secret is never here: Join asks the server for it. */
+        MessageGameInvite: {
+            /** @description Id of the invite */
+            _id: string;
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The group, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description Voice channel to meet in */
+            voice_channel?: string | null;
+            /** @description The game gave a join secret: Join can put people into the game */
+            joinable?: boolean;
+            /** @description After this, Join is refused */
+            expires_at: components["schemas"]["ISO8601Timestamp"];
+        };
+        /**
+         * @description Who may ask to join the game you are playing (proposal 0031)
+         *
+         *     - `Nobody`: Nobody: no "Ask to join" button anywhere
+         *     - `Friends`: Friends only
+         *     - `Mutual`: Friends and people sharing a server or group
+         * @enum {string}
+         */
+        JoinRequestPrivacy: "Nobody" | "Friends" | "Mutual";
+        /**
+         * @description Who may ask to join, as an activity shows it. A hint for showing the button: the server checks again on every request.
+         *
+         *     - `Friends`: Friends only
+         *     - `Mutual`: Friends and people sharing a server or group
+         * @enum {string}
+         */
+        JoinAudience: "Friends" | "Mutual";
     };
     responses: never;
     parameters: never;
@@ -31265,6 +31461,128 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Message"];
                 };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    join_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameJoin"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ask_to_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameJoinRequest"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    accept_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataAcceptJoinRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    decline_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description An error occurred. */
             default: {
