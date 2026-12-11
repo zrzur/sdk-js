@@ -968,22 +968,22 @@
         "description": "Your linked accounts, and which services can be linked on this server.",
         "operationId": "connections_list",
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LinkedAccounts"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAccounts"
                 }
               }
             }
@@ -1249,22 +1249,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceStartResponse"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStartResponse"
                 }
               }
             }
@@ -1309,22 +1309,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -1359,9 +1359,6 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Success"
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
@@ -1371,6 +1368,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Success"
           }
         },
         "security": [
@@ -1410,22 +1410,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -1460,22 +1460,22 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -26137,6 +26137,472 @@
           }
         ]
       }
+    },
+    "/users/@me/connections/bluesky/start": {
+      "post": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Start Linking Bluesky",
+        "description": "Returns the code to put up and where it may go.",
+        "operationId": "connections_bluesky_bluesky_start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataBlueskyStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlueskyChallenge"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/connections/bluesky/finish": {
+      "post": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Finish Linking Bluesky",
+        "description": "Checks the handle and the code, then links it. Starts hidden, like every new link.",
+        "operationId": "connections_bluesky_bluesky_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataBlueskyStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/connections/bluesky": {
+      "delete": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Disconnect Bluesky",
+        "description": "Removes the link, and every linked role it gave.",
+        "operationId": "connections_bluesky_bluesky_disconnect",
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Edit Bluesky Link",
+        "description": "Show or hide it on your profile.",
+        "operationId": "connections_bluesky_bluesky_edit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditServiceAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles": {
+      "get": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Fetch Linked Roles",
+        "description": "The roles of this server a member can take by linking an account.",
+        "operationId": "linked_roles_list",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedRole"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles/{role_id}": {
+      "put": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Set Linked Role",
+        "description": "Make a role one that members take by linking an account on a service. The role may only carry ordinary member permissions.",
+        "operationId": "linked_roles_set",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataSetLinkedRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedRole"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Remove Linked Role",
+        "description": "The role stays an ordinary role. Members who took it keep it.",
+        "operationId": "linked_roles_remove",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles/{role_id}/claim": {
+      "post": {
+        "tags": [
+          "Server Members"
+        ],
+        "summary": "Take Linked Role",
+        "description": "Take a linked role. Needs a linked account on the role's service.",
+        "operationId": "linked_roles_claim",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Members"
+        ],
+        "summary": "Drop Linked Role",
+        "description": "Give a linked role back.",
+        "operationId": "linked_roles_unclaim",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -34367,6 +34833,46 @@
                 "$ref": "#/components/schemas/ServiceConnection"
               }
             ]
+          },
+          "spotify": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "xbox": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "playstation": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "bluesky": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
           }
         }
       },
@@ -34557,7 +35063,7 @@
             "items": {
               "type": "integer",
               "format": "uint64",
-              "minimum": 0
+              "minimum": 0.0
             }
           },
           "expires_at": {
@@ -34599,14 +35105,14 @@
             "description": "GitHub followers",
             "type": "integer",
             "format": "uint32",
-            "minimum": 0,
+            "minimum": 0.0,
             "nullable": true
           },
           "public_repos": {
             "description": "GitHub public repositories",
             "type": "integer",
             "format": "uint32",
-            "minimum": 0,
+            "minimum": 0.0,
             "nullable": true
           },
           "kind": {
@@ -53290,6 +53796,85 @@
             }
           }
         ]
+      },
+      "BlueskyChallenge": {
+        "description": "Where to put the code that proves a Bluesky handle is yours. Any one of the three places works; the code is good for an hour.",
+        "type": "object",
+        "required": [
+          "code",
+          "dns_name",
+          "file_url",
+          "handle",
+          "profile"
+        ],
+        "properties": {
+          "handle": {
+            "description": "The handle, as it will be checked",
+            "type": "string"
+          },
+          "code": {
+            "description": "The code to put up",
+            "type": "string"
+          },
+          "dns_name": {
+            "description": "A DNS TXT record with this name and the code as its value",
+            "type": "string"
+          },
+          "file_url": {
+            "description": "Or a file at this address whose text is the code",
+            "type": "string"
+          },
+          "profile": {
+            "description": "Or the code anywhere in the profile description on Bluesky (for handles under a host such as `bsky.social`)",
+            "type": "boolean"
+          }
+        }
+      },
+      "DataBlueskyStart": {
+        "description": "Start proving a Bluesky handle is yours (P7-15)",
+        "type": "object",
+        "required": [
+          "handle"
+        ],
+        "properties": {
+          "handle": {
+            "description": "The handle, e.g. `maher.example` or `maher.bsky.social`",
+            "type": "string",
+            "maxLength": 253,
+            "minLength": 3
+          }
+        }
+      },
+      "LinkedRole": {
+        "description": "A server role that members may take when they have linked a service (linked roles, P7-15)",
+        "type": "object",
+        "required": [
+          "role",
+          "service"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "service": {
+            "description": "`steam`, `twitch`, `github`, `battlenet`, `spotify`, `xbox`, `playstation` or `bluesky`",
+            "type": "string"
+          }
+        }
+      },
+      "DataSetLinkedRole": {
+        "description": "Make a role a linked role",
+        "type": "object",
+        "required": [
+          "service"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1
+          }
+        }
       }
     },
     "securitySchemes": {

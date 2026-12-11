@@ -7718,6 +7718,138 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/users/@me/connections/bluesky/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Linking Bluesky
+         * @description Returns the code to put up and where it may go.
+         */
+        post: operations["connections_bluesky_bluesky_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/connections/bluesky/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Linking Bluesky
+         * @description Checks the handle and the code, then links it. Starts hidden, like every new link.
+         */
+        post: operations["connections_bluesky_bluesky_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/connections/bluesky": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Bluesky
+         * @description Removes the link, and every linked role it gave.
+         */
+        delete: operations["connections_bluesky_bluesky_disconnect"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Bluesky Link
+         * @description Show or hide it on your profile.
+         */
+        patch: operations["connections_bluesky_bluesky_edit"];
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Linked Roles
+         * @description The roles of this server a member can take by linking an account.
+         */
+        get: operations["linked_roles_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Linked Role
+         * @description Make a role one that members take by linking an account on a service. The role may only carry ordinary member permissions.
+         */
+        put: operations["linked_roles_set"];
+        post?: never;
+        /**
+         * Remove Linked Role
+         * @description The role stays an ordinary role. Members who took it keep it.
+         */
+        delete: operations["linked_roles_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles/{role_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Linked Role
+         * @description Take a linked role. Needs a linked account on the role's service.
+         */
+        post: operations["linked_roles_claim"];
+        /**
+         * Drop Linked Role
+         * @description Give a linked role back.
+         */
+        delete: operations["linked_roles_unclaim"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -10358,6 +10490,30 @@ export type components = {
              *     }
              */
             battlenet?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            spotify?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            xbox?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            playstation?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            bluesky?: components["schemas"]["ServiceConnection"];
         };
         /** @description Steam on this server, and the person's link if any */
         SteamConnection: {
@@ -17320,6 +17476,34 @@ export type components = {
             count: number;
             /** Format: uint32 */
             months: number;
+        };
+        /** @description Where to put the code that proves a Bluesky handle is yours. Any one of the three places works; the code is good for an hour. */
+        BlueskyChallenge: {
+            /** @description The handle, as it will be checked */
+            handle: string;
+            /** @description The code to put up */
+            code: string;
+            /** @description A DNS TXT record with this name and the code as its value */
+            dns_name: string;
+            /** @description Or a file at this address whose text is the code */
+            file_url: string;
+            /** @description Or the code anywhere in the profile description on Bluesky (for handles under a host such as `bsky.social`) */
+            profile: boolean;
+        };
+        /** @description Start proving a Bluesky handle is yours (P7-15) */
+        DataBlueskyStart: {
+            /** @description The handle, e.g. `maher.example` or `maher.bsky.social` */
+            handle: string;
+        };
+        /** @description A server role that members may take when they have linked a service (linked roles, P7-15) */
+        LinkedRole: {
+            role: string;
+            /** @description `steam`, `twitch`, `github`, `battlenet`, `spotify`, `xbox`, `playstation` or `bluesky` */
+            service: string;
+        };
+        /** @description Make a role a linked role */
+        DataSetLinkedRole: {
+            service: string;
         };
     };
     responses: never;
@@ -32607,6 +32791,288 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GiftCode"];
                 };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataBlueskyStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlueskyChallenge"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataBlueskyStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditServiceAccount"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedRole"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_set: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataSetLinkedRole"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedRole"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_unclaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description An error occurred. */
             default: {
