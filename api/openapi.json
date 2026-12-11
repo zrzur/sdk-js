@@ -48882,6 +48882,20 @@
             "items": {
               "$ref": "#/components/schemas/SuperchargeLevelInfo"
             }
+          },
+          "country": {
+            "description": "Prices by country (P7-06): the country these prices are for, when they are not the base prices",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_percent": {
+            "description": "Share of the base price in these prices, in percent",
+            "default": 100,
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
           }
         }
       },
