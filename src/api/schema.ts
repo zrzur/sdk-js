@@ -15816,6 +15816,14 @@ export type components = {
             free: components["schemas"]["PlanLimits"];
             plus: components["schemas"]["PlanLimits"];
             levels: components["schemas"]["SuperchargeLevelInfo"][];
+            /** @description Prices by country (P7-06): the country these prices are for, when they are not the base prices */
+            country?: string | null;
+            /**
+             * Format: uint32
+             * @description Share of the base price in these prices, in percent
+             * @default 100
+             */
+            price_percent?: number;
         };
         /** @description Something that can be bought, with its server-set price */
         CatalogProduct: {
