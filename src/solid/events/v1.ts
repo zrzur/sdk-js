@@ -5,6 +5,7 @@ import { ReactiveSet } from "@solid-primitives/set";
 
 import type {
   DesignEvent,
+  GameJoinEvent,
   ServerMessage,
   StickerEvent,
   VoiceEvent,
@@ -1088,6 +1089,9 @@ export async function handleEvent(
       // server stickers: kept by the screens that show them
       else if (/^Sticker(Create|Update|Delete)$/.test(event.type))
         client.emit("stickerEvent", event as StickerEvent);
+      // Ask to Join: shown by the app, nothing is kept here
+      else if (/^GameJoin(Request|Answer)$/.test(event.type))
+        client.emit("gameJoinEvent", event as GameJoinEvent);
   }
 }
 

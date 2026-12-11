@@ -20,6 +20,7 @@ import {
 import type {
   DataActivity,
   DesignEvent,
+  GameJoinEvent,
   ProtocolV1,
   StickerEvent,
   VoiceEvent,
@@ -142,6 +143,11 @@ export type Events = {
   designEvent: [event: DesignEvent];
   /** A server's stickers changed (Zrzur) */
   stickerEvent: [event: StickerEvent];
+  /**
+   * Ask to Join (Zrzur): a request to join your game, or the answer to
+   * yours. Only ever sent to you.
+   */
+  gameJoinEvent: [event: GameJoinEvent];
   userMoveVoiceChannel: [
     move: { node: string; from: string; to: string; token: string },
   ];

@@ -18,6 +18,7 @@ export type {
 } from "./hydration/channel.js";
 export type {
   MessageForward,
+  MessageGameInvite,
   MessageInteraction,
   MessagePoll,
   MessageSticker,
