@@ -634,8 +634,8 @@
     },
     {
       "path": "src/core/protocol.ts",
-      "sha256": "fc51f26764b989f123a01c8d56da3799e2f3513ba0e69d44ac7489094a23d4f2",
-      "bytes": 19297,
+      "sha256": "30bd182275b432cc96b8dbc67500d38016cef288e509a2e8de0fcb754ac592a7",
+      "bytes": 19279,
       "category": "product-source-or-build-manifest"
     },
     {
