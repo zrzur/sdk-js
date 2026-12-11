@@ -592,4 +592,7 @@ export type DataE2eeArchiveFetch = components["schemas"]["DataE2eeArchiveFetch"]
 export type DataE2eeWelcome = components["schemas"]["DataE2eeWelcome"];
 export type E2eeDeviceRef = components["schemas"]["E2eeDeviceRef"];
 export type E2eeWrap = components["schemas"]["E2eeWrap"];
+export type GiftCode = components["schemas"]["GiftCode"];
+export type GiftCodeState = components["schemas"]["GiftCodeState"];
+export type GiftItem = components["schemas"]["GiftItem"];
 export type StageChange = import("../core/protocol.js").StageChange;

@@ -10,5 +10,6 @@ Size of the change against that commit, before publication cleaning: 193 files c
 - New (2.2.0): a complete bot client in `src/bot/` (structures, caches, events, REST and Routes, builders, bit fields).
 - 2026-12-11: server stickers: a `solid/stickers` module, sticker events, `Message.sticker` and the Manage Stickers permission.
 - 2026-12-11: invites to play and Ask to Join: `Message.gameInvite`, the `gameJoinEvent` client event and the game-invite routes.
+- 2026-12-11: gift links (P7-14): gift routes and types, and the `GiftCodeUsed` error.
 
 Git history was not carried over; this repository starts with a single initial commit.

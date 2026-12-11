@@ -25994,6 +25994,149 @@
           }
         ]
       }
+    },
+    "/billing/gifts": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Your gift links",
+        "description": "The gift links you bought, newest first, with who redeemed them.",
+        "operationId": "gifts_list_gifts",
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GiftCode"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts/{code}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Look at a gift link",
+        "description": "What a gift link gives, who bought it and whether it can still be redeemed.",
+        "operationId": "gifts_fetch_gift",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts/{code}/redeem": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Redeem a gift link",
+        "description": "Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.",
+        "operationId": "gifts_redeem_gift",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -47732,6 +47875,30 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "A gift link (P7-14): paid once, anyone with the link can redeem it once, the buyer included",
+            "type": "object",
+            "required": [
+              "item",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GiftCode"
+                ]
+              },
+              "item": {
+                "$ref": "#/components/schemas/GiftItem"
+              },
+              "note": {
+                "description": "Note shown on the gift",
+                "type": "string",
+                "nullable": true
+              }
+            }
           }
         ]
       },
@@ -48566,11 +48733,12 @@
         }
       },
       "SuperchargeSource": {
-        "description": "Where a supercharge comes from\n\n- `Plus`: Included with Plus, lasts as long as Plus does\n- `Purchase`: Bought on its own, renews monthly until cancelled",
+        "description": "Where a supercharge comes from\n\n- `Plus`: Included with Plus, lasts as long as Plus does\n- `Purchase`: Bought on its own, renews monthly until cancelled\n- `Gift`: Redeemed from a gift link someone bought (P7-14), for a fixed time, does not renew. Counts like a bought one.",
         "type": "string",
         "enum": [
           "Plus",
-          "Purchase"
+          "Purchase",
+          "Gift"
         ]
       },
       "DataGrantPlus": {
@@ -53004,6 +53172,124 @@
             "minLength": 1
           }
         }
+      },
+      "GiftCode": {
+        "description": "A gift link (P7-14). Anyone who has the code sees what it gives and who bought it; who redeemed it is shown only to the buyer and to the one who redeemed it.",
+        "type": "object",
+        "required": [
+          "code",
+          "created_at",
+          "from",
+          "item",
+          "state",
+          "test",
+          "url"
+        ],
+        "properties": {
+          "code": {
+            "description": "The code, the last part of the link",
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/GiftItem"
+          },
+          "from": {
+            "description": "Who bought it",
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/ISO8601Timestamp"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GiftCodeState"
+          },
+          "redeemed_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ],
+            "nullable": true
+          },
+          "test": {
+            "description": "Bought in test mode: no money was involved",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "Full link to share, e.g. `https://zrzur.com/gift/<code>`",
+            "type": "string"
+          }
+        }
+      },
+      "GiftCodeState": {
+        "description": "Where a gift link is\n\n- `Open`: Waiting to be redeemed\n- `Redeemed`: Someone redeemed it\n- `Revoked`: Refunded or withdrawn: it can't be redeemed any more",
+        "type": "string",
+        "enum": [
+          "Open",
+          "Redeemed",
+          "Revoked"
+        ]
+      },
+      "GiftItem": {
+        "description": "What a gift link gives",
+        "oneOf": [
+          {
+            "description": "Zrzur Feather (Plus) for 1, 3 or 12 months",
+            "type": "object",
+            "required": [
+              "months",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Plus"
+                ]
+              },
+              "months": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              }
+            }
+          },
+          {
+            "description": "Wings (feathers) for 1, 3 or 12 months; they come unplaced",
+            "type": "object",
+            "required": [
+              "count",
+              "months",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Wings"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "months": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              }
+            }
+          }
+        ]
       }
     },
     "securitySchemes": {
