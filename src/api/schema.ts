@@ -10471,6 +10471,8 @@ export type components = {
             last_message_id?: string | null;
             /** @description A message request: the recipient (user id) who has not accepted this conversation yet. Set when someone who is not their friend starts it; cleared when they accept or reply. */
             request_for?: string | null;
+            /** @description The message request waits in the Spam folder */
+            request_spam?: boolean;
         } | {
             /** @enum {string} */
             channel_type: "Group";
@@ -10646,6 +10648,8 @@ export type components = {
         DataSendFriendRequest: {
             /** @description Username and discriminator combo separated by # */
             username: string;
+            /** @description Captcha token, when the last answer was `VerificationRequired { requirement: "captcha" }` */
+            captcha?: string | null;
         };
         /** @description A change to your account that waits for your answer */
         AccountChangeRequestView: {
@@ -11402,7 +11406,7 @@ export type components = {
          * @description Optional fields on channel object
          * @enum {string}
          */
-        FieldsChannel: "Description" | "Icon" | "DefaultPermissions" | "Voice" | "Slowmode" | "RequestFor";
+        FieldsChannel: "Description" | "Icon" | "DefaultPermissions" | "Voice" | "Slowmode" | "RequestFor" | "RequestSpam";
         /** @description Invite */
         Invite: {
             /** @enum {string} */
@@ -15957,7 +15961,7 @@ export type components = {
          *     - `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)
          * @enum {string}
          */
-        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture";
+        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture" | "LimitContact";
         /** @description Why an action was taken (DSA Art. 17(3)(d) and (e)): either a law the content breaks, or one of Zrzur's own rules */
         SafetyGround: {
             /** @enum {string} */
@@ -16622,6 +16626,8 @@ export type components = {
             friendly_name?: string | null;
             /** @description Captcha token. Asked for only after many wrong passwords for this address, and only when the server has a captcha set up (the answer is then `CaptchaFailed`). */
             captcha?: string | null;
+            /** @description "Keep my account": cancel the account's own scheduled deletion and sign in (the answer was `Disabled` with a restriction of kind `DeletionScheduled`) */
+            keep_account?: boolean;
         } | {
             /**
              * @description Unvalidated or authorised MFA ticket
@@ -16637,6 +16643,8 @@ export type components = {
             mfa_response?: components["schemas"]["MFAResponse"] | null;
             /** @description Friendly name used for the session */
             friendly_name?: string | null;
+            /** @description "Keep my account", as for the e-mail form */
+            keep_account?: boolean;
         };
         /** @description MFA response */
         MFAResponse: {

@@ -256,6 +256,15 @@ export class Server {
   }
 
   /**
+   * Members' apps blur pictures their on-device check flags as sexual, also
+   * for members who chose to see them (sensitive-media filter; off unless a
+   * manager turns it on)
+   */
+  get mediaFilter(): boolean {
+    return this.#collection.getUnderlyingObject(this.id).mediaFilter === true;
+  }
+
+  /**
    * Who can become a member: `Open`, `Approval` or `Locked`
    */
   get access(): ServerAccess {
