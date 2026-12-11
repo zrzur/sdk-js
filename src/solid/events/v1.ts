@@ -6,6 +6,7 @@ import { ReactiveSet } from "@solid-primitives/set";
 import type {
   DesignEvent,
   GameJoinEvent,
+  E2eeEvent,
   ServerMessage,
   StickerEvent,
   VoiceEvent,
@@ -236,6 +237,15 @@ export async function handleEvent(
           // only real edits carry `edited`; a bot updating its message from a
           // button or menu does not
         });
+
+        // an edit of an encrypted message: the new ciphertext is read again
+        if (event.data.e2ee) {
+          client.messages.updateUnderlyingObject(event.id, {
+            content: undefined,
+            e2eeState: "pending",
+          });
+          client.messageCodec?.decode(message);
+        }
 
         client.emit("messageUpdate", message, previousMessage);
       }
@@ -1092,6 +1102,9 @@ export async function handleEvent(
       // Ask to Join: shown by the app, nothing is kept here
       else if (/^GameJoin(Request|Answer)$/.test(event.type))
         client.emit("gameJoinEvent", event as GameJoinEvent);
+      // end-to-end encryption: the app's codec follows the chat's group
+      else if (event.type === "E2eeCommit" || event.type === "E2eeWelcome")
+        client.emit("e2eeEvent", event as E2eeEvent);
   }
 }
 

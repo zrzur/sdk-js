@@ -25419,6 +25419,581 @@
           }
         ]
       }
+    },
+    "/channels/{target}/e2ee/commit": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Send Commit",
+        "description": "Move a chat's MLS group from `epoch` to the next. Accepted only when `epoch` is the group's current epoch: of two commits for one epoch, exactly one is accepted and the other gets `E2eeConflict` (catch up with the commits and try again).\n\nThe commit goes to the chat as `E2eeCommit`; each Welcome waits for its device, which is told with `E2eeWelcome`. Only devices of the chat's people can be welcomed.",
+        "operationId": "super_e2ee_groups_send_commit",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeCommit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/e2ee/commits": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Commits",
+        "description": "The chat group's current epoch and the commits from epoch `from` on (oldest first, at most 100): what a device at `from` needs to catch up.",
+        "operationId": "super_e2ee_groups_fetch_commits",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The epoch this device is at",
+            "schema": {
+              "description": "The epoch this device is at",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0,
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeGroupCommits"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/e2ee/group_info": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Group Info",
+        "description": "A chat group's epoch and its latest signed GroupInfo: a new session of someone in the chat joins by itself from it (an external commit, sent with Send Commit at that epoch).",
+        "operationId": "super_e2ee_groups_fetch_group_info",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeGroupInfo"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/bundle": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Encryption Bundle",
+        "description": "The wraps of your account's bundle key: one per passkey and one for the recovery words. The server cannot open any of them.",
+        "operationId": "bundle_fetch_bundle",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeBundleWraps"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save Encryption Bundle",
+        "description": "Set the wraps of your account's bundle key, replacing all before.\n\nThe first save needs only the session. Changing wraps that exist needs a validated MFA ticket (`X-MFA-Ticket`), like other security changes: a stolen session alone cannot swap the wraps.",
+        "operationId": "bundle_save_bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2eeBundleWraps"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": [],
+            "ValidMFATicket": []
+          }
+        ]
+      }
+    },
+    "/e2ee/devices/@me/state": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Device State",
+        "description": "This session's locked MLS state and its version (0 and no state when nothing was saved yet).",
+        "operationId": "devices_fetch_state",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save Device State",
+        "description": "Save this session's locked MLS state. `if_version` is the version the save builds on (0 the first time); when another tab saved first the save is refused with `E2eeConflict`: fetch, merge and try again.",
+        "operationId": "devices_save_state",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeState"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/devices/@me/key_packages": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Upload KeyPackages",
+        "description": "Keep KeyPackages of this session on the server, so others can add it to a chat. At most 100 wait at a time. The session must have saved its state first.",
+        "operationId": "devices_upload_key_packages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeKeyPackages"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeKeyPackageCount"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/key_packages/claim": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Claim KeyPackages",
+        "description": "Take one KeyPackage of every device of each person, to add them to an encrypted chat. Each KeyPackage is handed out once. A device with none left is missing from the answer. Your own session and the devices in `have` are never claimed. `devices` lists every device these people have now, so the caller can remove a member that was signed out. With `dry_run` nothing is claimed: only `devices` is filled.",
+        "operationId": "devices_claim_key_packages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeClaim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeClaimed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/welcomes": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Welcomes",
+        "description": "The Welcomes waiting for this session (oldest first, at most 100). Each stays until it is acknowledged, so a tab that closes before joining finds it again.",
+        "operationId": "groups_fetch_welcomes",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/E2eeWelcomeOut"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/welcomes/{id}": {
+      "delete": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Acknowledge Welcome",
+        "description": "This session joined from the Welcome (or cannot use it): remove it.",
+        "operationId": "groups_ack_welcome",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/archive": {
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save To Archive",
+        "description": "Keep messages in this account's history archive, each locked under a key only the account's unlocked sessions hold. A new session reads old messages from it. Only encrypted messages of chats the account is in.",
+        "operationId": "archive_save_archive",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeArchive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/archive/fetch": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch From Archive",
+        "description": "This account's archive entries for these messages (those that exist).",
+        "operationId": "archive_fetch_archive",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeArchiveFetch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeArchive"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -25633,6 +26208,11 @@
           "assets": {
             "description": "Asset link",
             "type": "string"
+          },
+          "e2ee": {
+            "description": "Whether direct messages and groups can be end-to-end encrypted (`/e2ee`, encrypted messages). Off: clients send plain messages",
+            "default": false,
+            "type": "boolean"
           }
         }
       },
@@ -28796,6 +29376,36 @@
                 ]
               }
             }
+          },
+          {
+            "description": "End-to-end encryption (proposal 0023): another commit or another tab got there first; fetch what changed and try again",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "E2eeConflict"
+                ]
+              }
+            }
+          },
+          {
+            "description": "End-to-end encryption (proposal 0023): this chat is encrypted, so a readable message cannot be sent in it",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "E2eeRequired"
+                ]
+              }
+            }
           }
         ],
         "properties": {
@@ -30217,6 +30827,15 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/MessageGameInvite"
+              }
+            ],
+            "nullable": true
+          },
+          "e2ee": {
+            "description": "End-to-end encrypted body (direct messages and groups, proposal 0023): when set, `content` is empty and only members can read it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageE2ee"
               }
             ],
             "nullable": true
@@ -36655,6 +37274,15 @@
               }
             ],
             "nullable": true
+          },
+          "e2ee": {
+            "description": "End-to-end encrypted body instead of `content` (direct messages and groups only, with `features.e2ee` on)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataMessageE2ee"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -36924,6 +37552,15 @@
             "items": {
               "$ref": "#/components/schemas/ComponentBlock"
             },
+            "nullable": true
+          },
+          "e2ee": {
+            "description": "New encrypted body of an encrypted message (proposal 0023)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataMessageE2ee"
+              }
+            ],
             "nullable": true
           }
         }
@@ -48935,7 +49572,7 @@
                 "type": "string"
               },
               "provision": {
-                "description": "The provision, e.g. \"\u00a7 130\"",
+                "description": "The provision, e.g. \"§ 130\"",
                 "type": "string"
               }
             }
@@ -49790,7 +50427,7 @@
             }
           },
           "failed": {
-            "description": "Case id \u2192 error type",
+            "description": "Case id → error type",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -51829,6 +52466,457 @@
           "Friends",
           "Mutual"
         ]
+      },
+      "DataE2eeArchive": {
+        "description": "Messages to keep in the account's history archive",
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeArchiveEntry"
+            },
+            "maxItems": 100,
+            "minItems": 1
+          }
+        }
+      },
+      "E2eeWelcomeOut": {
+        "description": "A Welcome into a chat for this device",
+        "type": "object",
+        "required": [
+          "channel",
+          "data",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "description": "Acknowledge it with `DELETE /e2ee/welcomes/{id}` once joined",
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeGroupInfo": {
+        "description": "A chat group's epoch and its latest GroupInfo",
+        "type": "object",
+        "required": [
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "group_info": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DataMessageE2ee": {
+        "description": "Encrypted body of a message to send (proposal 0023)",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "MLS epoch of the group the ciphertext was made in",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "description": "Session (device) sending it: one of the sender's own sessions",
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1
+          },
+          "data": {
+            "description": "Base64 of the MLS ciphertext; at most 64 KiB once decoded",
+            "type": "string",
+            "maxLength": 87384,
+            "minLength": 1
+          }
+        }
+      },
+      "E2eeArchiveEntry": {
+        "description": "One message of the account's history archive, locked",
+        "type": "object",
+        "required": [
+          "data",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeKeyPackageCount": {
+        "description": "How many KeyPackages of this device wait on the server",
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        }
+      },
+      "E2eeGroupCommits": {
+        "description": "A chat's group: its epoch and the commits since the asked epoch",
+        "type": "object",
+        "required": [
+          "commits",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeCommit"
+            }
+          }
+        }
+      },
+      "E2eeBundleWraps": {
+        "description": "The wraps of an account's bundle key",
+        "type": "object",
+        "required": [
+          "wraps"
+        ],
+        "properties": {
+          "wraps": {
+            "description": "At most 20 (checked by the route): one per passkey and one for the recovery words",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeWrap"
+            }
+          }
+        }
+      },
+      "DataE2eeKeyPackages": {
+        "description": "KeyPackages of this device to keep on the server",
+        "type": "object",
+        "required": [
+          "key_packages"
+        ],
+        "properties": {
+          "key_packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "E2eeClaimed": {
+        "description": "Claimed KeyPackages; a device with none left is missing",
+        "type": "object",
+        "required": [
+          "key_packages"
+        ],
+        "properties": {
+          "key_packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeClaimedKeyPackage"
+            }
+          },
+          "devices": {
+            "description": "Every device these people have now (the caller's own session included): a member of the chat that is not here was signed out",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeDeviceRef"
+            }
+          }
+        }
+      },
+      "E2eeArchive": {
+        "description": "Messages of the history archive (those that exist)",
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeArchiveEntry"
+            }
+          }
+        }
+      },
+      "E2eeClaimedKeyPackage": {
+        "description": "One claimed KeyPackage",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "DataE2eeClaim": {
+        "description": "Ask for KeyPackages of every device of these people",
+        "type": "object",
+        "required": [
+          "users"
+        ],
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "have": {
+            "description": "Devices the caller already has in the chat: none of theirs is claimed",
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "dry_run": {
+            "description": "Only list the devices; claim nothing (to see whether everyone in a chat can take part before using anyone's KeyPackages)",
+            "default": false,
+            "type": "boolean"
+          }
+        }
+      },
+      "MessageE2ee": {
+        "description": "An end-to-end encrypted message body: MLS ciphertext the server cannot read (proposal 0023)",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "MLS epoch of the group when it was sent",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "description": "Session (device) that sent it",
+            "type": "string"
+          },
+          "data": {
+            "description": "Base64 (standard, padded) of the MLS ciphertext",
+            "type": "string"
+          }
+        }
+      },
+      "E2eeCommit": {
+        "description": "A commit of a chat's group",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "The epoch it moved the group from",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "DataE2eeState": {
+        "description": "Save this device's locked state",
+        "type": "object",
+        "required": [
+          "if_version",
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "description": "The locked MLS state",
+            "type": "string"
+          },
+          "if_version": {
+            "description": "The version this save builds on (0 the first time)",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "DataE2eeCommit": {
+        "description": "Move a chat's group from `epoch` to the next",
+        "type": "object",
+        "required": [
+          "commit",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "commit": {
+            "type": "string"
+          },
+          "welcomes": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataE2eeWelcome"
+            }
+          },
+          "group_info": {
+            "description": "The group's signed GroupInfo after this commit: lets a new session of someone in the chat join by itself",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "E2eeState": {
+        "description": "This device's locked state",
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "description": "0 when nothing was saved yet",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "DataE2eeArchiveFetch": {
+        "description": "Ask for messages of the account's history archive",
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1
+          }
+        }
+      },
+      "DataE2eeWelcome": {
+        "description": "A Welcome for one new device",
+        "type": "object",
+        "required": [
+          "data",
+          "device"
+        ],
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeDeviceRef": {
+        "description": "A device of a person",
+        "type": "object",
+        "required": [
+          "device",
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeWrap": {
+        "description": "One wrap of an account's bundle key",
+        "type": "object",
+        "required": [
+          "data",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "description": "`passkey` or `recovery`",
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1
+          },
+          "credential_id": {
+            "description": "The passkey's credential id (base64url), for `passkey`",
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "nullable": true
+          },
+          "data": {
+            "description": "The wrapped bundle key",
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          }
+        }
       }
     },
     "securitySchemes": {

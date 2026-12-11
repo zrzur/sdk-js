@@ -68,6 +68,10 @@ export type HydratedMessage = {
   sticker?: MessageSticker;
   /** Invite to play a game (Zrzur) */
   gameInvite?: MessageGameInvite;
+  /** End-to-end encrypted body: the server cannot read it (Zrzur, 0023) */
+  e2ee?: APITypes.MessageE2ee;
+  /** Where the decryption of `e2ee` stands on this device */
+  e2eeState?: "pending" | "ok" | "failed";
   flags?: MessageFlags;
 };
 
@@ -121,6 +125,8 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     poll: (message) => message.poll ?? undefined,
     sticker: (message) => message.sticker ?? undefined,
     gameInvite: (message) => message.game_invite ?? undefined,
+    e2ee: (message) => message.e2ee ?? undefined,
+    e2eeState: (message) => (message.e2ee ? "pending" : undefined),
     flags: (message) => message.flags!,
   },
   initialHydration: () => ({

@@ -40,6 +40,11 @@ export class MessageCollection extends ClassCollection<
     } else {
       const instance = new Message(this, id);
       this.create(id, "message", instance, this.client, data);
+      if (data.e2ee) {
+        // end-to-end encrypted: the text comes from the app's codec
+        this.updateUnderlyingObject(id, "e2eeState", "pending");
+        this.client.messageCodec?.decode(instance);
+      }
       if (isNew) this.client.emit("messageCreate", instance);
       return instance;
     }

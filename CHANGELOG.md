@@ -8,6 +8,7 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 - Server stickers: `@zrzur/sdk/solid/stickers` (`fetchStickers`, `createSticker`, `editSticker`, `deleteSticker`, `stickerUrl`), the `stickerEvent` client event, `Message.sticker`, the `ManageStickers` permission (bit 5) and the sticker routes and types in the API layer.
 - Invites to play and Ask to Join: `Message.gameInvite` (the game, the group, whether Join puts people into the game, the expiry; never the join secret), the `gameJoinEvent` client event (`GameJoinRequest` to the person playing, `GameJoinAnswer` to the person who asked), `party` on activities and `joinable` on `DataActivity`, `join_requests` in the privacy settings, and the `/game-invites` routes and types in the API layer.
+- End-to-end encryption hook (proposal 0023): the SDK holds no key and runs no crypto. An app that encrypts direct messages and groups sets `client.messageCodec` (`MessageCodec`); `Channel.sendMessage` and `Message.edit` then send its ciphertext in DMs and groups, and every encrypted message loaded or received is passed to its `decode`. `Message.e2ee`, `Message.e2eeState` (`pending`, `ok`, `failed`), `Message.setDecrypted()`, the `messageDecrypted` and `e2eeEvent` events, and the `/e2ee` routes and types.
 
 ## [2.3.0] - 2026-12-09
 
