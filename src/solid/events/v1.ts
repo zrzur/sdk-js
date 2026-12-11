@@ -6,6 +6,7 @@ import { ReactiveSet } from "@solid-primitives/set";
 import type {
   DesignEvent,
   ServerMessage,
+  StickerEvent,
   VoiceEvent,
 } from "../../core/protocol.js";
 import type { Client } from "../Client.js";
@@ -1084,6 +1085,9 @@ export async function handleEvent(
       // the Designs gallery keeps its own list
       else if (event.type.startsWith("CommunityItem"))
         client.emit("designEvent", event as DesignEvent);
+      // server stickers: kept by the screens that show them
+      else if (/^Sticker(Create|Update|Delete)$/.test(event.type))
+        client.emit("stickerEvent", event as StickerEvent);
   }
 }
 

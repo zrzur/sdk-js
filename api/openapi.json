@@ -13982,6 +13982,255 @@
         ]
       }
     },
+    "/servers/{target}/stickers": {
+      "get": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Fetch Stickers",
+        "description": "The stickers of a server and how many it may have.",
+        "operationId": "stickers_list_stickers",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/stickers/{sticker_id}": {
+      "put": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Add Sticker",
+        "description": "Add a sticker by its Autumn upload id (tag `stickers`), which becomes its id. Needs Manage Stickers (or Manage Customisation); how many a server may have grows with its Wings level.",
+        "operationId": "stickers_create_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataCreateSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Remove Sticker",
+        "description": "Remove a sticker and its file (needs Manage Stickers or Manage Customisation). Messages that carried it keep its name.",
+        "operationId": "stickers_delete_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Edit Sticker",
+        "description": "Rename a sticker, change its description or emoji, or clear them (needs Manage Stickers or Manage Customisation).",
+        "operationId": "stickers_edit_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
     "/servers/{target}/roles/ranks": {
       "patch": {
         "tags": [
@@ -26595,6 +26844,27 @@
             }
           },
           {
+            "description": "This server has as many stickers as it may have",
+            "type": "object",
+            "required": [
+              "max",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "TooManyStickers"
+                ]
+              },
+              "max": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0
+              }
+            }
+          },
+          {
             "description": "This library sound is on the server's soundboard already",
             "type": "object",
             "required": [
@@ -29718,6 +29988,15 @@
             "type": "integer",
             "format": "uint32",
             "minimum": 0
+          },
+          "sticker": {
+            "description": "Sticker carried by this message, as it was when sent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageSticker"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -31975,6 +32254,165 @@
             "nullable": true
           }
         }
+      },
+      "MessageSticker": {
+        "description": "The sticker a message carries, as it was when it was sent. A sticker removed later keeps its name here; its picture is gone.",
+        "type": "object",
+        "required": [
+          "_id",
+          "name"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Sticker id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name when it was sent",
+            "type": "string"
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "StickerList": {
+        "description": "A server's stickers",
+        "type": "object",
+        "required": [
+          "limit",
+          "stickers"
+        ],
+        "properties": {
+          "stickers": {
+            "description": "Its stickers, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sticker"
+            }
+          },
+          "limit": {
+            "description": "Most stickers this server may have (more with Wings)",
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        }
+      },
+      "Sticker": {
+        "description": "A sticker of a server",
+        "type": "object",
+        "required": [
+          "_id",
+          "creator_id",
+          "name",
+          "server"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Unique id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "server": {
+            "description": "Server it belongs to",
+            "type": "string"
+          },
+          "creator_id": {
+            "description": "Who added it",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name",
+            "type": "string"
+          },
+          "description": {
+            "description": "What it shows, for people who can't see it",
+            "type": "string",
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "nullable": true
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "DataCreateSticker": {
+        "description": "Add a sticker to a server",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name (2-30 characters)",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2
+          },
+          "description": {
+            "description": "What it shows (up to 100 characters)",
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "nullable": true
+          }
+        }
+      },
+      "DataEditSticker": {
+        "description": "Change a sticker",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "New name (2-30 characters)",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2,
+            "nullable": true
+          },
+          "description": {
+            "description": "New description (up to 100 characters)",
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "nullable": true
+          },
+          "emoji": {
+            "description": "New related emoji",
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "nullable": true
+          },
+          "remove": {
+            "description": "Fields to clear",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldsSticker"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "FieldsSticker": {
+        "description": "Fields of a sticker that can be cleared",
+        "type": "string",
+        "enum": [
+          "Description",
+          "Emoji"
+        ]
       },
       "Poll": {
         "description": "Poll carried by a message\n\nAnswers show only how many people chose them; who chose what is read with `GET /channels/{target}/messages/{msg}/polls/answers/{answer}/voters`.",
@@ -35961,6 +36399,11 @@
             "type": "integer",
             "format": "uint32",
             "minimum": 0,
+            "nullable": true
+          },
+          "sticker": {
+            "description": "Id of a sticker of this channel's server to send",
+            "type": "string",
             "nullable": true
           }
         }
@@ -41956,6 +42399,52 @@
                 ]
               },
               "sound": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "A sticker was added",
+            "type": "object",
+            "required": [
+              "name",
+              "sticker",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "StickerCreate"
+                ]
+              },
+              "sticker": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "A sticker was removed",
+            "type": "object",
+            "required": [
+              "name",
+              "sticker",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "StickerDelete"
+                ]
+              },
+              "sticker": {
                 "type": "string"
               },
               "name": {

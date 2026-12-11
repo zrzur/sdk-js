@@ -441,7 +441,17 @@ export type ServerMessage =
       user?: User | null;
     }
   | VoiceEvent
-  | DesignEvent;
+  | DesignEvent
+  | StickerEvent;
+
+/**
+ * Changes to a server's stickers (the client hands them on as
+ * `stickerEvent`; the stickers themselves are fetched when needed)
+ */
+export type StickerEvent =
+  | ({ type: "StickerCreate" } & APITypes.Sticker)
+  | ({ type: "StickerUpdate" } & APITypes.Sticker)
+  | { type: "StickerDelete"; id: string; server: string };
 
 /**
  * Changes to the public Designs gallery (decorations, nameplates, effects,
@@ -522,7 +532,11 @@ export type VoiceEvent =
  * nobody answered, the caller stopped ringing them, or the call ended
  */
 export type RingEndReason =
-  "Declined" | "Answered" | "Missed" | "Stopped" | "Ended";
+  | "Declined"
+  | "Answered"
+  | "Missed"
+  | "Stopped"
+  | "Ended";
 
 /**
  * Policy change type
@@ -661,7 +675,10 @@ export type Interaction = {
 
 /** Progress of an interaction, sent to the user who started it */
 export type InteractionState =
-  "Deferred" | "DeferredUpdate" | "Responded" | "Failed";
+  | "Deferred"
+  | "DeferredUpdate"
+  | "Responded"
+  | "Failed";
 
 /** A message only the invoking user sees; never stored in the channel */
 export type EphemeralMessage = {

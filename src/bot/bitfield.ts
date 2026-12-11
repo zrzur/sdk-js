@@ -32,7 +32,7 @@ export const UNSUPPORTED_PERMISSIONS: Readonly<Record<string, string>> = {
   UseApplicationCommands:
     "every member may use commands on Zrzur; hide one with setDefaultMemberPermissions",
   CreatePrivateThreads: "Zrzur has no private threads",
-  UseExternalStickers: "Zrzur has no stickers",
+  UseExternalStickers: "a Zrzur server's stickers are sent in that server only",
   CreateGuildExpressions: "use ManageGuildExpressions (Manage Customisation)",
   UseEmbeddedActivities: "Zrzur has no embedded activities",
   SendVoiceMessages: "Zrzur has no separate voice-message permission",
@@ -107,6 +107,7 @@ export const PermissionFlagsBits = Object.freeze({
   ManageJoinRequests: Permission.ManageJoinRequests,
   CreateForumPosts: Permission.CreateForumPosts,
   ManageSoundboard: Permission.ManageSoundboard,
+  ManageStickers: Permission.ManageStickers,
 } as const);
 
 export type PermissionsString = keyof typeof PermissionFlagsBits;

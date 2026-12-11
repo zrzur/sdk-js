@@ -157,6 +157,7 @@ test("every permission name maps to the Zrzur bit of the same action", () => {
     ManageJoinRequests: "ManageJoinRequests",
     CreateForumPosts: "CreateForumPosts",
     ManageSoundboard: "ManageSoundboard",
+    ManageStickers: "ManageStickers",
   };
   assert.deepEqual(Object.keys(PermissionFlagsBits).sort(), Object.keys(expected).sort());
   for (const [name, zrzur] of Object.entries(expected)) {

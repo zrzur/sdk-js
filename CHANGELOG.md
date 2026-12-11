@@ -2,6 +2,12 @@
 
 All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [semantic versioning](https://semver.org/). Release notes are also on [GitHub Releases](https://github.com/zrzur/sdk-js/releases) and the package on [npm](https://www.npmjs.com/package/@zrzur/sdk).
 
+## [Unreleased]
+
+### Added
+
+- Server stickers: `@zrzur/sdk/solid/stickers` (`fetchStickers`, `createSticker`, `editSticker`, `deleteSticker`, `stickerUrl`), the `stickerEvent` client event, `Message.sticker`, the `ManageStickers` permission (bit 5) and the sticker routes and types in the API layer.
+
 ## [2.3.0] - 2026-12-09
 
 ### Changed

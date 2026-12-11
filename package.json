@@ -23,6 +23,10 @@
       "types": "./lib/solid/voiceExtras.d.ts",
       "default": "./lib/solid/voiceExtras.js"
     },
+    "./solid/stickers": {
+      "types": "./lib/solid/stickers.d.ts",
+      "default": "./lib/solid/stickers.js"
+    },
     "./rpc": {
       "types": "./lib/rpc/index.d.ts",
       "default": "./lib/rpc/index.js"

@@ -21,6 +21,7 @@ import type {
   DataActivity,
   DesignEvent,
   ProtocolV1,
+  StickerEvent,
   VoiceEvent,
 } from "../core/protocol.js";
 import {
@@ -139,6 +140,8 @@ export type Events = {
   voiceEvent: [event: VoiceEvent];
   /** The public Designs gallery changed */
   designEvent: [event: DesignEvent];
+  /** A server's stickers changed (Zrzur) */
+  stickerEvent: [event: StickerEvent];
   userMoveVoiceChannel: [
     move: { node: string; from: string; to: string; token: string },
   ];

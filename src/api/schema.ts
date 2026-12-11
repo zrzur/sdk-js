@@ -3732,6 +3732,54 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/servers/{target}/stickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Stickers
+         * @description The stickers of a server and how many it may have.
+         */
+        get: operations["stickers_list_stickers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/stickers/{sticker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add Sticker
+         * @description Add a sticker by its Autumn upload id (tag `stickers`), which becomes its id. Needs Manage Stickers (or Manage Customisation); how many a server may have grows with its Wings level.
+         */
+        put: operations["stickers_create_sticker"];
+        post?: never;
+        /**
+         * Remove Sticker
+         * @description Remove a sticker and its file (needs Manage Stickers or Manage Customisation). Messages that carried it keep its name.
+         */
+        delete: operations["stickers_delete_sticker"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Sticker
+         * @description Rename a sticker, change its description or emoji, or clear them (needs Manage Stickers or Manage Customisation).
+         */
+        patch: operations["stickers_edit_sticker"];
+        trace?: never;
+    };
     "/servers/{target}/roles/ranks": {
         parameters: {
             query?: never;
@@ -7816,6 +7864,11 @@ export type components = {
             max: number;
         } | {
             /** @enum {string} */
+            type: "TooManyStickers";
+            /** Format: uint */
+            max: number;
+        } | {
+            /** @enum {string} */
             type: "SoundAlreadyAdded";
         } | {
             /** @enum {string} */
@@ -8729,6 +8782,8 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number;
+            /** @description Sticker carried by this message, as it was when sent */
+            sticker?: components["schemas"]["MessageSticker"] | null;
         };
         /** @description Server Member */
         Member: {
@@ -9420,6 +9475,67 @@ export type components = {
             /** @description Short note the person forwarding added */
             note?: string | null;
         };
+        /** @description The sticker a message carries, as it was when it was sent. A sticker removed later keeps its name here; its picture is gone. */
+        MessageSticker: {
+            /** @description Sticker id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Name when it was sent */
+            name: string;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description A server's stickers */
+        StickerList: {
+            /** @description Its stickers, oldest first */
+            stickers: components["schemas"]["Sticker"][];
+            /**
+             * Format: uint
+             * @description Most stickers this server may have (more with Wings)
+             */
+            limit: number;
+        };
+        /** @description A sticker of a server */
+        Sticker: {
+            /** @description Unique id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Server it belongs to */
+            server: string;
+            /** @description Who added it */
+            creator_id: string;
+            /** @description Name */
+            name: string;
+            /** @description What it shows, for people who can't see it */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description Add a sticker to a server */
+        DataCreateSticker: {
+            /** @description Name (2-30 characters) */
+            name: string;
+            /** @description What it shows (up to 100 characters) */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+        };
+        /** @description Change a sticker */
+        DataEditSticker: {
+            /** @description New name (2-30 characters) */
+            name?: string | null;
+            /** @description New description (up to 100 characters) */
+            description?: string | null;
+            /** @description New related emoji */
+            emoji?: string | null;
+            /** @description Fields to clear */
+            remove?: components["schemas"]["FieldsSticker"][] | null;
+        };
+        /**
+         * @description Fields of a sticker that can be cleared
+         * @enum {string}
+         */
+        FieldsSticker: "Description" | "Emoji";
         /**
          * @description Poll carried by a message
          *
@@ -11045,6 +11161,8 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number | null;
+            /** @description Id of a sticker of this channel's server to send */
+            sticker?: string | null;
         };
         /** @description What this message should reply to and how */
         ReplyIntent: {
@@ -13323,6 +13441,16 @@ export type components = {
             /** @enum {string} */
             type: "SoundboardSoundDelete";
             sound: string;
+            name: string;
+        } | {
+            /** @enum {string} */
+            type: "StickerCreate";
+            sticker: string;
+            name: string;
+        } | {
+            /** @enum {string} */
+            type: "StickerDelete";
+            sticker: string;
             name: string;
         } | {
             /** @enum {string} */
@@ -24267,6 +24395,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SoundboardSound"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_list_stickers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StickerList"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_create_sticker: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCreateSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_delete_sticker: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_edit_sticker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sticker"];
                 };
             };
             /** @description An error occurred. */

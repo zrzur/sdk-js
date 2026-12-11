@@ -21,6 +21,7 @@ import type {
   MessageForward,
   MessageInteraction,
   MessagePoll,
+  MessageSticker,
 } from "../hydration/message.js";
 
 import type { Channel } from "./Channel.js";
@@ -293,6 +294,14 @@ export class Message {
    */
   get poll(): MessagePoll | undefined {
     return this.#collection.getUnderlyingObject(this.id).poll;
+  }
+
+  /**
+   * Sticker carried by this message, if any (Zrzur). Its name stays after
+   * the sticker is removed; its picture does not.
+   */
+  get sticker(): MessageSticker | undefined {
+    return this.#collection.getUnderlyingObject(this.id).sticker;
   }
 
   /**
