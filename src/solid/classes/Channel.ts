@@ -426,6 +426,14 @@ export class Channel {
   }
 
   /**
+   * Whether this message request waits in the Spam folder: its sender
+   * looked like a mass sender (cleared when it is accepted)
+   */
+  get requestSpam(): boolean {
+    return this.#collection.getUnderlyingObject(this.id).requestSpam ?? false;
+  }
+
+  /**
    * Whether this direct message is a message request for the current user
    */
   get isMessageRequest(): boolean {
@@ -446,6 +454,7 @@ export class Channel {
       `/channels/${this.id as ""}/accept_request`,
     );
     this.#collection.updateUnderlyingObject(this.id, "requestFor", undefined);
+    this.#collection.updateUnderlyingObject(this.id, "requestSpam", false);
   }
 
   /**

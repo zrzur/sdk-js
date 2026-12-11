@@ -37,6 +37,8 @@ export type HydratedChannel = {
   lastMessageId?: string;
   /** A message request: the recipient who has not accepted it yet */
   requestFor?: string;
+  /** The message request waits in the Spam folder */
+  requestSpam: boolean;
 
   voice?: {
     maxUsers?: number;
@@ -188,6 +190,8 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
     lastMessageId: (channel) => channel.last_message_id!,
     requestFor: (channel) =>
       (channel as { request_for?: string | null }).request_for ?? undefined,
+    requestSpam: (channel) =>
+      (channel as { request_spam?: boolean }).request_spam === true,
     slowmode: (channel) => channel.slowmode ?? 0,
     announcement: (channel) => channel.announcement || false,
     voice: (channel) =>
@@ -224,4 +228,5 @@ Object.assign(channelHydration.keyMapping as Record<string, string>, {
   forum: "forum",
   ticket: "ticket",
   request_for: "requestFor",
+  request_spam: "requestSpam",
 });
