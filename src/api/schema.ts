@@ -8576,6 +8576,25 @@ export type components = {
         } | {
             /** @enum {string} */
             type: "E2eeRequired";
+        } | {
+            /** @enum {string} */
+            type: "TooManyUserNotes";
+            /** Format: uint */
+            max: number;
+        } | {
+            /** @enum {string} */
+            type: "GameNotFound";
+        } | {
+            /** @enum {string} */
+            type: "GameCatalogueUnavailable";
+        } | {
+            /** @enum {string} */
+            type: "ContactLimited";
+            /** Format: int64 */
+            until: number;
+        } | {
+            /** @enum {string} */
+            type: "MediaBlocked";
         });
         /** @description User */
         User: {
@@ -15955,9 +15974,10 @@ export type components = {
          *     - `ClearActivity`: What the person is doing right now (rich presence) is taken off
          *     - `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)
          *     - `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)
+         *     - `LimitContact`: Limited access: no new message requests, friend requests or group invitations to people who are not friends until it expires. Taken automatically after too many requests (proposal 0026); does not count against standing.
          * @enum {string}
          */
-        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture";
+        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture" | "LimitContact";
         /** @description Why an action was taken (DSA Art. 17(3)(d) and (e)): either a law the content breaks, or one of Zrzur's own rules */
         SafetyGround: {
             /** @enum {string} */

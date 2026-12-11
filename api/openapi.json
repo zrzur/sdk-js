@@ -29406,6 +29406,92 @@
                 ]
               }
             }
+          },
+          {
+            "description": "This person keeps this many notes about other people already",
+            "type": "object",
+            "required": [
+              "max",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "TooManyUserNotes"
+                ]
+              },
+              "max": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0.0
+              }
+            }
+          },
+          {
+            "description": "No game with this id in the catalogue",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GameNotFound"
+                ]
+              }
+            }
+          },
+          {
+            "description": "The game catalogue is off on this server, or its sources did not answer",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GameCatalogueUnavailable"
+                ]
+              }
+            }
+          },
+          {
+            "description": "Limited access after too many message or friend requests: no new ones until `until` (milliseconds since 1970). An automatic Trust & Safety action the person can appeal.",
+            "type": "object",
+            "required": [
+              "type",
+              "until"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ContactLimited"
+                ]
+              },
+              "until": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "description": "This file (or a picture very like it) was removed earlier for breaking the rules, and can't be uploaded again. Checked automatically at upload (proposal 0026).",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "MediaBlocked"
+                ]
+              }
+            }
           }
         ],
         "properties": {
@@ -49533,7 +49619,7 @@
         }
       },
       "SafetyActionKind": {
-        "description": "Kind of moderation action\n\n- `Warning`: Recorded on the account's standing, nothing else changes\n- `RemoveMessage`: The reported message is removed from its channel\n- `SuspendAccount`: Account suspended for a number of days\n- `BanAccount`: Account banned from the platform\n- `DisableBot`: Bot / application can no longer sign in and is unlisted\n- `RemoveDiscoverListing`: Server or bot removed from Discover\n- `SuspendCommunityItem`: Community design taken out of the gallery\n- `SuspendCreator`: Creator paused: their designs are hidden until they are reinstated\n- `ClearActivity`: What the person is doing right now (rich presence) is taken off\n- `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)\n- `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)",
+        "description": "Kind of moderation action\n\n- `Warning`: Recorded on the account's standing, nothing else changes\n- `RemoveMessage`: The reported message is removed from its channel\n- `SuspendAccount`: Account suspended for a number of days\n- `BanAccount`: Account banned from the platform\n- `DisableBot`: Bot / application can no longer sign in and is unlisted\n- `RemoveDiscoverListing`: Server or bot removed from Discover\n- `SuspendCommunityItem`: Community design taken out of the gallery\n- `SuspendCreator`: Creator paused: their designs are hidden until they are reinstated\n- `ClearActivity`: What the person is doing right now (rich presence) is taken off\n- `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)\n- `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)\n- `LimitContact`: Limited access: no new message requests, friend requests or group invitations to people who are not friends until it expires. Taken automatically after too many requests (proposal 0026); does not count against standing.",
         "type": "string",
         "enum": [
           "Warning",
@@ -49546,7 +49632,8 @@
           "SuspendCreator",
           "ClearActivity",
           "BlockActivityApp",
-          "BlockActivityPicture"
+          "BlockActivityPicture",
+          "LimitContact"
         ]
       },
       "SafetyGround": {
