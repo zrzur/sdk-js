@@ -5,8 +5,8 @@ import { ReactiveSet } from "@solid-primitives/set";
 
 import type {
   DesignEvent,
-  GameJoinEvent,
   E2eeEvent,
+  GameJoinEvent,
   ServerMessage,
   StickerEvent,
   VoiceEvent,

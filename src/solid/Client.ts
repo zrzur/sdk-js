@@ -20,8 +20,8 @@ import {
 import type {
   DataActivity,
   DesignEvent,
-  GameJoinEvent,
   E2eeEvent,
+  GameJoinEvent,
   ProtocolV1,
   StickerEvent,
   VoiceEvent,
