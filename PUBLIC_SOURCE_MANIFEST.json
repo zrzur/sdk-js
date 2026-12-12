@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f345fcc95c24efd2f6111b36a906f5f81594d1c5794383bf65a59bc6676ccff4",
-      "bytes": 43590,
+      "sha256": "67d68899834fc61f4c33924e46505ee81544fdb677d079d4504e00c74fc69446",
+      "bytes": 44905,
       "category": "public-documentation"
     },
     {
@@ -364,7 +364,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "9be3dca0029f8e2bb79a0e10039cea540474a635a0ad25c751e084f6b54cda38",
+      "sha256": "e7908f3a5f02462285306e7c955de13283b34b8b6c34622b7c0705c6be561616",
       "bytes": 3931,
       "category": "product-source-or-build-manifest"
     },
