@@ -4,11 +4,26 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-12
+
+For Zrzur 26.5.0. New features only: nothing is removed or changed in a way that breaks existing code.
+
 ### Added
 
 - Server stickers: `@zrzur/sdk/solid/stickers` (`fetchStickers`, `createSticker`, `editSticker`, `deleteSticker`, `stickerUrl`), the `stickerEvent` client event, `Message.sticker`, the `ManageStickers` permission (bit 5) and the sticker routes and types in the API layer.
+- Your own stickers: `fetchOwnStickers`, `createOwnSticker`, `saveStickerFromMessage`, `editOwnSticker` and `deleteOwnSticker` in `@zrzur/sdk/solid/stickers`, the `/users/@me/stickers` routes, and the `UserSticker` and `UserStickerList` types.
 - Invites to play and Ask to Join: `Message.gameInvite` (the game, the group, whether Join puts people into the game, the expiry; never the join secret), the `gameJoinEvent` client event (`GameJoinRequest` to the person playing, `GameJoinAnswer` to the person who asked), `party` on activities and `joinable` on `DataActivity`, `join_requests` in the privacy settings, and the `/game-invites` routes and types in the API layer.
 - End-to-end encryption hook (proposal 0023): the SDK holds no key and runs no crypto. An app that encrypts direct messages and groups sets `client.messageCodec` (`MessageCodec`); `Channel.sendMessage` and `Message.edit` then send its ciphertext in DMs and groups, and every encrypted message loaded or received is passed to its `decode`. `Message.e2ee`, `Message.e2eeState` (`pending`, `ok`, `failed`), `Message.setDecrypted()`, the `messageDecrypted` and `e2eeEvent` events, and the `/e2ee` routes and types.
+- Safety: `Channel.requestSpam` (a message request in the Spam folder) and `RequestSpam` in channel updates, `Server.mediaFilter` (the server-wide sensitive picture filter), and `LimitContact` and the friend request captcha in the API types.
+- `keep_account` on both login forms: signing in cancels the account's own scheduled deletion.
+- Gift links: the three `/billing/gifts` routes, `GiftCode`, `GiftCodeState`, `GiftItem`, the `GiftCode` order product, the `Gift` Wings source and the `GiftCodeUsed` error.
+- Connections and linked roles: the Bluesky connection, the Spotify, Xbox and PlayStation services, and the linked roles routes.
+- Local prices: `country` and `price_percent` on billing plans.
+- New error types: `TooManyUserNotes`, `GameNotFound`, `GameCatalogueUnavailable`, `ContactLimited`, `MediaBlocked`, `E2eeConflict` and `E2eeRequired`.
+
+### Changed
+
+- The bot guide says which game-invite and sticker routes bots can use.
 
 ## [2.3.0] - 2026-12-09
 
