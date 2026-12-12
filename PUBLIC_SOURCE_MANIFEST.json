@@ -1198,8 +1198,8 @@
     },
     {
       "path": "test/unit/gateway-compression.test.mjs",
-      "sha256": "a053a9bc7eda3c48ae11d0f79e7001c1fa25a4655930b2678949e8f82e2398c1",
-      "bytes": 6728,
+      "sha256": "0b7ce7878e091114d2a2eb53b3544af2b3d4e7bd4a0e66729d66ff5b0f5a973b",
+      "bytes": 7154,
       "category": "synthetic-test-source-or-fixture"
     },
     {
