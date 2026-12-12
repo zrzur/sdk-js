@@ -9,13 +9,22 @@ import type {
   DataEditSticker,
   Sticker,
   StickerList,
+  UserSticker,
+  UserStickerList,
 } from "../api/types.js";
 
 import type { Client } from "./Client.js";
 import type { Server } from "./classes/Server.js";
 import { withoutTrailingSlashes } from "./lib/trailingSlash.js";
 
-export type { DataCreateSticker, DataEditSticker, Sticker, StickerList };
+export type {
+  DataCreateSticker,
+  DataEditSticker,
+  Sticker,
+  StickerList,
+  UserSticker,
+  UserStickerList,
+};
 
 /** A server's stickers and how many it may have */
 export function fetchStickers(
@@ -64,6 +73,51 @@ export async function deleteSticker(
   await client.api.delete(
     `/servers/${server.id as ""}/stickers/${stickerId as ""}`,
   );
+}
+
+/** Your own stickers (sent in any chat) and how many you may keep */
+export function fetchOwnStickers(client: Client): Promise<UserStickerList> {
+  return client.api.get("/users/@me/stickers");
+}
+
+/**
+ * Add a sticker of your own, uploaded to the `stickers` tag
+ * @param fileId Upload id
+ */
+export function createOwnSticker(
+  client: Client,
+  fileId: string,
+  data: DataCreateSticker,
+): Promise<UserSticker> {
+  return client.api.put(`/users/@me/stickers/${fileId as ""}`, data);
+}
+
+/**
+ * Keep the sticker of a message you can read among your own (its picture
+ * is copied, so it stays when the original is removed)
+ */
+export function saveStickerFromMessage(
+  client: Client,
+  messageId: string,
+): Promise<UserSticker> {
+  return client.api.put(`/users/@me/stickers/from/${messageId as ""}`);
+}
+
+/** Change one of your own stickers */
+export function editOwnSticker(
+  client: Client,
+  stickerId: string,
+  data: DataEditSticker,
+): Promise<UserSticker> {
+  return client.api.patch(`/users/@me/stickers/${stickerId as ""}`, data);
+}
+
+/** Remove one of your own stickers and its picture */
+export async function deleteOwnSticker(
+  client: Client,
+  stickerId: string,
+): Promise<void> {
+  await client.api.delete(`/users/@me/stickers/${stickerId as ""}`);
 }
 
 /**

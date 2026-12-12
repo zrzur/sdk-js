@@ -7850,6 +7850,74 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/users/@me/stickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Your Stickers
+         * @description Your own stickers, oldest first, and how many you may keep.
+         */
+        get: operations["stickers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/stickers/{sticker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add Your Sticker
+         * @description Add a sticker of your own by its Autumn upload id (tag `stickers`), which becomes its id.
+         */
+        put: operations["stickers_create"];
+        post?: never;
+        /**
+         * Remove Your Sticker
+         * @description Remove one of your stickers and its picture. Messages that carried it keep its name.
+         */
+        delete: operations["stickers_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Your Sticker
+         * @description Rename one of your stickers, change its description or emoji, or clear them.
+         */
+        patch: operations["stickers_edit"];
+        trace?: never;
+    };
+    "/users/@me/stickers/from/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Sticker From Message
+         * @description Keep the sticker of a message you can read among your own. Its picture is copied, so it stays yours even when the sticker is removed where it came from.
+         */
+        put: operations["stickers_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -17512,6 +17580,31 @@ export type components = {
         /** @description Make a role a linked role */
         DataSetLinkedRole: {
             service: string;
+        };
+        /** @description A sticker a person keeps for themself and can send in any chat: uploaded by them or saved from a message (owner, 2026-12-12) */
+        UserSticker: {
+            /** @description Unique id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Whose it is */
+            owner: string;
+            /** @description Name */
+            name: string;
+            /** @description What it shows, for people who can't see it */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description A person's own stickers */
+        UserStickerList: {
+            /** @description Their stickers, oldest first */
+            stickers: components["schemas"]["UserSticker"][];
+            /**
+             * Format: uint
+             * @description Most they may keep (more with Zrzur Plus)
+             */
+            limit: number;
         };
     };
     responses: never;
@@ -33081,6 +33174,161 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserStickerList"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCreateSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
+                };
             };
             /** @description An error occurred. */
             default: {

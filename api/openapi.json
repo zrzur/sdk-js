@@ -26603,6 +26603,255 @@
           }
         ]
       }
+    },
+    "/users/@me/stickers": {
+      "get": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Fetch Your Stickers",
+        "description": "Your own stickers, oldest first, and how many you may keep.",
+        "operationId": "stickers_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStickerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/stickers/{sticker_id}": {
+      "put": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Add Your Sticker",
+        "description": "Add a sticker of your own by its Autumn upload id (tag `stickers`), which becomes its id.",
+        "operationId": "stickers_create",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataCreateSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Remove Your Sticker",
+        "description": "Remove one of your stickers and its picture. Messages that carried it keep its name.",
+        "operationId": "stickers_delete",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Edit Your Sticker",
+        "description": "Rename one of your stickers, change its description or emoji, or clear them.",
+        "operationId": "stickers_edit",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/stickers/from/{message_id}": {
+      "put": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Save Sticker From Message",
+        "description": "Keep the sticker of a message you can read among your own. Its picture is copied, so it stays yours even when the sticker is removed where it came from.",
+        "operationId": "stickers_save",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -53887,6 +54136,66 @@
             "type": "string",
             "maxLength": 32,
             "minLength": 1
+          }
+        }
+      },
+      "UserSticker": {
+        "description": "A sticker a person keeps for themself and can send in any chat: uploaded by them or saved from a message (owner, 2026-12-12)",
+        "type": "object",
+        "required": [
+          "_id",
+          "name",
+          "owner"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Unique id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "owner": {
+            "description": "Whose it is",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name",
+            "type": "string"
+          },
+          "description": {
+            "description": "What it shows, for people who can't see it",
+            "type": "string",
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "nullable": true
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "UserStickerList": {
+        "description": "A person's own stickers",
+        "type": "object",
+        "required": [
+          "limit",
+          "stickers"
+        ],
+        "properties": {
+          "stickers": {
+            "description": "Their stickers, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSticker"
+            }
+          },
+          "limit": {
+            "description": "Most they may keep (more with Zrzur Plus)",
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
           }
         }
       }

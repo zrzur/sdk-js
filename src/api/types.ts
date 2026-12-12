@@ -599,4 +599,6 @@ export type BlueskyChallenge = components["schemas"]["BlueskyChallenge"];
 export type DataBlueskyStart = components["schemas"]["DataBlueskyStart"];
 export type LinkedRole = components["schemas"]["LinkedRole"];
 export type DataSetLinkedRole = components["schemas"]["DataSetLinkedRole"];
+export type UserSticker = components["schemas"]["UserSticker"];
+export type UserStickerList = components["schemas"]["UserStickerList"];
 export type StageChange = import("../core/protocol.js").StageChange;
