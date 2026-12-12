@@ -113,7 +113,7 @@
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-solid": "^0.20.0",
     "openapi-typescript": "^7.13.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
