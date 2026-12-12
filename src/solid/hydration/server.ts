@@ -63,6 +63,8 @@ export type HydratedServer = {
   forumsDisabled: boolean;
   /** Scheduled events are switched on in this server (off unless a manager turns them on) */
   eventsEnabled: boolean;
+  /** Members' apps blur pictures their on-device check flags (sensitive-media filter) */
+  mediaFilter: boolean;
   /** Custom invite link (zrzur.cc/<code>), a Wings level perk */
   vanityInvite?: ServerVanityInvite;
 };
@@ -274,6 +276,7 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     threads_disabled: "threadsDisabled",
     forums_disabled: "forumsDisabled",
     events_enabled: "eventsEnabled",
+    media_filter: "mediaFilter",
     invites_paused_until: "invitesPausedUntil",
     dms_paused_until: "dmsPausedUntil",
     rules_screening_since: "rulesScreeningSince",
@@ -302,6 +305,8 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     threadsDisabled: (server) => server.threads_disabled || false,
     forumsDisabled: (server) => server.forums_disabled || false,
     eventsEnabled: (server) => server.events_enabled || false,
+    mediaFilter: (server) =>
+      (server as { media_filter?: boolean }).media_filter === true,
     access: (server) => server.access ?? "Open",
     invitesPausedUntil: (server) => {
       const until = server.invites_paused_until;

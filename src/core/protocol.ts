@@ -34,7 +34,16 @@ export type PollAnswerCount = { id: number; count: number };
  * An activity as an app sends it (`SetActivity`): a `UserActivity` without
  * its `source`. Only in the gateway schema, so not in the generated types.
  */
-export type DataActivity = Omit<APITypes.UserActivity, "source">;
+export type DataActivity = Omit<
+  APITypes.UserActivity,
+  "source" | "join_requests"
+> & {
+  /**
+   * The game set a join secret, so it can take people in (Zrzur, P7-08).
+   * The server works out who may ask; the secret itself is never sent here.
+   */
+  joinable?: boolean;
+};
 
 /**
  * Version 1 of the events protocol
@@ -441,7 +450,33 @@ export type ServerMessage =
       user?: User | null;
     }
   | VoiceEvent
-  | DesignEvent;
+  | DesignEvent
+  | StickerEvent
+  | GameJoinEvent
+  | E2eeEvent;
+
+/**
+ * Changes to a server's stickers (the client hands them on as
+ * `stickerEvent`; the stickers themselves are fetched when needed)
+ */
+export type StickerEvent =
+  | ({ type: "StickerCreate" } & APITypes.Sticker)
+  | ({ type: "StickerUpdate" } & APITypes.Sticker)
+  | { type: "StickerDelete"; id: string; server: string };
+
+/**
+ * Ask to Join (Zrzur): someone asks to join your game, or your request was
+ * answered. Only ever sent to you. An accepted answer may carry the game's
+ * join secret: hand it to the desktop app, never show or keep it.
+ */
+export type GameJoinEvent =
+  | ({ type: "GameJoinRequest" } & APITypes.GameJoinRequest)
+  | {
+      type: "GameJoinAnswer";
+      id: string;
+      accepted: boolean;
+      join?: APITypes.GameJoin;
+    };
 
 /**
  * Changes to the public Designs gallery (decorations, nameplates, effects,
@@ -477,6 +512,26 @@ export type StageChange = {
   /** The stage ended: topic, speakers and hands are gone */
   ended?: boolean;
 };
+
+/**
+ * End-to-end encryption events (Zrzur, proposal 0023; the client hands them
+ * on as `e2eeEvent`). Every byte field is base64 the server cannot read.
+ */
+export type E2eeEvent =
+  | {
+      /** A chat's MLS group moved from `epoch` to the next */
+      type: "E2eeCommit";
+      channel: string;
+      epoch: number;
+      device: string;
+      data: string;
+    }
+  | {
+      /** A Welcome waits for one of this account's sessions */
+      type: "E2eeWelcome";
+      channel: string;
+      device: string;
+    };
 
 /**
  * Stage and soundboard events (the client hands them on as `voiceEvent`)

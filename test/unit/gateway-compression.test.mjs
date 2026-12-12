@@ -9,6 +9,12 @@ import { deflateRawSync } from "node:zlib";
 import { Gateway, canInflate } from "../../lib/index.js";
 
 const tick = (ms = 20) => new Promise((resolve) => setTimeout(resolve, ms));
+// inflating runs off the main task: on a busy machine it can take longer
+// than a fixed wait, so wait for what is expected (up to two seconds)
+const until = async (check, ms = 2000) => {
+  const end = Date.now() + ms;
+  while (!check() && Date.now() < end) await tick(10);
+};
 
 function sockets() {
   const all = [];
@@ -102,7 +108,7 @@ test("a compressed Ready inflates to the same packet, and later text frames wait
   last().text(message("one"));
   last().deflated({ ...message("two"), padding: "x".repeat(5000) });
   last().text(message("three"));
-  await tick(60);
+  await until(() => seen.length >= 4 || errors.length > 0);
   assert.deepEqual(errors, []);
   assert.deepEqual(seen, ["Ready", "Message:one", "Message:two", "Message:three"]);
   assert.equal(readyChannels, 300);
@@ -128,7 +134,7 @@ test("a frame that does not inflate is a protocol error, and the connection is d
   await tick();
   last().text({ type: "Authenticated" });
   last().emit("message", { data: new Uint8Array([1, 2, 3, 4, 5]).buffer });
-  await tick(60);
+  await until(() => errors.length > 0);
   assert.equal(errors.length, 1);
   assert.notEqual(g.state, 2 /* Connected */);
 });
@@ -152,7 +158,7 @@ test("a reconnect while a frame is still inflating keeps the order on the new so
   second.text(message("one"));
   second.deflated({ ...message("two"), padding: "x".repeat(5000) });
   second.text(message("three"));
-  await tick(80);
+  await until(() => seen.length >= 4 || errors.length > 0);
   assert.deepEqual(errors, []);
   // nothing from the replaced socket, and the new one in its own order
   assert.deepEqual(seen, ["Ready", "Message:one", "Message:two", "Message:three"]);
@@ -169,14 +175,14 @@ test("a resumed session takes compressed missed events in order before Resumed",
   last().text({ type: "Authenticated" });
   last().deflated({ ...ready, session_id: "S1" });
   last().text({ ...message("a"), seq: 1 });
-  await tick(40);
+  await until(() => seen.length >= 2);
   last().emit("close", { code: 1006, reason: "" });
   await tick(40);
   assert.equal(last().sent[0].type, "Resume");
   last().deflated({ ...message("b"), seq: 2, padding: "x".repeat(5000) });
   last().text({ ...message("c"), seq: 3 });
   last().text({ type: "Resumed" });
-  await tick(80);
+  await until(() => seen.length >= 5);
   assert.deepEqual(seen, ["Ready", "Message:a", "Message:b", "Message:c", "Resumed"]);
   assert.equal(g.state, 2 /* Connected */);
 });

@@ -109,7 +109,7 @@ one does not throw. The first time, the SDK warns once with
 | `channelPinsUpdate` | Pins arrive as `messageUpdate` (`message.pinned`). |
 | `guildAuditLogEntryCreate` | The audit log is REST only (`guild.fetchAuditLogs()`). |
 | `autoModerationRuleCreate`, `autoModerationRuleUpdate`, `autoModerationRuleDelete`, `autoModerationActionExecution` | Automod is REST only. |
-| `stickerCreate`, `stickerUpdate`, `stickerDelete` | Zrzur has no stickers. |
+| `stickerCreate`, `stickerUpdate`, `stickerDelete` | Not passed to this client. Zrzur's own client has `stickerEvent`. |
 | `stageInstanceCreate`, `stageInstanceUpdate`, `stageInstanceDelete` | Stages are voice channel settings (`channelUpdate`). |
 | `threadMembersUpdate`, `threadMemberUpdate` | Threads have no member list. |
 | `threadListSync` | Threads arrive as channel events. |

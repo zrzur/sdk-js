@@ -19,8 +19,10 @@ import {
 } from "../hydration/message.js";
 import type {
   MessageForward,
+  MessageGameInvite,
   MessageInteraction,
   MessagePoll,
+  MessageSticker,
 } from "../hydration/message.js";
 
 import type { Channel } from "./Channel.js";
@@ -145,6 +147,33 @@ export class Message {
    */
   get content(): string {
     return this.#collection.getUnderlyingObject(this.id).content ?? "";
+  }
+
+  /**
+   * End-to-end encrypted body, if the message is encrypted (Zrzur, 0023)
+   */
+  get e2ee() {
+    return this.#collection.getUnderlyingObject(this.id).e2ee;
+  }
+
+  /**
+   * Where the decryption of an encrypted message stands on this device
+   */
+  get e2eeState() {
+    return this.#collection.getUnderlyingObject(this.id).e2eeState;
+  }
+
+  /**
+   * Fill in the text of an encrypted message (the app's message codec
+   * calls this once it decrypted it, or could not)
+   * @param content Decrypted text, or undefined when it could not be read
+   */
+  setDecrypted(content: string | undefined): void {
+    this.#collection.updateUnderlyingObject(this.id, {
+      content,
+      e2eeState: content === undefined ? "failed" : "ok",
+    });
+    this.#collection.client.emit("messageDecrypted", this);
   }
 
   /**
@@ -293,6 +322,21 @@ export class Message {
    */
   get poll(): MessagePoll | undefined {
     return this.#collection.getUnderlyingObject(this.id).poll;
+  }
+
+  /**
+   * Sticker carried by this message, if any (Zrzur). Its name stays after
+   * the sticker is removed; its picture does not.
+   */
+  get sticker(): MessageSticker | undefined {
+    return this.#collection.getUnderlyingObject(this.id).sticker;
+  }
+
+  /**
+   * Invite to play a game, if any (Zrzur). Join asks the server where to go.
+   */
+  get gameInvite(): MessageGameInvite | undefined {
+    return this.#collection.getUnderlyingObject(this.id).gameInvite;
   }
 
   /**
@@ -484,10 +528,24 @@ export class Message {
    * @param data Message edit route data
    */
   async edit(data: DataEditMessage): Promise<APIMessage> {
-    return await this.#collection.client.api.patch(
+    const codec = this.#collection.client.messageCodec;
+    const text = data.content ?? undefined;
+    const body = codec && this.e2ee ? await codec.encodeEdit(this, data) : data;
+    const result = await this.#collection.client.api.patch(
       `/channels/${this.channelId as ""}/messages/${this.id as ""}`,
-      data,
+      body,
     );
+    if (codec && this.e2ee && text !== undefined) {
+      // this device keeps the new text; it cannot decrypt its own ciphertext
+      this.#collection.updateUnderlyingObject(this.id, {
+        e2ee: result.e2ee ?? undefined,
+        content: text,
+        e2eeState: "ok",
+        editedAt: result.edited ? new Date(result.edited) : undefined,
+      });
+      codec.sent?.(this, text);
+    }
+    return result;
   }
 
   /**

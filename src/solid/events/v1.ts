@@ -5,7 +5,10 @@ import { ReactiveSet } from "@solid-primitives/set";
 
 import type {
   DesignEvent,
+  E2eeEvent,
+  GameJoinEvent,
   ServerMessage,
+  StickerEvent,
   VoiceEvent,
 } from "../../core/protocol.js";
 import type { Client } from "../Client.js";
@@ -235,6 +238,15 @@ export async function handleEvent(
           // button or menu does not
         });
 
+        // an edit of an encrypted message: the new ciphertext is read again
+        if (event.data.e2ee) {
+          client.messages.updateUnderlyingObject(event.id, {
+            content: undefined,
+            e2eeState: "pending",
+          });
+          client.messageCodec?.decode(message);
+        }
+
         client.emit("messageUpdate", message, previousMessage);
       }
       break;
@@ -440,6 +452,10 @@ export async function handleEvent(
               // a message request was accepted
               case "RequestFor":
                 changes["requestFor"] = undefined;
+                break;
+              // it left the Spam folder
+              case "RequestSpam":
+                changes["requestSpam"] = false;
                 break;
             }
           }
@@ -1084,6 +1100,15 @@ export async function handleEvent(
       // the Designs gallery keeps its own list
       else if (event.type.startsWith("CommunityItem"))
         client.emit("designEvent", event as DesignEvent);
+      // server stickers: kept by the screens that show them
+      else if (/^Sticker(Create|Update|Delete)$/.test(event.type))
+        client.emit("stickerEvent", event as StickerEvent);
+      // Ask to Join: shown by the app, nothing is kept here
+      else if (/^GameJoin(Request|Answer)$/.test(event.type))
+        client.emit("gameJoinEvent", event as GameJoinEvent);
+      // end-to-end encryption: the app's codec follows the chat's group
+      else if (event.type === "E2eeCommit" || event.type === "E2eeWelcome")
+        client.emit("e2eeEvent", event as E2eeEvent);
   }
 }
 

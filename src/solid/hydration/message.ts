@@ -27,6 +27,17 @@ export type MessageForward = APITypes.MessageForward;
  */
 export type MessagePoll = APITypes.Poll;
 
+/**
+ * The sticker a message carries, as it was when sent (Zrzur)
+ */
+export type MessageSticker = APITypes.MessageSticker;
+
+/**
+ * An invite to play a game a message carries (Zrzur). Never the join
+ * secret: Join asks the server for it.
+ */
+export type MessageGameInvite = APITypes.MessageGameInvite;
+
 export type HydratedMessage = {
   id: string;
   nonce?: string;
@@ -53,6 +64,14 @@ export type HydratedMessage = {
   forwarded?: MessageForward;
   /** Poll carried by this message (Zrzur) */
   poll?: MessagePoll;
+  /** Sticker carried by this message (Zrzur) */
+  sticker?: MessageSticker;
+  /** Invite to play a game (Zrzur) */
+  gameInvite?: MessageGameInvite;
+  /** End-to-end encrypted body: the server cannot read it (Zrzur, 0023) */
+  e2ee?: APITypes.MessageE2ee;
+  /** Where the decryption of `e2ee` stands on this device */
+  e2eeState?: "pending" | "ok" | "failed";
   flags?: MessageFlags;
 };
 
@@ -66,6 +85,7 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     mentions: "mentionIds",
     role_mentions: "roleMentionIds",
     replies: "replyIds",
+    game_invite: "gameInvite",
   },
   functions: {
     id: (message) => message._id,
@@ -103,6 +123,10 @@ export const messageHydration: Hydrate<Merge<Message>, HydratedMessage> = {
     pinned: (message) => message.pinned!,
     forwarded: (message) => message.forwarded ?? undefined,
     poll: (message) => message.poll ?? undefined,
+    sticker: (message) => message.sticker ?? undefined,
+    gameInvite: (message) => message.game_invite ?? undefined,
+    e2ee: (message) => message.e2ee ?? undefined,
+    e2eeState: (message) => (message.e2ee ? "pending" : undefined),
     flags: (message) => message.flags!,
   },
   initialHydration: () => ({

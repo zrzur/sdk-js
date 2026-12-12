@@ -968,22 +968,22 @@
         "description": "Your linked accounts, and which services can be linked on this server.",
         "operationId": "connections_list",
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LinkedAccounts"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedAccounts"
                 }
               }
             }
@@ -1249,22 +1249,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceStartResponse"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceStartResponse"
                 }
               }
             }
@@ -1309,22 +1309,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -1359,9 +1359,6 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Success"
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
@@ -1371,6 +1368,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Success"
           }
         },
         "security": [
@@ -1410,22 +1410,22 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -1460,22 +1460,22 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ServiceAccount"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
                 }
               }
             }
@@ -13982,6 +13982,255 @@
         ]
       }
     },
+    "/servers/{target}/stickers": {
+      "get": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Fetch Stickers",
+        "description": "The stickers of a server and how many it may have.",
+        "operationId": "stickers_list_stickers",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StickerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/stickers/{sticker_id}": {
+      "put": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Add Sticker",
+        "description": "Add a sticker by its Autumn upload id (tag `stickers`), which becomes its id. Needs Manage Stickers (or Manage Customisation); how many a server may have grows with its Wings level.",
+        "operationId": "stickers_create_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataCreateSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Remove Sticker",
+        "description": "Remove a sticker and its file (needs Manage Stickers or Manage Customisation). Messages that carried it keep its name.",
+        "operationId": "stickers_delete_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Server Customisation"
+        ],
+        "summary": "Edit Sticker",
+        "description": "Rename a sticker, change its description or emoji, or clear them (needs Manage Stickers or Manage Customisation).",
+        "operationId": "stickers_edit_sticker",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
     "/servers/{target}/roles/ranks": {
       "patch": {
         "tags": [
@@ -24974,6 +25223,1635 @@
           }
         ]
       }
+    },
+    "/game-invites/{target}/join": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Join a Game Invite",
+        "description": "Where to go for an invite to play: the game, its join secret (when the game gave one) and the voice channel to meet in. For members who can see the chat the invite was sent to, before it expires; not for the person who sent it.",
+        "operationId": "join_invite",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameJoin"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Ask to Join",
+        "description": "Ask the person playing to let you join their game. Only when their game can take people in and they allow join requests from you (friends, or people sharing a server or group with them). They get a notice; the answer comes as `GameJoinAnswer`. Expires after 2 minutes; asking again while one waits gives the waiting one.",
+        "operationId": "ask_to_join",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameJoinRequest"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}/accept": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Accept a Join Request",
+        "description": "Let the person in. The game's join secret, if the desktop app has one, is passed to them in one private event and not kept.",
+        "operationId": "accept_request",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataAcceptJoinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/game-invites/requests/{target}/decline": {
+      "post": {
+        "tags": [
+          "Game Invites"
+        ],
+        "summary": "Decline a Join Request",
+        "description": "Say no. The person who asked is told it was declined.",
+        "operationId": "decline_request",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/e2ee/commit": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Send Commit",
+        "description": "Move a chat's MLS group from `epoch` to the next. Accepted only when `epoch` is the group's current epoch: of two commits for one epoch, exactly one is accepted and the other gets `E2eeConflict` (catch up with the commits and try again).\n\nThe commit goes to the chat as `E2eeCommit`; each Welcome waits for its device, which is told with `E2eeWelcome`. Only devices of the chat's people can be welcomed.",
+        "operationId": "super_e2ee_groups_send_commit",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeCommit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/e2ee/commits": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Commits",
+        "description": "The chat group's current epoch and the commits from epoch `from` on (oldest first, at most 100): what a device at `from` needs to catch up.",
+        "operationId": "super_e2ee_groups_fetch_commits",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The epoch this device is at",
+            "schema": {
+              "description": "The epoch this device is at",
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0,
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeGroupCommits"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/e2ee/group_info": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Group Info",
+        "description": "A chat group's epoch and its latest signed GroupInfo: a new session of someone in the chat joins by itself from it (an external commit, sent with Send Commit at that epoch).",
+        "operationId": "super_e2ee_groups_fetch_group_info",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeGroupInfo"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/bundle": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Encryption Bundle",
+        "description": "The wraps of your account's bundle key: one per passkey and one for the recovery words. The server cannot open any of them.",
+        "operationId": "bundle_fetch_bundle",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeBundleWraps"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save Encryption Bundle",
+        "description": "Set the wraps of your account's bundle key, replacing all before.\n\nThe first save needs only the session. Changing wraps that exist needs a validated MFA ticket (`X-MFA-Ticket`), like other security changes: a stolen session alone cannot swap the wraps.",
+        "operationId": "bundle_save_bundle",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/E2eeBundleWraps"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": [],
+            "ValidMFATicket": []
+          }
+        ]
+      }
+    },
+    "/e2ee/devices/@me/state": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Device State",
+        "description": "This session's locked MLS state and its version (0 and no state when nothing was saved yet).",
+        "operationId": "devices_fetch_state",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save Device State",
+        "description": "Save this session's locked MLS state. `if_version` is the version the save builds on (0 the first time); when another tab saved first the save is refused with `E2eeConflict`: fetch, merge and try again.",
+        "operationId": "devices_save_state",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeState"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/devices/@me/key_packages": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Upload KeyPackages",
+        "description": "Keep KeyPackages of this session on the server, so others can add it to a chat. At most 100 wait at a time. The session must have saved its state first.",
+        "operationId": "devices_upload_key_packages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeKeyPackages"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeKeyPackageCount"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/key_packages/claim": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Claim KeyPackages",
+        "description": "Take one KeyPackage of every device of each person, to add them to an encrypted chat. Each KeyPackage is handed out once. A device with none left is missing from the answer. Your own session and the devices in `have` are never claimed. `devices` lists every device these people have now, so the caller can remove a member that was signed out. With `dry_run` nothing is claimed: only `devices` is filled.",
+        "operationId": "devices_claim_key_packages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeClaim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeClaimed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/welcomes": {
+      "get": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch Welcomes",
+        "description": "The Welcomes waiting for this session (oldest first, at most 100). Each stays until it is acknowledged, so a tab that closes before joining finds it again.",
+        "operationId": "groups_fetch_welcomes",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/E2eeWelcomeOut"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/welcomes/{id}": {
+      "delete": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Acknowledge Welcome",
+        "description": "This session joined from the Welcome (or cannot use it): remove it.",
+        "operationId": "groups_ack_welcome",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/archive": {
+      "put": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Save To Archive",
+        "description": "Keep messages in this account's history archive, each locked under a key only the account's unlocked sessions hold. A new session reads old messages from it. Only encrypted messages of chats the account is in.",
+        "operationId": "archive_save_archive",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeArchive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/e2ee/archive/fetch": {
+      "post": {
+        "tags": [
+          "End-to-end Encryption"
+        ],
+        "summary": "Fetch From Archive",
+        "description": "This account's archive entries for these messages (those that exist).",
+        "operationId": "archive_fetch_archive",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataE2eeArchiveFetch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/E2eeArchive"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Your gift links",
+        "description": "The gift links you bought, newest first, with who redeemed them.",
+        "operationId": "gifts_list_gifts",
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GiftCode"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts/{code}": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Look at a gift link",
+        "description": "What a gift link gives, who bought it and whether it can still be redeemed.",
+        "operationId": "gifts_fetch_gift",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts/{code}/redeem": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Redeem a gift link",
+        "description": "Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.",
+        "operationId": "gifts_redeem_gift",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/connections/bluesky/start": {
+      "post": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Start Linking Bluesky",
+        "description": "Returns the code to put up and where it may go.",
+        "operationId": "connections_bluesky_bluesky_start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataBlueskyStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlueskyChallenge"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/connections/bluesky/finish": {
+      "post": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Finish Linking Bluesky",
+        "description": "Checks the handle and the code, then links it. Starts hidden, like every new link.",
+        "operationId": "connections_bluesky_bluesky_finish",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataBlueskyStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/connections/bluesky": {
+      "delete": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Disconnect Bluesky",
+        "description": "Removes the link, and every linked role it gave.",
+        "operationId": "connections_bluesky_bluesky_disconnect",
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Edit Bluesky Link",
+        "description": "Show or hide it on your profile.",
+        "operationId": "connections_bluesky_bluesky_edit",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditServiceAccount"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceAccount"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles": {
+      "get": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Fetch Linked Roles",
+        "description": "The roles of this server a member can take by linking an account.",
+        "operationId": "linked_roles_list",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LinkedRole"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles/{role_id}": {
+      "put": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Set Linked Role",
+        "description": "Make a role one that members take by linking an account on a service. The role may only carry ordinary member permissions.",
+        "operationId": "linked_roles_set",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Audit-Log-Reason",
+            "in": "header",
+            "description": "Reason for action which is stored in the audit log.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataSetLinkedRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkedRole"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Permissions"
+        ],
+        "summary": "Remove Linked Role",
+        "description": "The role stays an ordinary role. Members who took it keep it.",
+        "operationId": "linked_roles_remove",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/linked_roles/{role_id}/claim": {
+      "post": {
+        "tags": [
+          "Server Members"
+        ],
+        "summary": "Take Linked Role",
+        "description": "Take a linked role. Needs a linked account on the role's service.",
+        "operationId": "linked_roles_claim",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Server Members"
+        ],
+        "summary": "Drop Linked Role",
+        "description": "Give a linked role back.",
+        "operationId": "linked_roles_unclaim",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/stickers": {
+      "get": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Fetch Your Stickers",
+        "description": "Your own stickers, oldest first, and how many you may keep.",
+        "operationId": "stickers_list",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserStickerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/stickers/{sticker_id}": {
+      "put": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Add Your Sticker",
+        "description": "Add a sticker of your own by its Autumn upload id (tag `stickers`), which becomes its id.",
+        "operationId": "stickers_create",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataCreateSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Remove Your Sticker",
+        "description": "Remove one of your stickers and its picture. Messages that carried it keep its name.",
+        "operationId": "stickers_delete",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Edit Your Sticker",
+        "description": "Rename one of your stickers, change its description or emoji, or clear them.",
+        "operationId": "stickers_edit",
+        "parameters": [
+          {
+            "name": "sticker_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditSticker"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/stickers/from/{message_id}": {
+      "put": {
+        "tags": [
+          "User Stickers"
+        ],
+        "summary": "Save Sticker From Message",
+        "description": "Keep the sticker of a message you can read among your own. Its picture is copied, so it stays yours even when the sticker is removed where it came from.",
+        "operationId": "stickers_save",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSticker"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -25188,6 +27066,11 @@
           "assets": {
             "description": "Asset link",
             "type": "string"
+          },
+          "e2ee": {
+            "description": "Whether direct messages and groups can be end-to-end encrypted (`/e2ee`, encrypted messages). Off: clients send plain messages",
+            "default": false,
+            "type": "boolean"
           }
         }
       },
@@ -26585,6 +28468,27 @@
                 "type": "string",
                 "enum": [
                   "TooManySounds"
+                ]
+              },
+              "max": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "description": "This server has as many stickers as it may have",
+            "type": "object",
+            "required": [
+              "max",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "TooManyStickers"
                 ]
               },
               "max": {
@@ -28330,6 +30234,122 @@
                 ]
               }
             }
+          },
+          {
+            "description": "End-to-end encryption (proposal 0023): another commit or another tab got there first; fetch what changed and try again",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "E2eeConflict"
+                ]
+              }
+            }
+          },
+          {
+            "description": "End-to-end encryption (proposal 0023): this chat is encrypted, so a readable message cannot be sent in it",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "E2eeRequired"
+                ]
+              }
+            }
+          },
+          {
+            "description": "This person keeps this many notes about other people already",
+            "type": "object",
+            "required": [
+              "max",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "TooManyUserNotes"
+                ]
+              },
+              "max": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0.0
+              }
+            }
+          },
+          {
+            "description": "No game with this id in the catalogue",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GameNotFound"
+                ]
+              }
+            }
+          },
+          {
+            "description": "The game catalogue is off on this server, or its sources did not answer",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GameCatalogueUnavailable"
+                ]
+              }
+            }
+          },
+          {
+            "description": "Limited access after too many message or friend requests: no new ones until `until` (milliseconds since 1970). An automatic Trust & Safety action the person can appeal.",
+            "type": "object",
+            "required": [
+              "type",
+              "until"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ContactLimited"
+                ]
+              },
+              "until": {
+                "type": "integer",
+                "format": "int64"
+              }
+            }
+          },
+          {
+            "description": "This file (or a picture very like it) was removed earlier for breaking the rules, and can't be uploaded again. Checked automatically at upload (proposal 0026).",
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "MediaBlocked"
+                ]
+              }
+            }
           }
         ],
         "properties": {
@@ -28925,6 +30945,24 @@
             "items": {
               "$ref": "#/components/schemas/ActivityButton"
             }
+          },
+          "party": {
+            "description": "The group they play in, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "join_requests": {
+            "description": "Who may ask to join (the game can take people in and the person allows join requests); the server checks again on every request",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinAudience"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -29718,6 +31756,33 @@
             "type": "integer",
             "format": "uint32",
             "minimum": 0
+          },
+          "sticker": {
+            "description": "Sticker carried by this message, as it was when sent",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageSticker"
+              }
+            ],
+            "nullable": true
+          },
+          "game_invite": {
+            "description": "Invite to play a game (proposal 0031)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageGameInvite"
+              }
+            ],
+            "nullable": true
+          },
+          "e2ee": {
+            "description": "End-to-end encrypted body (direct messages and groups, proposal 0023): when set, `content` is empty and only members can read it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageE2ee"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -31976,6 +34041,165 @@
           }
         }
       },
+      "MessageSticker": {
+        "description": "The sticker a message carries, as it was when it was sent. A sticker removed later keeps its name here; its picture is gone.",
+        "type": "object",
+        "required": [
+          "_id",
+          "name"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Sticker id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name when it was sent",
+            "type": "string"
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "StickerList": {
+        "description": "A server's stickers",
+        "type": "object",
+        "required": [
+          "limit",
+          "stickers"
+        ],
+        "properties": {
+          "stickers": {
+            "description": "Its stickers, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sticker"
+            }
+          },
+          "limit": {
+            "description": "Most stickers this server may have (more with Wings)",
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        }
+      },
+      "Sticker": {
+        "description": "A sticker of a server",
+        "type": "object",
+        "required": [
+          "_id",
+          "creator_id",
+          "name",
+          "server"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Unique id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "server": {
+            "description": "Server it belongs to",
+            "type": "string"
+          },
+          "creator_id": {
+            "description": "Who added it",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name",
+            "type": "string"
+          },
+          "description": {
+            "description": "What it shows, for people who can't see it",
+            "type": "string",
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "nullable": true
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "DataCreateSticker": {
+        "description": "Add a sticker to a server",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name (2-30 characters)",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2
+          },
+          "description": {
+            "description": "What it shows (up to 100 characters)",
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "nullable": true
+          }
+        }
+      },
+      "DataEditSticker": {
+        "description": "Change a sticker",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "New name (2-30 characters)",
+            "type": "string",
+            "maxLength": 30,
+            "minLength": 2,
+            "nullable": true
+          },
+          "description": {
+            "description": "New description (up to 100 characters)",
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "nullable": true
+          },
+          "emoji": {
+            "description": "New related emoji",
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "nullable": true
+          },
+          "remove": {
+            "description": "Fields to clear",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldsSticker"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "FieldsSticker": {
+        "description": "Fields of a sticker that can be cleared",
+        "type": "string",
+        "enum": [
+          "Description",
+          "Emoji"
+        ]
+      },
       "Poll": {
         "description": "Poll carried by a message\n\nAnswers show only how many people chose them; who chose what is read with `GET /channels/{target}/messages/{msg}/polls/answers/{answer}/voters`.",
         "type": "object",
@@ -32736,6 +34960,15 @@
           "message_requests_off": {
             "description": "Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved.",
             "type": "boolean"
+          },
+          "join_requests": {
+            "description": "Who may ask to join the game you are playing. Off until chosen; under 18 (or with no stated age) and with a private account at most friends, whatever is saved.",
+            "default": "Nobody",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinRequestPrivacy"
+              }
+            ]
           }
         }
       },
@@ -32798,6 +35031,15 @@
             "description": "Turn message requests off (ignored under 18)",
             "type": "boolean",
             "nullable": true
+          },
+          "join_requests": {
+            "description": "Who may ask to join the game you are playing",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JoinRequestPrivacy"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -32832,6 +35074,46 @@
             ]
           },
           "battlenet": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "spotify": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "xbox": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "playstation": {
+            "default": {
+              "available": false
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceConnection"
+              }
+            ]
+          },
+          "bluesky": {
             "default": {
               "available": false
             },
@@ -33030,7 +35312,7 @@
             "items": {
               "type": "integer",
               "format": "uint64",
-              "minimum": 0
+              "minimum": 0.0
             }
           },
           "expires_at": {
@@ -33072,14 +35354,14 @@
             "description": "GitHub followers",
             "type": "integer",
             "format": "uint32",
-            "minimum": 0,
+            "minimum": 0.0,
             "nullable": true
           },
           "public_repos": {
             "description": "GitHub public repositories",
             "type": "integer",
             "format": "uint32",
-            "minimum": 0,
+            "minimum": 0.0,
             "nullable": true
           },
           "kind": {
@@ -35962,6 +38244,29 @@
             "format": "uint32",
             "minimum": 0,
             "nullable": true
+          },
+          "sticker": {
+            "description": "Id of a sticker of this channel's server to send",
+            "type": "string",
+            "nullable": true
+          },
+          "game_invite": {
+            "description": "Invite to play the game you are playing (people only)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataGameInvite"
+              }
+            ],
+            "nullable": true
+          },
+          "e2ee": {
+            "description": "End-to-end encrypted body instead of `content` (direct messages and groups only, with `features.e2ee` on)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataMessageE2ee"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -36231,6 +38536,15 @@
             "items": {
               "$ref": "#/components/schemas/ComponentBlock"
             },
+            "nullable": true
+          },
+          "e2ee": {
+            "description": "New encrypted body of an encrypted message (proposal 0023)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DataMessageE2ee"
+              }
+            ],
             "nullable": true
           }
         }
@@ -41964,6 +44278,52 @@
             }
           },
           {
+            "description": "A sticker was added",
+            "type": "object",
+            "required": [
+              "name",
+              "sticker",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "StickerCreate"
+                ]
+              },
+              "sticker": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "A sticker was removed",
+            "type": "object",
+            "required": [
+              "name",
+              "sticker",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "StickerDelete"
+                ]
+              },
+              "sticker": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          {
             "description": "A stage was closed (everyone left the call)",
             "type": "object",
             "required": [
@@ -46270,6 +48630,30 @@
                 "type": "string"
               }
             }
+          },
+          {
+            "description": "A gift link (P7-14): paid once, anyone with the link can redeem it once, the buyer included",
+            "type": "object",
+            "required": [
+              "item",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "GiftCode"
+                ]
+              },
+              "item": {
+                "$ref": "#/components/schemas/GiftItem"
+              },
+              "note": {
+                "description": "Note shown on the gift",
+                "type": "string",
+                "nullable": true
+              }
+            }
           }
         ]
       },
@@ -47104,11 +49488,12 @@
         }
       },
       "SuperchargeSource": {
-        "description": "Where a supercharge comes from\n\n- `Plus`: Included with Plus, lasts as long as Plus does\n- `Purchase`: Bought on its own, renews monthly until cancelled",
+        "description": "Where a supercharge comes from\n\n- `Plus`: Included with Plus, lasts as long as Plus does\n- `Purchase`: Bought on its own, renews monthly until cancelled\n- `Gift`: Redeemed from a gift link someone bought (P7-14), for a fixed time, does not renew. Counts like a bought one.",
         "type": "string",
         "enum": [
           "Plus",
-          "Purchase"
+          "Purchase",
+          "Gift"
         ]
       },
       "DataGrantPlus": {
@@ -47252,6 +49637,20 @@
             "items": {
               "$ref": "#/components/schemas/SuperchargeLevelInfo"
             }
+          },
+          "country": {
+            "description": "Prices by country (P7-06): the country these prices are for, when they are not the base prices",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "price_percent": {
+            "description": "Share of the base price in these prices, in percent",
+            "default": 100,
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
           }
         }
       },
@@ -48157,7 +50556,7 @@
         }
       },
       "SafetyActionKind": {
-        "description": "Kind of moderation action\n\n- `Warning`: Recorded on the account's standing, nothing else changes\n- `RemoveMessage`: The reported message is removed from its channel\n- `SuspendAccount`: Account suspended for a number of days\n- `BanAccount`: Account banned from the platform\n- `DisableBot`: Bot / application can no longer sign in and is unlisted\n- `RemoveDiscoverListing`: Server or bot removed from Discover\n- `SuspendCommunityItem`: Community design taken out of the gallery\n- `SuspendCreator`: Creator paused: their designs are hidden until they are reinstated\n- `ClearActivity`: What the person is doing right now (rich presence) is taken off\n- `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)\n- `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)",
+        "description": "Kind of moderation action\n\n- `Warning`: Recorded on the account's standing, nothing else changes\n- `RemoveMessage`: The reported message is removed from its channel\n- `SuspendAccount`: Account suspended for a number of days\n- `BanAccount`: Account banned from the platform\n- `DisableBot`: Bot / application can no longer sign in and is unlisted\n- `RemoveDiscoverListing`: Server or bot removed from Discover\n- `SuspendCommunityItem`: Community design taken out of the gallery\n- `SuspendCreator`: Creator paused: their designs are hidden until they are reinstated\n- `ClearActivity`: What the person is doing right now (rich presence) is taken off\n- `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)\n- `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)\n- `LimitContact`: Limited access: no new message requests, friend requests or group invitations to people who are not friends until it expires. Taken automatically after too many requests (proposal 0026); does not count against standing.",
         "type": "string",
         "enum": [
           "Warning",
@@ -48170,7 +50569,8 @@
           "SuspendCreator",
           "ClearActivity",
           "BlockActivityApp",
-          "BlockActivityPicture"
+          "BlockActivityPicture",
+          "LimitContact"
         ]
       },
       "SafetyGround": {
@@ -48196,7 +50596,7 @@
                 "type": "string"
               },
               "provision": {
-                "description": "The provision, e.g. \"\u00a7 130\"",
+                "description": "The provision, e.g. \"§ 130\"",
                 "type": "string"
               }
             }
@@ -49051,7 +51451,7 @@
             }
           },
           "failed": {
-            "description": "Case id \u2192 error type",
+            "description": "Case id → error type",
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -50845,6 +53245,957 @@
             "type": "integer",
             "format": "int64",
             "nullable": true
+          }
+        }
+      },
+      "DataAcceptJoinRequest": {
+        "description": "Accept a join request",
+        "type": "object",
+        "properties": {
+          "secret": {
+            "description": "The game's join secret (at most 256 characters), from the desktop app; passed on to the person who asked and not kept",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "A voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "GameJoinRequest": {
+        "description": "Someone asks to join the game you are playing (only sent to you)",
+        "type": "object",
+        "required": [
+          "_id",
+          "expires_at",
+          "game",
+          "host",
+          "user"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Id of the request",
+            "type": "string"
+          },
+          "user": {
+            "description": "Who asks",
+            "type": "string"
+          },
+          "host": {
+            "description": "Whose game",
+            "type": "string"
+          },
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "expires_at": {
+            "description": "After this it can no longer be answered",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ]
+          }
+        }
+      },
+      "GameRef": {
+        "description": "The game an invite or a join request is about",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "description": "Name of the game, 1 to 128 characters",
+            "type": "string"
+          },
+          "application_id": {
+            "description": "Id the game gave the desktop app (letters, digits, `.`, `_`, `-`; at most 64): where the desktop app hands the join secret",
+            "type": "string",
+            "nullable": true
+          },
+          "game_id": {
+            "description": "Id in Zrzur's own list of games (`game.counter-strike-2`): the desktop app starts the game from its own list, never from this",
+            "type": "string",
+            "nullable": true
+          },
+          "large_image": {
+            "description": "Picture of the game: an address on Zrzur's file or proxy server",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "GameJoin": {
+        "description": "What Join gives: where to go",
+        "type": "object",
+        "required": [
+          "game"
+        ],
+        "properties": {
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "secret": {
+            "description": "The game's join secret, when there is one",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "Voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DataGameInvite": {
+        "description": "An invite to play, to send with a message",
+        "type": "object",
+        "required": [
+          "game"
+        ],
+        "properties": {
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "party": {
+            "description": "The group, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "secret": {
+            "description": "The game's join secret (at most 256 characters). Kept with the invite until it expires and given only to members who press Join.",
+            "type": "string",
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "A voice channel of the same server (or this direct message or group) to meet in",
+            "type": "string",
+            "nullable": true
+          },
+          "lifetime_minutes": {
+            "description": "Minutes it stays valid, 5 to 60 (15 when left out)",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0,
+            "nullable": true
+          }
+        }
+      },
+      "ActivityParty": {
+        "description": "The group someone plays in",
+        "type": "object",
+        "required": [
+          "max",
+          "size"
+        ],
+        "properties": {
+          "size": {
+            "description": "People in it now, 1 to `max`",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
+          },
+          "max": {
+            "description": "Room for, at most 100",
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0.0
+          }
+        }
+      },
+      "MessageGameInvite": {
+        "description": "An invite to play, as a message carries it. The join secret is never here: Join asks the server for it.",
+        "type": "object",
+        "required": [
+          "_id",
+          "expires_at",
+          "game"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Id of the invite",
+            "type": "string"
+          },
+          "game": {
+            "description": "The game",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GameRef"
+              }
+            ]
+          },
+          "party": {
+            "description": "The group, when the game said",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityParty"
+              }
+            ],
+            "nullable": true
+          },
+          "voice_channel": {
+            "description": "Voice channel to meet in",
+            "type": "string",
+            "nullable": true
+          },
+          "joinable": {
+            "description": "The game gave a join secret: Join can put people into the game",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "description": "After this, Join is refused",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ]
+          }
+        }
+      },
+      "JoinRequestPrivacy": {
+        "description": "Who may ask to join the game you are playing (proposal 0031)\n\n- `Nobody`: Nobody: no \"Ask to join\" button anywhere\n- `Friends`: Friends only\n- `Mutual`: Friends and people sharing a server or group",
+        "type": "string",
+        "enum": [
+          "Nobody",
+          "Friends",
+          "Mutual"
+        ]
+      },
+      "JoinAudience": {
+        "description": "Who may ask to join, as an activity shows it. A hint for showing the button: the server checks again on every request.\n\n- `Friends`: Friends only\n- `Mutual`: Friends and people sharing a server or group",
+        "type": "string",
+        "enum": [
+          "Friends",
+          "Mutual"
+        ]
+      },
+      "DataE2eeArchive": {
+        "description": "Messages to keep in the account's history archive",
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeArchiveEntry"
+            },
+            "maxItems": 100,
+            "minItems": 1
+          }
+        }
+      },
+      "E2eeWelcomeOut": {
+        "description": "A Welcome into a chat for this device",
+        "type": "object",
+        "required": [
+          "channel",
+          "data",
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "description": "Acknowledge it with `DELETE /e2ee/welcomes/{id}` once joined",
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeGroupInfo": {
+        "description": "A chat group's epoch and its latest GroupInfo",
+        "type": "object",
+        "required": [
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "group_info": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DataMessageE2ee": {
+        "description": "Encrypted body of a message to send (proposal 0023)",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "MLS epoch of the group the ciphertext was made in",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "description": "Session (device) sending it: one of the sender's own sessions",
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1
+          },
+          "data": {
+            "description": "Base64 of the MLS ciphertext; at most 64 KiB once decoded",
+            "type": "string",
+            "maxLength": 87384,
+            "minLength": 1
+          }
+        }
+      },
+      "E2eeArchiveEntry": {
+        "description": "One message of the account's history archive, locked",
+        "type": "object",
+        "required": [
+          "data",
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeKeyPackageCount": {
+        "description": "How many KeyPackages of this device wait on the server",
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
+          }
+        }
+      },
+      "E2eeGroupCommits": {
+        "description": "A chat's group: its epoch and the commits since the asked epoch",
+        "type": "object",
+        "required": [
+          "commits",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "commits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeCommit"
+            }
+          }
+        }
+      },
+      "E2eeBundleWraps": {
+        "description": "The wraps of an account's bundle key",
+        "type": "object",
+        "required": [
+          "wraps"
+        ],
+        "properties": {
+          "wraps": {
+            "description": "At most 20 (checked by the route): one per passkey and one for the recovery words",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeWrap"
+            }
+          }
+        }
+      },
+      "DataE2eeKeyPackages": {
+        "description": "KeyPackages of this device to keep on the server",
+        "type": "object",
+        "required": [
+          "key_packages"
+        ],
+        "properties": {
+          "key_packages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "E2eeClaimed": {
+        "description": "Claimed KeyPackages; a device with none left is missing",
+        "type": "object",
+        "required": [
+          "key_packages"
+        ],
+        "properties": {
+          "key_packages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeClaimedKeyPackage"
+            }
+          },
+          "devices": {
+            "description": "Every device these people have now (the caller's own session included): a member of the chat that is not here was signed out",
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeDeviceRef"
+            }
+          }
+        }
+      },
+      "E2eeArchive": {
+        "description": "Messages of the history archive (those that exist)",
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/E2eeArchiveEntry"
+            }
+          }
+        }
+      },
+      "E2eeClaimedKeyPackage": {
+        "description": "One claimed KeyPackage",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "DataE2eeClaim": {
+        "description": "Ask for KeyPackages of every device of these people",
+        "type": "object",
+        "required": [
+          "users"
+        ],
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1
+          },
+          "have": {
+            "description": "Devices the caller already has in the chat: none of theirs is claimed",
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500
+          },
+          "dry_run": {
+            "description": "Only list the devices; claim nothing (to see whether everyone in a chat can take part before using anyone's KeyPackages)",
+            "default": false,
+            "type": "boolean"
+          }
+        }
+      },
+      "MessageE2ee": {
+        "description": "An end-to-end encrypted message body: MLS ciphertext the server cannot read (proposal 0023)",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "MLS epoch of the group when it was sent",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "description": "Session (device) that sent it",
+            "type": "string"
+          },
+          "data": {
+            "description": "Base64 (standard, padded) of the MLS ciphertext",
+            "type": "string"
+          }
+        }
+      },
+      "E2eeCommit": {
+        "description": "A commit of a chat's group",
+        "type": "object",
+        "required": [
+          "data",
+          "device",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "description": "The epoch it moved the group from",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "DataE2eeState": {
+        "description": "Save this device's locked state",
+        "type": "object",
+        "required": [
+          "if_version",
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "description": "The locked MLS state",
+            "type": "string"
+          },
+          "if_version": {
+            "description": "The version this save builds on (0 the first time)",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "DataE2eeCommit": {
+        "description": "Move a chat's group from `epoch` to the next",
+        "type": "object",
+        "required": [
+          "commit",
+          "epoch"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "commit": {
+            "type": "string"
+          },
+          "welcomes": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataE2eeWelcome"
+            }
+          },
+          "group_info": {
+            "description": "The group's signed GroupInfo after this commit: lets a new session of someone in the chat join by itself",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "E2eeState": {
+        "description": "This device's locked state",
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "description": "0 when nothing was saved yet",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          }
+        }
+      },
+      "DataE2eeArchiveFetch": {
+        "description": "Ask for messages of the account's history archive",
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1
+          }
+        }
+      },
+      "DataE2eeWelcome": {
+        "description": "A Welcome for one new device",
+        "type": "object",
+        "required": [
+          "data",
+          "device"
+        ],
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeDeviceRef": {
+        "description": "A device of a person",
+        "type": "object",
+        "required": [
+          "device",
+          "user"
+        ],
+        "properties": {
+          "user": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          }
+        }
+      },
+      "E2eeWrap": {
+        "description": "One wrap of an account's bundle key",
+        "type": "object",
+        "required": [
+          "data",
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "description": "`passkey` or `recovery`",
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1
+          },
+          "credential_id": {
+            "description": "The passkey's credential id (base64url), for `passkey`",
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 1,
+            "nullable": true
+          },
+          "data": {
+            "description": "The wrapped bundle key",
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          }
+        }
+      },
+      "GiftCode": {
+        "description": "A gift link (P7-14). Anyone who has the code sees what it gives and who bought it; who redeemed it is shown only to the buyer and to the one who redeemed it.",
+        "type": "object",
+        "required": [
+          "code",
+          "created_at",
+          "from",
+          "item",
+          "state",
+          "test",
+          "url"
+        ],
+        "properties": {
+          "code": {
+            "description": "The code, the last part of the link",
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/GiftItem"
+          },
+          "from": {
+            "description": "Who bought it",
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/ISO8601Timestamp"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GiftCodeState"
+          },
+          "redeemed_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "redeemed_at": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ],
+            "nullable": true
+          },
+          "test": {
+            "description": "Bought in test mode: no money was involved",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "Full link to share, e.g. `https://zrzur.com/gift/<code>`",
+            "type": "string"
+          }
+        }
+      },
+      "GiftCodeState": {
+        "description": "Where a gift link is\n\n- `Open`: Waiting to be redeemed\n- `Redeemed`: Someone redeemed it\n- `Revoked`: Refunded or withdrawn: it can't be redeemed any more",
+        "type": "string",
+        "enum": [
+          "Open",
+          "Redeemed",
+          "Revoked"
+        ]
+      },
+      "GiftItem": {
+        "description": "What a gift link gives",
+        "oneOf": [
+          {
+            "description": "Zrzur Feather (Plus) for 1, 3 or 12 months",
+            "type": "object",
+            "required": [
+              "months",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Plus"
+                ]
+              },
+              "months": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              }
+            }
+          },
+          {
+            "description": "Wings (feathers) for 1, 3 or 12 months; they come unplaced",
+            "type": "object",
+            "required": [
+              "count",
+              "months",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Wings"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              },
+              "months": {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0.0
+              }
+            }
+          }
+        ]
+      },
+      "BlueskyChallenge": {
+        "description": "Where to put the code that proves a Bluesky handle is yours. Any one of the three places works; the code is good for an hour.",
+        "type": "object",
+        "required": [
+          "code",
+          "dns_name",
+          "file_url",
+          "handle",
+          "profile"
+        ],
+        "properties": {
+          "handle": {
+            "description": "The handle, as it will be checked",
+            "type": "string"
+          },
+          "code": {
+            "description": "The code to put up",
+            "type": "string"
+          },
+          "dns_name": {
+            "description": "A DNS TXT record with this name and the code as its value",
+            "type": "string"
+          },
+          "file_url": {
+            "description": "Or a file at this address whose text is the code",
+            "type": "string"
+          },
+          "profile": {
+            "description": "Or the code anywhere in the profile description on Bluesky (for handles under a host such as `bsky.social`)",
+            "type": "boolean"
+          }
+        }
+      },
+      "DataBlueskyStart": {
+        "description": "Start proving a Bluesky handle is yours (P7-15)",
+        "type": "object",
+        "required": [
+          "handle"
+        ],
+        "properties": {
+          "handle": {
+            "description": "The handle, e.g. `maher.example` or `maher.bsky.social`",
+            "type": "string",
+            "maxLength": 253,
+            "minLength": 3
+          }
+        }
+      },
+      "LinkedRole": {
+        "description": "A server role that members may take when they have linked a service (linked roles, P7-15)",
+        "type": "object",
+        "required": [
+          "role",
+          "service"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "service": {
+            "description": "`steam`, `twitch`, `github`, `battlenet`, `spotify`, `xbox`, `playstation` or `bluesky`",
+            "type": "string"
+          }
+        }
+      },
+      "DataSetLinkedRole": {
+        "description": "Make a role a linked role",
+        "type": "object",
+        "required": [
+          "service"
+        ],
+        "properties": {
+          "service": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1
+          }
+        }
+      },
+      "UserSticker": {
+        "description": "A sticker a person keeps for themself and can send in any chat: uploaded by them or saved from a message (owner, 2026-12-12)",
+        "type": "object",
+        "required": [
+          "_id",
+          "name",
+          "owner"
+        ],
+        "properties": {
+          "_id": {
+            "description": "Unique id (also the id of its file, tag `stickers`)",
+            "type": "string"
+          },
+          "owner": {
+            "description": "Whose it is",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name",
+            "type": "string"
+          },
+          "description": {
+            "description": "What it shows, for people who can't see it",
+            "type": "string",
+            "nullable": true
+          },
+          "emoji": {
+            "description": "A related emoji (a unicode emoji or a custom emoji id)",
+            "type": "string",
+            "nullable": true
+          },
+          "animated": {
+            "description": "Whether its picture moves",
+            "type": "boolean"
+          }
+        }
+      },
+      "UserStickerList": {
+        "description": "A person's own stickers",
+        "type": "object",
+        "required": [
+          "limit",
+          "stickers"
+        ],
+        "properties": {
+          "stickers": {
+            "description": "Their stickers, oldest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSticker"
+            }
+          },
+          "limit": {
+            "description": "Most they may keep (more with Zrzur Plus)",
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0
           }
         }
       }

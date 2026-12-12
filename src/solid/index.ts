@@ -9,6 +9,7 @@ export type {
   Session as PrivateSession,
 } from "./Client.js";
 export * from "./collections/index.js";
+export type { E2eeState, MessageCodec } from "./lib/e2ee.js";
 export { BotFlags } from "./hydration/bot.js";
 export type {
   ForumInformation,
@@ -18,8 +19,10 @@ export type {
 } from "./hydration/channel.js";
 export type {
   MessageForward,
+  MessageGameInvite,
   MessageInteraction,
   MessagePoll,
+  MessageSticker,
 } from "./hydration/message.js";
 export { pollClosed } from "./hydration/message.js";
 export { ServerFlags } from "./hydration/server.js";

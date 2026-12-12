@@ -23,8 +23,9 @@ export const Permission = {
   ManageRole: 2n ** 3n,
   /// Manage server customisation (includes emoji)
   ManageCustomisation: 2n ** 4n,
-
-  // % 1 bits reserved
+  /// Add, change and remove the server's stickers (never a default; Manage
+  /// Customisation also allows it)
+  ManageStickers: 2n ** 5n,
 
   // * Member permissions
   /// Kick other members below their ranking

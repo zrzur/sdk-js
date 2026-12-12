@@ -3732,6 +3732,54 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/servers/{target}/stickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Stickers
+         * @description The stickers of a server and how many it may have.
+         */
+        get: operations["stickers_list_stickers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/stickers/{sticker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add Sticker
+         * @description Add a sticker by its Autumn upload id (tag `stickers`), which becomes its id. Needs Manage Stickers (or Manage Customisation); how many a server may have grows with its Wings level.
+         */
+        put: operations["stickers_create_sticker"];
+        post?: never;
+        /**
+         * Remove Sticker
+         * @description Remove a sticker and its file (needs Manage Stickers or Manage Customisation). Messages that carried it keep its name.
+         */
+        delete: operations["stickers_delete_sticker"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Sticker
+         * @description Rename a sticker, change its description or emoji, or clear them (needs Manage Stickers or Manage Customisation).
+         */
+        patch: operations["stickers_edit_sticker"];
+        trace?: never;
+    };
     "/servers/{target}/roles/ranks": {
         parameters: {
             query?: never;
@@ -7298,6 +7346,578 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/game-invites/{target}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Join a Game Invite
+         * @description Where to go for an invite to play: the game, its join secret (when the game gave one) and the voice channel to meet in. For members who can see the chat the invite was sent to, before it expires; not for the person who sent it.
+         */
+        post: operations["join_invite"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask to Join
+         * @description Ask the person playing to let you join their game. Only when their game can take people in and they allow join requests from you (friends, or people sharing a server or group with them). They get a notice; the answer comes as `GameJoinAnswer`. Expires after 2 minutes; asking again while one waits gives the waiting one.
+         */
+        post: operations["ask_to_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a Join Request
+         * @description Let the person in. The game's join secret, if the desktop app has one, is passed to them in one private event and not kept.
+         */
+        post: operations["accept_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/game-invites/requests/{target}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a Join Request
+         * @description Say no. The person who asked is told it was declined.
+         */
+        post: operations["decline_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channels/{target}/e2ee/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Commit
+         * @description Move a chat's MLS group from `epoch` to the next. Accepted only when `epoch` is the group's current epoch: of two commits for one epoch, exactly one is accepted and the other gets `E2eeConflict` (catch up with the commits and try again).
+         *
+         *     The commit goes to the chat as `E2eeCommit`; each Welcome waits for its device, which is told with `E2eeWelcome`. Only devices of the chat's people can be welcomed.
+         */
+        post: operations["super_e2ee_groups_send_commit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channels/{target}/e2ee/commits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Commits
+         * @description The chat group's current epoch and the commits from epoch `from` on (oldest first, at most 100): what a device at `from` needs to catch up.
+         */
+        get: operations["super_e2ee_groups_fetch_commits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/channels/{target}/e2ee/group_info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Group Info
+         * @description A chat group's epoch and its latest signed GroupInfo: a new session of someone in the chat joins by itself from it (an external commit, sent with Send Commit at that epoch).
+         */
+        get: operations["super_e2ee_groups_fetch_group_info"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/bundle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Encryption Bundle
+         * @description The wraps of your account's bundle key: one per passkey and one for the recovery words. The server cannot open any of them.
+         */
+        get: operations["bundle_fetch_bundle"];
+        /**
+         * Save Encryption Bundle
+         * @description Set the wraps of your account's bundle key, replacing all before.
+         *
+         *     The first save needs only the session. Changing wraps that exist needs a validated MFA ticket (`X-MFA-Ticket`), like other security changes: a stolen session alone cannot swap the wraps.
+         */
+        put: operations["bundle_save_bundle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/devices/@me/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Device State
+         * @description This session's locked MLS state and its version (0 and no state when nothing was saved yet).
+         */
+        get: operations["devices_fetch_state"];
+        /**
+         * Save Device State
+         * @description Save this session's locked MLS state. `if_version` is the version the save builds on (0 the first time); when another tab saved first the save is refused with `E2eeConflict`: fetch, merge and try again.
+         */
+        put: operations["devices_save_state"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/devices/@me/key_packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload KeyPackages
+         * @description Keep KeyPackages of this session on the server, so others can add it to a chat. At most 100 wait at a time. The session must have saved its state first.
+         */
+        post: operations["devices_upload_key_packages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/key_packages/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Claim KeyPackages
+         * @description Take one KeyPackage of every device of each person, to add them to an encrypted chat. Each KeyPackage is handed out once. A device with none left is missing from the answer. Your own session and the devices in `have` are never claimed. `devices` lists every device these people have now, so the caller can remove a member that was signed out. With `dry_run` nothing is claimed: only `devices` is filled.
+         */
+        post: operations["devices_claim_key_packages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/welcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Welcomes
+         * @description The Welcomes waiting for this session (oldest first, at most 100). Each stays until it is acknowledged, so a tab that closes before joining finds it again.
+         */
+        get: operations["groups_fetch_welcomes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/welcomes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Acknowledge Welcome
+         * @description This session joined from the Welcome (or cannot use it): remove it.
+         */
+        delete: operations["groups_ack_welcome"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save To Archive
+         * @description Keep messages in this account's history archive, each locked under a key only the account's unlocked sessions hold. A new session reads old messages from it. Only encrypted messages of chats the account is in.
+         */
+        put: operations["archive_save_archive"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/e2ee/archive/fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fetch From Archive
+         * @description This account's archive entries for these messages (those that exist).
+         */
+        post: operations["archive_fetch_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Your gift links
+         * @description The gift links you bought, newest first, with who redeemed them.
+         */
+        get: operations["gifts_list_gifts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Look at a gift link
+         * @description What a gift link gives, who bought it and whether it can still be redeemed.
+         */
+        get: operations["gifts_fetch_gift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts/{code}/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem a gift link
+         * @description Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.
+         */
+        post: operations["gifts_redeem_gift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/connections/bluesky/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Linking Bluesky
+         * @description Returns the code to put up and where it may go.
+         */
+        post: operations["connections_bluesky_bluesky_start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/connections/bluesky/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Linking Bluesky
+         * @description Checks the handle and the code, then links it. Starts hidden, like every new link.
+         */
+        post: operations["connections_bluesky_bluesky_finish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/connections/bluesky": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect Bluesky
+         * @description Removes the link, and every linked role it gave.
+         */
+        delete: operations["connections_bluesky_bluesky_disconnect"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Bluesky Link
+         * @description Show or hide it on your profile.
+         */
+        patch: operations["connections_bluesky_bluesky_edit"];
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Linked Roles
+         * @description The roles of this server a member can take by linking an account.
+         */
+        get: operations["linked_roles_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Linked Role
+         * @description Make a role one that members take by linking an account on a service. The role may only carry ordinary member permissions.
+         */
+        put: operations["linked_roles_set"];
+        post?: never;
+        /**
+         * Remove Linked Role
+         * @description The role stays an ordinary role. Members who took it keep it.
+         */
+        delete: operations["linked_roles_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/linked_roles/{role_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Linked Role
+         * @description Take a linked role. Needs a linked account on the role's service.
+         */
+        post: operations["linked_roles_claim"];
+        /**
+         * Drop Linked Role
+         * @description Give a linked role back.
+         */
+        delete: operations["linked_roles_unclaim"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/stickers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Your Stickers
+         * @description Your own stickers, oldest first, and how many you may keep.
+         */
+        get: operations["stickers_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/stickers/{sticker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Add Your Sticker
+         * @description Add a sticker of your own by its Autumn upload id (tag `stickers`), which becomes its id.
+         */
+        put: operations["stickers_create"];
+        post?: never;
+        /**
+         * Remove Your Sticker
+         * @description Remove one of your stickers and its picture. Messages that carried it keep its name.
+         */
+        delete: operations["stickers_delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Your Sticker
+         * @description Rename one of your stickers, change its description or emoji, or clear them.
+         */
+        patch: operations["stickers_edit"];
+        trace?: never;
+    };
+    "/users/@me/stickers/from/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Sticker From Message
+         * @description Keep the sticker of a message you can read among your own. Its picture is copied, so it stays yours even when the sticker is removed where it came from.
+         */
+        put: operations["stickers_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -7382,6 +8002,11 @@ export type components = {
             legal_links: components["schemas"]["LegalLinks"];
             /** @description Asset link */
             assets: string;
+            /**
+             * @description Whether direct messages and groups can be end-to-end encrypted (`/e2ee`, encrypted messages). Off: clients send plain messages
+             * @default false
+             */
+            e2ee?: boolean;
         };
         /** Captcha Configuration (Cloudflare Turnstile) */
         CaptchaFeature: {
@@ -7816,6 +8441,11 @@ export type components = {
             max: number;
         } | {
             /** @enum {string} */
+            type: "TooManyStickers";
+            /** Format: uint */
+            max: number;
+        } | {
+            /** @enum {string} */
             type: "SoundAlreadyAdded";
         } | {
             /** @enum {string} */
@@ -8200,6 +8830,31 @@ export type components = {
         } | {
             /** @enum {string} */
             type: "VoiceNotAgreed";
+        } | {
+            /** @enum {string} */
+            type: "E2eeConflict";
+        } | {
+            /** @enum {string} */
+            type: "E2eeRequired";
+        } | {
+            /** @enum {string} */
+            type: "TooManyUserNotes";
+            /** Format: uint */
+            max: number;
+        } | {
+            /** @enum {string} */
+            type: "GameNotFound";
+        } | {
+            /** @enum {string} */
+            type: "GameCatalogueUnavailable";
+        } | {
+            /** @enum {string} */
+            type: "ContactLimited";
+            /** Format: int64 */
+            until: number;
+        } | {
+            /** @enum {string} */
+            type: "MediaBlocked";
         });
         /** @description User */
         User: {
@@ -8423,6 +9078,10 @@ export type components = {
             small_text?: string | null;
             /** @description At most two link buttons */
             buttons?: components["schemas"]["ActivityButton"][];
+            /** @description The group they play in, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description Who may ask to join (the game can take people in and the person allows join requests); the server checks again on every request */
+            join_requests?: components["schemas"]["JoinAudience"] | null;
         };
         /**
          * @description Where an activity came from. When several report at once the first one here is the main activity: the app itself knows most.
@@ -8729,6 +9388,12 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number;
+            /** @description Sticker carried by this message, as it was when sent */
+            sticker?: components["schemas"]["MessageSticker"] | null;
+            /** @description Invite to play a game (proposal 0031) */
+            game_invite?: components["schemas"]["MessageGameInvite"] | null;
+            /** @description End-to-end encrypted body (direct messages and groups, proposal 0023): when set, `content` is empty and only members can read it */
+            e2ee?: components["schemas"]["MessageE2ee"] | null;
         };
         /** @description Server Member */
         Member: {
@@ -9420,6 +10085,67 @@ export type components = {
             /** @description Short note the person forwarding added */
             note?: string | null;
         };
+        /** @description The sticker a message carries, as it was when it was sent. A sticker removed later keeps its name here; its picture is gone. */
+        MessageSticker: {
+            /** @description Sticker id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Name when it was sent */
+            name: string;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description A server's stickers */
+        StickerList: {
+            /** @description Its stickers, oldest first */
+            stickers: components["schemas"]["Sticker"][];
+            /**
+             * Format: uint
+             * @description Most stickers this server may have (more with Wings)
+             */
+            limit: number;
+        };
+        /** @description A sticker of a server */
+        Sticker: {
+            /** @description Unique id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Server it belongs to */
+            server: string;
+            /** @description Who added it */
+            creator_id: string;
+            /** @description Name */
+            name: string;
+            /** @description What it shows, for people who can't see it */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description Add a sticker to a server */
+        DataCreateSticker: {
+            /** @description Name (2-30 characters) */
+            name: string;
+            /** @description What it shows (up to 100 characters) */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+        };
+        /** @description Change a sticker */
+        DataEditSticker: {
+            /** @description New name (2-30 characters) */
+            name?: string | null;
+            /** @description New description (up to 100 characters) */
+            description?: string | null;
+            /** @description New related emoji */
+            emoji?: string | null;
+            /** @description Fields to clear */
+            remove?: components["schemas"]["FieldsSticker"][] | null;
+        };
+        /**
+         * @description Fields of a sticker that can be cleared
+         * @enum {string}
+         */
+        FieldsSticker: "Description" | "Emoji";
         /**
          * @description Poll carried by a message
          *
@@ -9768,6 +10494,11 @@ export type components = {
             share_steam_activity?: boolean;
             /** @description Message requests turned off: a first direct message from someone who is not a friend goes straight to the list of conversations. Always off (requests on) under 18, whatever is saved. */
             message_requests_off?: boolean;
+            /**
+             * @description Who may ask to join the game you are playing. Off until chosen; under 18 (or with no stated age) and with a private account at most friends, whatever is saved.
+             * @default Nobody
+             */
+            join_requests?: components["schemas"]["JoinRequestPrivacy"];
         };
         /**
          * @description Who can start a direct message with a user
@@ -9803,6 +10534,8 @@ export type components = {
             activity_intro_seen?: boolean | null;
             /** @description Turn message requests off (ignored under 18) */
             message_requests_off?: boolean | null;
+            /** @description Who may ask to join the game you are playing */
+            join_requests?: components["schemas"]["JoinRequestPrivacy"] | null;
         };
         /** @description The person's linked accounts */
         LinkedAccounts: {
@@ -9825,6 +10558,30 @@ export type components = {
              *     }
              */
             battlenet?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            spotify?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            xbox?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            playstation?: components["schemas"]["ServiceConnection"];
+            /**
+             * @default {
+             *       "available": false
+             *     }
+             */
+            bluesky?: components["schemas"]["ServiceConnection"];
         };
         /** @description Steam on this server, and the person's link if any */
         SteamConnection: {
@@ -11045,6 +11802,12 @@ export type components = {
              *     https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
              */
             flags?: number | null;
+            /** @description Id of a sticker of this channel's server to send */
+            sticker?: string | null;
+            /** @description Invite to play the game you are playing (people only) */
+            game_invite?: components["schemas"]["DataGameInvite"] | null;
+            /** @description End-to-end encrypted body instead of `content` (direct messages and groups only, with `features.e2ee` on) */
+            e2ee?: components["schemas"]["DataMessageE2ee"] | null;
         };
         /** @description What this message should reply to and how */
         ReplyIntent: {
@@ -11162,6 +11925,8 @@ export type components = {
             embeds?: components["schemas"]["SendableEmbed"][] | null;
             /** @description Replace the components (bots only); an empty list removes them */
             components?: components["schemas"]["ComponentBlock"][] | null;
+            /** @description New encrypted body of an encrypted message (proposal 0023) */
+            e2ee?: components["schemas"]["DataMessageE2ee"] | null;
         };
         /** @description Options for bulk deleting messages */
         OptionsBulkDelete: {
@@ -13326,6 +14091,16 @@ export type components = {
             name: string;
         } | {
             /** @enum {string} */
+            type: "StickerCreate";
+            sticker: string;
+            name: string;
+        } | {
+            /** @enum {string} */
+            type: "StickerDelete";
+            sticker: string;
+            name: string;
+        } | {
+            /** @enum {string} */
             type: "StageEnd";
             channel: string;
         } | {
@@ -14685,6 +15460,12 @@ export type components = {
             /** @enum {string} */
             type: "BotPromoted";
             bot: string;
+        } | {
+            /** @enum {string} */
+            type: "GiftCode";
+            item: components["schemas"]["GiftItem"];
+            /** @description Note shown on the gift */
+            note?: string | null;
         };
         /**
          * @description Why an order exists
@@ -15024,9 +15805,10 @@ export type components = {
          *
          *     - `Plus`: Included with Plus, lasts as long as Plus does
          *     - `Purchase`: Bought on its own, renews monthly until cancelled
+         *     - `Gift`: Redeemed from a gift link someone bought (P7-14), for a fixed time, does not renew. Counts like a bought one.
          * @enum {string}
          */
-        SuperchargeSource: "Plus" | "Purchase";
+        SuperchargeSource: "Plus" | "Purchase" | "Gift";
         /** @description Give Plus to someone without payment (staff only, needs an MFA ticket, kept in the audit log) */
         DataGrantPlus: {
             user: string;
@@ -15102,6 +15884,14 @@ export type components = {
             free: components["schemas"]["PlanLimits"];
             plus: components["schemas"]["PlanLimits"];
             levels: components["schemas"]["SuperchargeLevelInfo"][];
+            /** @description Prices by country (P7-06): the country these prices are for, when they are not the base prices */
+            country?: string | null;
+            /**
+             * Format: uint32
+             * @description Share of the base price in these prices, in percent
+             * @default 100
+             */
+            price_percent?: number;
         };
         /** @description Something that can be bought, with its server-set price */
         CatalogProduct: {
@@ -15483,9 +16273,10 @@ export type components = {
          *     - `ClearActivity`: What the person is doing right now (rich presence) is taken off
          *     - `BlockActivityApp`: An app id may no longer show activities anywhere (`activity_value`)
          *     - `BlockActivityPicture`: A picture address may no longer show in activities (`activity_value`)
+         *     - `LimitContact`: Limited access: no new message requests, friend requests or group invitations to people who are not friends until it expires. Taken automatically after too many requests (proposal 0026); does not count against standing.
          * @enum {string}
          */
-        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture";
+        SafetyActionKind: "Warning" | "RemoveMessage" | "SuspendAccount" | "BanAccount" | "DisableBot" | "RemoveDiscoverListing" | "SuspendCommunityItem" | "SuspendCreator" | "ClearActivity" | "BlockActivityApp" | "BlockActivityPicture" | "LimitContact";
         /** @description Why an action was taken (DSA Art. 17(3)(d) and (e)): either a law the content breaks, or one of Zrzur's own rules */
         SafetyGround: {
             /** @enum {string} */
@@ -16459,6 +17250,361 @@ export type components = {
             value?: number | null;
             /** Format: int64 */
             needed?: number | null;
+        };
+        /** @description Accept a join request */
+        DataAcceptJoinRequest: {
+            /** @description The game's join secret (at most 256 characters), from the desktop app; passed on to the person who asked and not kept */
+            secret?: string | null;
+            /** @description A voice channel to meet in */
+            voice_channel?: string | null;
+        };
+        /** @description Someone asks to join the game you are playing (only sent to you) */
+        GameJoinRequest: {
+            /** @description Id of the request */
+            _id: string;
+            /** @description Who asks */
+            user: string;
+            /** @description Whose game */
+            host: string;
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description After this it can no longer be answered */
+            expires_at: components["schemas"]["ISO8601Timestamp"];
+        };
+        /** @description The game an invite or a join request is about */
+        GameRef: {
+            /** @description Name of the game, 1 to 128 characters */
+            name: string;
+            /** @description Id the game gave the desktop app (letters, digits, `.`, `_`, `-`; at most 64): where the desktop app hands the join secret */
+            application_id?: string | null;
+            /** @description Id in Zrzur's own list of games (`game.counter-strike-2`): the desktop app starts the game from its own list, never from this */
+            game_id?: string | null;
+            /** @description Picture of the game: an address on Zrzur's file or proxy server */
+            large_image?: string | null;
+        };
+        /** @description What Join gives: where to go */
+        GameJoin: {
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The game's join secret, when there is one */
+            secret?: string | null;
+            /** @description Voice channel to meet in */
+            voice_channel?: string | null;
+        };
+        /** @description An invite to play, to send with a message */
+        DataGameInvite: {
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The group, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description The game's join secret (at most 256 characters). Kept with the invite until it expires and given only to members who press Join. */
+            secret?: string | null;
+            /** @description A voice channel of the same server (or this direct message or group) to meet in */
+            voice_channel?: string | null;
+            /**
+             * Format: uint32
+             * @description Minutes it stays valid, 5 to 60 (15 when left out)
+             */
+            lifetime_minutes?: number | null;
+        };
+        /** @description The group someone plays in */
+        ActivityParty: {
+            /**
+             * Format: uint32
+             * @description People in it now, 1 to `max`
+             */
+            size: number;
+            /**
+             * Format: uint32
+             * @description Room for, at most 100
+             */
+            max: number;
+        };
+        /** @description An invite to play, as a message carries it. The join secret is never here: Join asks the server for it. */
+        MessageGameInvite: {
+            /** @description Id of the invite */
+            _id: string;
+            /** @description The game */
+            game: components["schemas"]["GameRef"];
+            /** @description The group, when the game said */
+            party?: components["schemas"]["ActivityParty"] | null;
+            /** @description Voice channel to meet in */
+            voice_channel?: string | null;
+            /** @description The game gave a join secret: Join can put people into the game */
+            joinable?: boolean;
+            /** @description After this, Join is refused */
+            expires_at: components["schemas"]["ISO8601Timestamp"];
+        };
+        /**
+         * @description Who may ask to join the game you are playing (proposal 0031)
+         *
+         *     - `Nobody`: Nobody: no "Ask to join" button anywhere
+         *     - `Friends`: Friends only
+         *     - `Mutual`: Friends and people sharing a server or group
+         * @enum {string}
+         */
+        JoinRequestPrivacy: "Nobody" | "Friends" | "Mutual";
+        /**
+         * @description Who may ask to join, as an activity shows it. A hint for showing the button: the server checks again on every request.
+         *
+         *     - `Friends`: Friends only
+         *     - `Mutual`: Friends and people sharing a server or group
+         * @enum {string}
+         */
+        JoinAudience: "Friends" | "Mutual";
+        /** @description Messages to keep in the account's history archive */
+        DataE2eeArchive: {
+            entries: components["schemas"]["E2eeArchiveEntry"][];
+        };
+        /** @description A Welcome into a chat for this device */
+        E2eeWelcomeOut: {
+            /** @description Acknowledge it with `DELETE /e2ee/welcomes/{id}` once joined */
+            id: string;
+            channel: string;
+            data: string;
+        };
+        /** @description A chat group's epoch and its latest GroupInfo */
+        E2eeGroupInfo: {
+            /** Format: uint64 */
+            epoch: number;
+            group_info?: string | null;
+        };
+        /** @description Encrypted body of a message to send (proposal 0023) */
+        DataMessageE2ee: {
+            /**
+             * Format: uint64
+             * @description MLS epoch of the group the ciphertext was made in
+             */
+            epoch: number;
+            /** @description Session (device) sending it: one of the sender's own sessions */
+            device: string;
+            /** @description Base64 of the MLS ciphertext; at most 64 KiB once decoded */
+            data: string;
+        };
+        /** @description One message of the account's history archive, locked */
+        E2eeArchiveEntry: {
+            message: string;
+            data: string;
+        };
+        /** @description How many KeyPackages of this device wait on the server */
+        E2eeKeyPackageCount: {
+            /** Format: uint */
+            count: number;
+        };
+        /** @description A chat's group: its epoch and the commits since the asked epoch */
+        E2eeGroupCommits: {
+            /** Format: uint64 */
+            epoch: number;
+            commits: components["schemas"]["E2eeCommit"][];
+        };
+        /** @description The wraps of an account's bundle key */
+        E2eeBundleWraps: {
+            /** @description At most 20 (checked by the route): one per passkey and one for the recovery words */
+            wraps: components["schemas"]["E2eeWrap"][];
+        };
+        /** @description KeyPackages of this device to keep on the server */
+        DataE2eeKeyPackages: {
+            key_packages: string[];
+        };
+        /** @description Claimed KeyPackages; a device with none left is missing */
+        E2eeClaimed: {
+            key_packages: components["schemas"]["E2eeClaimedKeyPackage"][];
+            /**
+             * @description Every device these people have now (the caller's own session included): a member of the chat that is not here was signed out
+             * @default []
+             */
+            devices?: components["schemas"]["E2eeDeviceRef"][];
+        };
+        /** @description Messages of the history archive (those that exist) */
+        E2eeArchive: {
+            entries: components["schemas"]["E2eeArchiveEntry"][];
+        };
+        /** @description One claimed KeyPackage */
+        E2eeClaimedKeyPackage: {
+            user: string;
+            device: string;
+            data: string;
+        };
+        /** @description Ask for KeyPackages of every device of these people */
+        DataE2eeClaim: {
+            users: string[];
+            /**
+             * @description Devices the caller already has in the chat: none of theirs is claimed
+             * @default []
+             */
+            have?: string[];
+            /**
+             * @description Only list the devices; claim nothing (to see whether everyone in a chat can take part before using anyone's KeyPackages)
+             * @default false
+             */
+            dry_run?: boolean;
+        };
+        /** @description An end-to-end encrypted message body: MLS ciphertext the server cannot read (proposal 0023) */
+        MessageE2ee: {
+            /**
+             * Format: uint64
+             * @description MLS epoch of the group when it was sent
+             */
+            epoch: number;
+            /** @description Session (device) that sent it */
+            device: string;
+            /** @description Base64 (standard, padded) of the MLS ciphertext */
+            data: string;
+        };
+        /** @description A commit of a chat's group */
+        E2eeCommit: {
+            /**
+             * Format: uint64
+             * @description The epoch it moved the group from
+             */
+            epoch: number;
+            device: string;
+            data: string;
+        };
+        /** @description Save this device's locked state */
+        DataE2eeState: {
+            /** @description The locked MLS state */
+            state: string;
+            /**
+             * Format: uint64
+             * @description The version this save builds on (0 the first time)
+             */
+            if_version: number;
+        };
+        /** @description Move a chat's group from `epoch` to the next */
+        DataE2eeCommit: {
+            /** Format: uint64 */
+            epoch: number;
+            commit: string;
+            /** @default [] */
+            welcomes?: components["schemas"]["DataE2eeWelcome"][];
+            /** @description The group's signed GroupInfo after this commit: lets a new session of someone in the chat join by itself */
+            group_info?: string | null;
+        };
+        /** @description This device's locked state */
+        E2eeState: {
+            state?: string | null;
+            /**
+             * Format: uint64
+             * @description 0 when nothing was saved yet
+             */
+            version: number;
+        };
+        /** @description Ask for messages of the account's history archive */
+        DataE2eeArchiveFetch: {
+            messages: string[];
+        };
+        /** @description A Welcome for one new device */
+        DataE2eeWelcome: {
+            device: string;
+            data: string;
+        };
+        /** @description A device of a person */
+        E2eeDeviceRef: {
+            user: string;
+            device: string;
+        };
+        /** @description One wrap of an account's bundle key */
+        E2eeWrap: {
+            /** @description `passkey` or `recovery` */
+            kind: string;
+            /** @description The passkey's credential id (base64url), for `passkey` */
+            credential_id?: string | null;
+            /** @description The wrapped bundle key */
+            data: string;
+        };
+        /** @description A gift link (P7-14). Anyone who has the code sees what it gives and who bought it; who redeemed it is shown only to the buyer and to the one who redeemed it. */
+        GiftCode: {
+            /** @description The code, the last part of the link */
+            code: string;
+            item: components["schemas"]["GiftItem"];
+            /** @description Who bought it */
+            from: string;
+            note?: string | null;
+            created_at: components["schemas"]["ISO8601Timestamp"];
+            state: components["schemas"]["GiftCodeState"];
+            redeemed_by?: string | null;
+            redeemed_at?: components["schemas"]["ISO8601Timestamp"] | null;
+            /** @description Bought in test mode: no money was involved */
+            test: boolean;
+            /** @description Full link to share, e.g. `https://zrzur.com/gift/<code>` */
+            url: string;
+        };
+        /**
+         * @description Where a gift link is
+         *
+         *     - `Open`: Waiting to be redeemed
+         *     - `Redeemed`: Someone redeemed it
+         *     - `Revoked`: Refunded or withdrawn: it can't be redeemed any more
+         * @enum {string}
+         */
+        GiftCodeState: "Open" | "Redeemed" | "Revoked";
+        /** @description What a gift link gives */
+        GiftItem: {
+            /** @enum {string} */
+            type: "Plus";
+            /** Format: uint32 */
+            months: number;
+        } | {
+            /** @enum {string} */
+            type: "Wings";
+            /** Format: uint32 */
+            count: number;
+            /** Format: uint32 */
+            months: number;
+        };
+        /** @description Where to put the code that proves a Bluesky handle is yours. Any one of the three places works; the code is good for an hour. */
+        BlueskyChallenge: {
+            /** @description The handle, as it will be checked */
+            handle: string;
+            /** @description The code to put up */
+            code: string;
+            /** @description A DNS TXT record with this name and the code as its value */
+            dns_name: string;
+            /** @description Or a file at this address whose text is the code */
+            file_url: string;
+            /** @description Or the code anywhere in the profile description on Bluesky (for handles under a host such as `bsky.social`) */
+            profile: boolean;
+        };
+        /** @description Start proving a Bluesky handle is yours (P7-15) */
+        DataBlueskyStart: {
+            /** @description The handle, e.g. `maher.example` or `maher.bsky.social` */
+            handle: string;
+        };
+        /** @description A server role that members may take when they have linked a service (linked roles, P7-15) */
+        LinkedRole: {
+            role: string;
+            /** @description `steam`, `twitch`, `github`, `battlenet`, `spotify`, `xbox`, `playstation` or `bluesky` */
+            service: string;
+        };
+        /** @description Make a role a linked role */
+        DataSetLinkedRole: {
+            service: string;
+        };
+        /** @description A sticker a person keeps for themself and can send in any chat: uploaded by them or saved from a message (owner, 2026-12-12) */
+        UserSticker: {
+            /** @description Unique id (also the id of its file, tag `stickers`) */
+            _id: string;
+            /** @description Whose it is */
+            owner: string;
+            /** @description Name */
+            name: string;
+            /** @description What it shows, for people who can't see it */
+            description?: string | null;
+            /** @description A related emoji (a unicode emoji or a custom emoji id) */
+            emoji?: string | null;
+            /** @description Whether its picture moves */
+            animated?: boolean;
+        };
+        /** @description A person's own stickers */
+        UserStickerList: {
+            /** @description Their stickers, oldest first */
+            stickers: components["schemas"]["UserSticker"][];
+            /**
+             * Format: uint
+             * @description Most they may keep (more with Zrzur Plus)
+             */
+            limit: number;
         };
     };
     responses: never;
@@ -24280,6 +25426,142 @@ export interface operations {
             };
         };
     };
+    stickers_list_stickers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StickerList"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_create_sticker: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCreateSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_delete_sticker: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_edit_sticker: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     roles_edit_positions_edit_role_ranks: {
         parameters: {
             query?: never;
@@ -31000,6 +32282,1052 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    join_invite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameJoin"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ask_to_join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GameJoinRequest"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    accept_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataAcceptJoinRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    decline_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_send_commit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeCommit"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_fetch_commits: {
+        parameters: {
+            query?: {
+                /** @description The epoch this device is at */
+                from?: number | null;
+            };
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeGroupCommits"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    super_e2ee_groups_fetch_group_info: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeGroupInfo"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    bundle_fetch_bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeBundleWraps"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    bundle_save_bundle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["E2eeBundleWraps"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_fetch_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeState"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_save_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeState"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeState"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_upload_key_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeKeyPackages"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeKeyPackageCount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    devices_claim_key_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeClaim"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeClaimed"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    groups_fetch_welcomes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeWelcomeOut"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    groups_ack_welcome: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    archive_save_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeArchive"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    archive_fetch_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataE2eeArchiveFetch"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["E2eeArchive"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_list_gifts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_fetch_gift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_redeem_gift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataBlueskyStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlueskyChallenge"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_finish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataBlueskyStart"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_disconnect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connections_bluesky_bluesky_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditServiceAccount"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceAccount"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedRole"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_set: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Reason for action which is stored in the audit log. */
+                "X-Audit-Log-Reason"?: string;
+            };
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataSetLinkedRole"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkedRole"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_claim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Member"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    linked_roles_unclaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserStickerList"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCreateSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sticker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataEditSticker"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stickers_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserSticker"];
                 };
             };
             /** @description An error occurred. */

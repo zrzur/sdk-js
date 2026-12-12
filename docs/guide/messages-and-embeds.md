@@ -508,7 +508,7 @@ than 12 hours pings nobody.
 ## Zrzur specifics
 
 - `allowedMentions.parse`, `users` and `roles` do not exist for normal messages. They warn once. Only write mentions that should ping.
-- `tts` and `stickers` do not exist. They warn once.
+- `tts` and `stickers` do not exist. They warn once. A server sticker is sent with the API's `sticker` field (one id of that server's stickers).
 - An edit can't add files, and `attachments: []` can't remove them (it warns).
 - `SuppressEmbeds` takes a second request after sending.
 - The API's message flags are bit positions; the SDK translates `MessageFlags`.

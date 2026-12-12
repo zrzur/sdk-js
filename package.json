@@ -1,6 +1,6 @@
 {
   "name": "@zrzur/sdk",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "The official Zrzur library for apps and bots",
   "type": "module",
   "sideEffects": false,
@@ -22,6 +22,10 @@
     "./solid/voiceExtras": {
       "types": "./lib/solid/voiceExtras.d.ts",
       "default": "./lib/solid/voiceExtras.js"
+    },
+    "./solid/stickers": {
+      "types": "./lib/solid/stickers.d.ts",
+      "default": "./lib/solid/stickers.js"
     },
     "./rpc": {
       "types": "./lib/rpc/index.d.ts",
