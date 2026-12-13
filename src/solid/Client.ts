@@ -82,7 +82,7 @@ export type Events = {
   logout: [];
 
   /** A `SetActivity` was refused; the connection stays */
-  activityRefused: [source: "Rpc" | "Desktop", error: ApiErrorBody];
+  activityRefused: [source: "Rpc" | "Desktop" | "Bot", error: ApiErrorBody];
   /** Your own privacy settings changed, from any of your sessions */
   privacyUpdate: [privacy: APITypes.UserPrivacy];
 

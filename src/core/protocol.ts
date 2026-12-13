@@ -99,12 +99,14 @@ export type ClientMessage =
   | {
       /**
        * Set what you are doing right now, or clear it with `activity: null`.
-       * People only (a bot is refused with `IsBot`); `Rpc` for an app that
-       * told the desktop app, `Desktop` for a program it saw running.
-       * Refusals arrive as an `Error` event. At most 5 changes in 20 s.
+       * People use `Rpc` (an app that told the desktop app) or `Desktop` (a
+       * program it saw running); a bot uses `Bot` and nothing else (Playing,
+       * Listening, Watching or Competing; name, details, state and times
+       * only). Refusals arrive as an `ActivityRefused` event. At most 5
+       * changes in 20 s.
        */
       type: "SetActivity";
-      source: "Rpc" | "Desktop";
+      source: "Rpc" | "Desktop" | "Bot";
       activity: DataActivity | null;
     };
 
@@ -117,7 +119,11 @@ export type ServerMessage =
    * A `SetActivity` was refused (rich presence). Not an error of the
    * connection: the session goes on; do not send the same activity again.
    */
-  | { type: "ActivityRefused"; source: "Rpc" | "Desktop"; error: Error }
+  | {
+      type: "ActivityRefused";
+      source: "Rpc" | "Desktop" | "Bot";
+      error: Error;
+    }
   /** Your own privacy settings changed (from any of your sessions) */
   | { type: "PrivacyUpdate"; privacy: APITypes.UserPrivacy }
   | { type: "InteractionCreate"; interaction: Interaction }
