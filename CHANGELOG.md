@@ -4,6 +4,11 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Bots show an activity (proposal 0037): `client.user.setActivity("Quran", { type: ActivityType.Listening, details: "Surah Al-Kahf", startedAt })` and `setPresence({ activities: [...] })` now send `SetActivity` with the new source `Bot` for Playing, Listening, Watching and Competing, and the app shows "Listening to Quran" under the bot's name. Where the server does not show it (refused, rich presence off, or an older server that does not answer within 5 seconds) the name becomes the status text as before, with a `warn` event. The activity is sent again after a reconnect. New optional `details` and `startedAt` on an activity. `user.presence.activities` lists real activities first, then the status text; `presenceUpdate` also fires when activities change.
+- `ActivitySource` and the `SetActivity` / `ActivityRefused` gateway messages know the `Bot` source.
+
 ## [2.4.0] - 2026-12-12
 
 For Zrzur 26.5.0. New features only: nothing is removed or changed in a way that breaks existing code.

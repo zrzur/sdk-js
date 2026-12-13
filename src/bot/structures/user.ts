@@ -12,7 +12,8 @@ const NODE_FS = "node:fs/promises";
 export type PresenceStatus =
   "online" | "idle" | "dnd" | "invisible" | "offline";
 
-/** Activity types; Zrzur shows the text only */
+/** Activity types. A bot shows Playing, Listening, Watching or Competing as
+ * an activity; Custom (and Streaming) as its status text */
 export const ActivityType = {
   Playing: 0,
   Streaming: 1,
@@ -22,6 +23,32 @@ export const ActivityType = {
   Competing: 5,
 } as const;
 export type ActivityType = (typeof ActivityType)[keyof typeof ActivityType];
+
+/** The kinds a bot may show, as the gateway names them */
+const BOT_KINDS: Partial<Record<ActivityType, BotActivity["type"]>> = {
+  [ActivityType.Playing]: "Playing",
+  [ActivityType.Listening]: "Listening",
+  [ActivityType.Watching]: "Watching",
+  [ActivityType.Competing]: "Competing",
+};
+
+const FROM_KIND: Record<string, ActivityType> = {
+  Playing: ActivityType.Playing,
+  Listening: ActivityType.Listening,
+  Watching: ActivityType.Watching,
+  Streaming: ActivityType.Streaming,
+  Competing: ActivityType.Competing,
+  Using: ActivityType.Playing,
+};
+
+/** A bot's activity as the gateway takes it (`SetActivity`, source `Bot`) */
+export type BotActivity = {
+  type: "Playing" | "Listening" | "Watching" | "Competing";
+  name: string;
+  details?: string;
+  state?: string;
+  started_at?: string;
+};
 
 const TO_ZRZUR: Record<string, APITypes.Presence> = {
   online: "Online",
@@ -49,16 +76,19 @@ export function statusOf(
   }
 }
 
-/** A user's presence: status and status text (needs the GuildPresences intent) */
+/** A user's presence: status, activities and status text (needs the
+ * GuildPresences intent) */
 export class Presence {
   constructor(
     readonly user: User,
     readonly status: PresenceStatus,
-    /** The status text as a custom activity */
+    /** What the user is doing (the main one first), then the status text
+     * as a custom activity */
     readonly activities: {
       name: string;
       type: ActivityType;
-      state: string;
+      state: string | null;
+      details?: string | null;
       emoji: string | null;
     }[],
   ) {}
@@ -73,7 +103,14 @@ export class Presence {
     return (
       !!other &&
       other.status === this.status &&
-      other.activities[0]?.state === this.activities[0]?.state
+      other.activities.length === this.activities.length &&
+      other.activities.every(
+        (activity, n) =>
+          activity.name === this.activities[n]?.name &&
+          activity.type === this.activities[n]?.type &&
+          activity.state === this.activities[n]?.state &&
+          activity.details === this.activities[n]?.details,
+      )
     );
   }
 }
@@ -124,10 +161,20 @@ export class User extends Base<APITypes.User> {
   /** The user's presence (offline without the GuildPresences intent) */
   get presence() {
     const text = this.raw.status?.text;
-    return new Presence(
-      this,
-      statusOf(this.raw),
-      text
+    const status = statusOf(this.raw);
+    const doing =
+      status === "offline"
+        ? []
+        : (this.raw.activities ?? []).map((activity) => ({
+            name: activity.name,
+            type: FROM_KIND[activity.type] ?? ActivityType.Playing,
+            state: activity.state ?? null,
+            details: activity.details ?? null,
+            emoji: null,
+          }));
+    return new Presence(this, status, [
+      ...doing,
+      ...(text
         ? [
             {
               name: "Custom Status",
@@ -136,8 +183,8 @@ export class User extends Base<APITypes.User> {
               emoji: this.raw.status?.emoji ?? null,
             },
           ]
-        : [],
-    );
+        : []),
+    ]);
   }
   /** Whether this is only an id (the API object was not seen) */
   get partial() {
@@ -191,6 +238,10 @@ export interface PresenceData {
     state?: string;
     type?: ActivityType;
     url?: string;
+    /** First line under the name (Zrzur), at most 128 characters */
+    details?: string;
+    /** When it began; the app shows the time since (Zrzur) */
+    startedAt?: Date | number;
   }[];
   afk?: boolean;
   shardId?: number | number[];
@@ -202,22 +253,32 @@ export class ClientUser extends User {
     return !!this.raw.bot?.verified;
   }
   /**
-   * Set the bot's status and status text. Zrzur shows a status text, not
-   * an activity: `{ name: "chess", type: ActivityType.Playing }` shows
-   * "chess" (a Custom activity's `state` is used as is).
+   * Set the bot's status and what it is doing. Playing, Listening, Watching
+   * and Competing show as an activity under the bot's name ("Listening to
+   * Quran", with `details` and `state` below it and the time since
+   * `startedAt`), for as long as the bot is connected. Where the server
+   * does not show it (an older server, or rich presence switched off) the
+   * name becomes the status text instead, as before. A Custom activity's
+   * `state` is the status text; Streaming shows as status text only.
    */
   async setPresence(presence: PresenceData) {
     const activity = presence.activities?.[0];
-    if (
-      activity &&
-      activity.type !== undefined &&
-      activity.type !== ActivityType.Custom
-    )
-      warnUnsupported(
-        "activity type",
-        "Zrzur shows a status text without an activity type (Playing, Watching, …)",
+    let shown = false;
+    if (presence.activities) {
+      const kind =
+        activity?.type === undefined ? undefined : BOT_KINDS[activity.type];
+      if (activity?.type === ActivityType.Streaming)
+        warnUnsupported(
+          "activity type Streaming",
+          "a bot shows Streaming as its status text",
+        );
+      shown = await this.client._setActivity(
+        activity && kind && activity.name ? botActivity(activity, kind) : null,
       );
-    const text = activity ? (activity.state ?? activity.name ?? "") : undefined;
+    }
+    // the status text is the fallback where the activity does not show
+    const text =
+      activity && !shown ? (activity.state ?? activity.name ?? "") : undefined;
     const body: Record<string, unknown> = {};
     const status: Record<string, unknown> = {};
     if (presence.status) status.presence = TO_ZRZUR[presence.status];
@@ -229,13 +290,19 @@ export class ClientUser extends User {
       "/users/@me",
       body as never,
     );
+    const doing = this.raw.activities;
     this._patch(user as APITypes.User);
+    // the answer may not carry what the gateway already said
+    if (presence.activities) this._patch({ activities: doing ?? [] });
     return this.presence;
   }
-  /** `setActivity("chess", { type: ActivityType.Playing })` */
+  /**
+   * `setActivity("Quran", { type: ActivityType.Listening, details: "Surah
+   * Al-Kahf" })`; with no name the activity goes
+   */
   setActivity(
-    name?: string | { name?: string; state?: string; type?: ActivityType },
-    options: { type?: ActivityType; state?: string; url?: string } = {},
+    name?: string | NonNullable<PresenceData["activities"]>[number],
+    options: Omit<NonNullable<PresenceData["activities"]>[number], "name"> = {},
   ) {
     if (name === undefined) return this.setPresence({ activities: [] });
     const activity = typeof name === "string" ? { name, ...options } : name;
@@ -288,3 +355,18 @@ export class ClientUser extends User {
 /** For type checks without importing the class */
 export type AnyUser = User | ClientUser;
 export type { Client };
+
+/** An activity as `setPresence` takes it, as the gateway takes it */
+function botActivity(
+  activity: NonNullable<PresenceData["activities"]>[number],
+  kind: BotActivity["type"],
+): BotActivity {
+  const out: BotActivity = { type: kind, name: activity.name ?? "" };
+  if (activity.details) out.details = activity.details;
+  if (activity.state) out.state = activity.state;
+  if (activity.startedAt !== undefined) {
+    const at = new Date(activity.startedAt);
+    if (!Number.isNaN(at.getTime())) out.started_at = at.toISOString();
+  }
+  return out;
+}

@@ -9089,9 +9089,10 @@ export type components = {
          *     - `Rpc`: An app or game that told the desktop app over the local RPC
          *     - `Desktop`: The desktop app saw the program running
          *     - `Steam`: The server read "now playing" from the linked Steam account
+         *     - `Bot`: A bot set it over its own gateway connection (bots only, and the only source a bot may use)
          * @enum {string}
          */
-        ActivitySource: "Rpc" | "Desktop" | "Steam";
+        ActivitySource: "Rpc" | "Desktop" | "Steam" | "Bot";
         /**
          * @description What someone is doing right now, as the line under their name says it
          *
