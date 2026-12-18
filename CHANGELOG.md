@@ -4,6 +4,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Live progress bar in embeds (proposal 0050): `EmbedProgress` and `progress` on sendable, received and webhook text embeds; `Progress` (`start`, `pause`, `resume`, `seek`, `at`, `from`), `progressAt`, `PROGRESS_MAX_DURATION_MS` and `EmbedBuilder.progress()` / `setProgress()` in `@zrzur/sdk/bot`. Apps: `TextEmbed.progress` (`TextEmbedProgress`, times in milliseconds) in `@zrzur/sdk/solid`. The bot sends the timing once and every Zrzur app moves the bar itself. A new section in the bot guide ([Messages and embeds](docs/guide/messages-and-embeds.md#live-progress-bar-zrzur-only)).
+
 ## [2.4.0] - 2026-12-12
 
 For Zrzur 26.5.0. New features only: nothing is removed or changed in a way that breaks existing code.

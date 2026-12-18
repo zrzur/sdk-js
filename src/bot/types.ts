@@ -34,6 +34,8 @@ export type SendableEmbed = API.SendableEmbed;
 export type EmbedAuthor = API.EmbedAuthor;
 export type EmbedField = API.EmbedField;
 export type EmbedFooter = API.EmbedFooter;
+/** Live progress bar of an embed (a song, a stream) that clients move by themselves */
+export type EmbedProgress = API.EmbedProgress;
 
 export type User = API.User;
 export type Member = API.Member;

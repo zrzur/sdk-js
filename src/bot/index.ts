@@ -25,6 +25,12 @@ export {
   toCommandJSON,
 } from "./builders.js";
 export {
+  PROGRESS_MAX_DURATION_MS,
+  Progress,
+  type ProgressAt,
+  progressAt,
+} from "./progress.js";
+export {
   CheckboxBuilder,
   CheckboxGroupBuilder,
   CheckboxGroupOptionBuilder,

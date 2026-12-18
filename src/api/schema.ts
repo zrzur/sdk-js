@@ -9625,6 +9625,8 @@ export type components = {
             image_url?: string | null;
             /** @description Small image by web address; clients load it through the media proxy */
             thumbnail_url?: string | null;
+            /** @description Live progress bar that clients move by themselves */
+            progress?: components["schemas"]["EmbedProgress"] | null;
         } | {
             /** @enum {string} */
             type: "None";
@@ -9793,6 +9795,18 @@ export type components = {
             text: string;
             /** @description URL to a small icon */
             icon_url?: string | null;
+        };
+        /** @description Live progress bar of a text embed (a song, a stream). The bot sends the timing once and every client moves the bar itself: position is `(paused_at ?? now) - started_at`, clamped to `0 ..= duration_ms`. Seek, pause and resume are one message edit each. */
+        EmbedProgress: {
+            /** @description When the bar was at zero: ISO 8601 text or Unix milliseconds on input, always ISO 8601 on output */
+            started_at: components["schemas"]["ISO8601Timestamp"];
+            /**
+             * Format: uint64
+             * @description The whole length in milliseconds, 1 to 86 400 000 (one day)
+             */
+            duration_ms: number;
+            /** @description Set: paused at this moment (ISO 8601 or Unix milliseconds) */
+            paused_at?: components["schemas"]["ISO8601Timestamp"] | null;
         };
         /** @description Information to guide interactions on this message */
         Interactions: {
@@ -11558,6 +11572,8 @@ export type components = {
             image_url?: string | null;
             /** @description Small image by web address, loaded through the media proxy */
             thumbnail_url?: string | null;
+            /** @description Live progress bar (a song, a stream) that clients move by themselves; at most one embed of a message has one */
+            progress?: components["schemas"]["EmbedProgress"] | null;
         };
         /** @description Form shown to a user as the answer to an interaction */
         Modal: {
@@ -17188,6 +17204,8 @@ export type components = {
             media?: string | null;
             /** @description Small image */
             thumbnail?: components["schemas"]["WebhookEmbedMedia"] | null;
+            /** @description Live progress bar that clients move by themselves */
+            progress?: components["schemas"]["EmbedProgress"] | null;
         };
         /** @description An embed image: the id of an uploaded file, or `{ "url": ... }`, which is a web address or `attachment://name` for a file of this request */
         WebhookEmbedMedia: string | {

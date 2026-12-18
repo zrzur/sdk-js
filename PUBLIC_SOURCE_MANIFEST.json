@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "67d68899834fc61f4c33924e46505ee81544fdb677d079d4504e00c74fc69446",
-      "bytes": 44905,
+      "sha256": "84c55aba6c7ed6b37f4275d883a875ab2577c56714ff371f8170f1c4b5cd3429",
+      "bytes": 45502,
       "category": "public-documentation"
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "path": "MODIFICATIONS.md",
-      "sha256": "bf978ea2b4d4ec528580a06d1c0bef9b043d2496f184b0be84dce68d3f96b981",
-      "bytes": 1089,
+      "sha256": "33735dcfd2a17c9a52d125c9fff766b42b9c6de03b1ee59e661161f563233f0d",
+      "bytes": 1227,
       "category": "public-documentation"
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "path": "api/openapi.json",
-      "sha256": "47181d5ca21c536409becb2f0b08d2969f56d8b2df9fe8f162700319f3de510d",
-      "bytes": 1493498,
+      "sha256": "fe703868661c5b06c0879e7091b04376ea57a3355b8d02463b161ea3163afad3",
+      "bytes": 1495683,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "path": "docs/guide/messages-and-embeds.md",
-      "sha256": "4eceff9bc2b1a6098d068f271d35538488f1555e3b9f786e5eb648ba98c0dfb6",
-      "bytes": 24727,
+      "sha256": "b34824ee9224f9815e08a5da895f1a547934297fdab4fa0dbacc2779df2babfa",
+      "bytes": 27037,
       "category": "public-documentation"
     },
     {
@@ -412,14 +412,14 @@
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "2b25aeb20904cf2ec0afd9f3de7ff99a93f3a1bd26fb4ea2cd9eeccbe4328ea8",
-      "bytes": 1114278,
+      "sha256": "90c2649ffee04d0dded593ba7cb81883749d4345c51f95dcdb651e53839cafc2",
+      "bytes": 1115653,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/api/types.ts",
-      "sha256": "3ebde53f2192c2c73879850c1c81068debe7b9728c9cb1171d9252e269265279",
-      "bytes": 43756,
+      "sha256": "73eac4d559bccabc8c9e98ebddf8dcd3eacca5244939d9525dbd2f5f29e8ae36",
+      "bytes": 43824,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -430,8 +430,8 @@
     },
     {
       "path": "src/bot/builders.ts",
-      "sha256": "186e407412e9d2bd8ccbcfcc050f0162655d2826b85c7b34998f6e8e09364af1",
-      "bytes": 12006,
+      "sha256": "6c196535898777a3f8d1b17423736e32222446fed6109f4ad43efdbe58f82728",
+      "bytes": 12569,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -508,8 +508,8 @@
     },
     {
       "path": "src/bot/index.ts",
-      "sha256": "0079c958f81c5c5bb75a719b80ed6b6d9beafb9473e6394c733e2022d641f554",
-      "bytes": 5616,
+      "sha256": "f0b413621b0cb0250407771d4087569a768f0f2fe9ecf0c4435f7613cf50bd1c",
+      "bytes": 5722,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -534,6 +534,12 @@
       "path": "src/bot/managers.ts",
       "sha256": "6c7b79460774e6cf9321a658601ab0e649b1545de1c2190d98c43b0f1204cc50",
       "bytes": 29667,
+      "category": "product-source-or-build-manifest"
+    },
+    {
+      "path": "src/bot/progress.ts",
+      "sha256": "d8691f905045589374c470d457fe76ed8c129da9e0208734b538851caca12e39",
+      "bytes": 5173,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -592,8 +598,8 @@
     },
     {
       "path": "src/bot/types.ts",
-      "sha256": "a022d3a3c50ab16b9dd20c3bde7a1f711e835c505b64cd14c30d6bfdda885a90",
-      "bytes": 2530,
+      "sha256": "d6577561bc5340c98b2c44179dc582aadbc22d633b543582be367ba779308665",
+      "bytes": 2665,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -724,8 +730,8 @@
     },
     {
       "path": "src/solid/classes/MessageEmbed.ts",
-      "sha256": "7e492ca500fe053e3e31ac63ba1ae0647ec33ea9fb4d6c483d91109b5299b773",
-      "bytes": 11068,
+      "sha256": "c07a3f51b62e73c532396756691a4b1a7c3cc449abe7d4b7b128a4158337a658",
+      "bytes": 12615,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1158,6 +1164,12 @@
       "path": "test/unit/embed-limits.test.mjs",
       "sha256": "78a53cefc5543fe738e867caf8958c68f6c5a9749cc7de94c8af9f5b52a6292f",
       "bytes": 2422,
+      "category": "synthetic-test-source-or-fixture"
+    },
+    {
+      "path": "test/unit/embed-progress.test.mjs",
+      "sha256": "8597b88dd2ec66aad2057d278fd5d18f559a8808bdf967df7cfd5a52af0b748e",
+      "bytes": 4706,
       "category": "synthetic-test-source-or-fixture"
     },
     {
