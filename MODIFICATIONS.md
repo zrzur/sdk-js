@@ -11,5 +11,6 @@ Size of the change against that commit, before publication cleaning: 193 files c
 - 2026-12-11: server stickers: a `solid/stickers` module, sticker events, `Message.sticker` and the Manage Stickers permission.
 - 2026-12-11: invites to play and Ask to Join: `Message.gameInvite`, the `gameJoinEvent` client event and the game-invite routes.
 - 2026-12-11: gift links (P7-14): gift routes and types, and the `GiftCodeUsed` error.
+- 2026-12-18: live progress bar in embeds (proposal 0050): the `EmbedProgress` type, the `Progress` helper and `EmbedBuilder.progress()`.
 
 Git history was not carried over; this repository starts with a single initial commit.

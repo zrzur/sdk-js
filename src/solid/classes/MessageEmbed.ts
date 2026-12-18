@@ -308,6 +308,52 @@ export type TextEmbedField = { name: string; value: string; inline?: boolean };
 export type TextEmbedFooter = { text: string; icon_url?: string };
 
 /**
+ * Live progress bar of a text embed, times in Unix milliseconds
+ */
+export type TextEmbedProgress = {
+  startedAt: number;
+  durationMs: number;
+  /** Paused at this moment, or `null` while it moves */
+  pausedAt: number | null;
+};
+
+/** Longest bar the server accepts: one day */
+const PROGRESS_MAX_MS = 24 * 60 * 60 * 1000;
+
+/** The bar as sent (ISO text or Unix milliseconds); nothing when anything is off */
+function readProgress(value: unknown): TextEmbedProgress | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Record<string, unknown>;
+  const time = (t: unknown) => {
+    const ms =
+      typeof t === "number"
+        ? t
+        : typeof t === "string"
+          ? Date.parse(t)
+          : Number.NaN;
+    return Number.isFinite(ms) && ms > 0 ? ms : undefined;
+  };
+  const startedAt = time(raw.started_at);
+  const durationMs = raw.duration_ms;
+  if (
+    startedAt === undefined ||
+    typeof durationMs !== "number" ||
+    !Number.isInteger(durationMs) ||
+    durationMs < 1 ||
+    durationMs > PROGRESS_MAX_MS
+  ) {
+    return undefined;
+  }
+  let pausedAt: number | null = null;
+  if (raw.paused_at !== undefined && raw.paused_at !== null) {
+    const at = time(raw.paused_at);
+    if (at === undefined) return undefined;
+    pausedAt = at;
+  }
+  return { startedAt, durationMs, pausedAt };
+}
+
+/**
  * Parts of a text embed newer than the API types
  */
 type RichTextEmbed = {
@@ -318,6 +364,7 @@ type RichTextEmbed = {
   timestamp?: string;
   image_url?: string | null;
   thumbnail_url?: string | null;
+  progress?: unknown;
 };
 
 export class TextEmbed extends MessageEmbed {
@@ -334,6 +381,8 @@ export class TextEmbed extends MessageEmbed {
   readonly timestamp?: Date;
   readonly imageUrl?: string;
   readonly thumbnailUrl?: string;
+  /** Live progress bar that the app moves by itself (proposal 0050) */
+  readonly progress?: TextEmbedProgress;
 
   /**
    * Construct Video Embed
@@ -360,6 +409,7 @@ export class TextEmbed extends MessageEmbed {
     this.timestamp = rich.timestamp ? new Date(rich.timestamp) : undefined;
     this.imageUrl = rich.image_url ?? undefined;
     this.thumbnailUrl = rich.thumbnail_url ?? undefined;
+    this.progress = readProgress(rich.progress);
   }
 
   /**
