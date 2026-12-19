@@ -238,6 +238,14 @@ export class Server {
   }
 
   /**
+   * Role name styles are switched off on this server: every member shows
+   * their own name style (proposal 0052)
+   */
+  get roleNameStylesDisabled(): boolean {
+    return this.#collection.getUnderlyingObject(this.id).roleNameStylesDisabled;
+  }
+
+  /**
    * Forums are switched off on this server: nothing new, existing ones stay
    * readable
    */

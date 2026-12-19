@@ -7678,6 +7678,46 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/billing/gifts/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Look at a gift link
+         * @description What a gift link gives, who bought it and whether it can still be redeemed. The code goes in the body, so no log on the way holds it.
+         */
+        post: operations["gifts_lookup_gift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/gifts/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem a gift link
+         * @description Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once. The code goes in the body, so no log on the way holds it.
+         */
+        post: operations["gifts_redeem_gift_from_body"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/gifts/{code}": {
         parameters: {
             query?: never;
@@ -7686,8 +7726,9 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Look at a gift link
-         * @description What a gift link gives, who bought it and whether it can still be redeemed.
+         * Look at a gift link (deprecated)
+         * @deprecated
+         * @description Deprecated: use `POST /billing/gifts/lookup` with the code in the body. Kept for one release so older clients still work; it puts the code in the path, where proxy logs may keep it.
          */
         get: operations["gifts_fetch_gift"];
         put?: never;
@@ -7708,8 +7749,9 @@ export type paths = {
         get?: never;
         put?: never;
         /**
-         * Redeem a gift link
-         * @description Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.
+         * Redeem a gift link (deprecated)
+         * @deprecated
+         * @description Deprecated: use `POST /billing/gifts/redeem` with the code in the body. Kept for one release so older clients still work.
          */
         post: operations["gifts_redeem_gift"];
         delete?: never;
@@ -9089,9 +9131,10 @@ export type components = {
          *     - `Rpc`: An app or game that told the desktop app over the local RPC
          *     - `Desktop`: The desktop app saw the program running
          *     - `Steam`: The server read "now playing" from the linked Steam account
+         *     - `Bot`: A bot set it over its own gateway connection (bots only, and the only source a bot may use)
          * @enum {string}
          */
-        ActivitySource: "Rpc" | "Desktop" | "Steam";
+        ActivitySource: "Rpc" | "Desktop" | "Steam" | "Bot";
         /**
          * @description What someone is doing right now, as the line under their name says it
          *
@@ -12353,6 +12396,8 @@ export type components = {
             tickets?: components["schemas"]["ServerTickets"] | null;
             /** @description Threads are switched off on this server: nothing new, the threads it has stay readable. Missing = on */
             threads_disabled?: boolean;
+            /** @description Role name styles are switched off on this server: every member shows their own name style (proposal 0052). Missing = role name styles win over members' own */
+            role_name_styles_disabled?: boolean;
             /** @description Forums are switched off on this server: nothing new, the forums and posts it has stay readable. Missing = on */
             forums_disabled?: boolean;
             /** @description Scheduled events are switched on in this server (missing = off) */
@@ -12419,6 +12464,17 @@ export type components = {
             icon?: components["schemas"]["File"] | null;
             /** @description Id of the bot that owns this role, if it is a managed role */
             owner?: string | null;
+            /** @description How members' names look in this server (proposal 0052): the highest role with one replaces the member's own name style */
+            name_style?: components["schemas"]["RoleNameStyle"] | null;
+        };
+        /** @description How the names of a role's members look inside its server (proposal 0052): the name part of [UserStyle], same values. The highest role with one wins over the member's own name style there. */
+        RoleNameStyle: {
+            /** @description Font for the name, one of [USER_STYLE_FONTS] */
+            name_font?: string | null;
+            /** @description Name colour, #rrggbb: none (the role colour shows), one (solid), two (gradient) or three to five (spectrum) */
+            name_colour?: string[];
+            /** @description Effect drawn on the name, one of [USER_STYLE_NAME_EFFECTS] */
+            name_effect?: string | null;
         };
         /**
          * @description Who can become a member of a server. Discover listing is a separate, explicit setting (`discoverable`) and is only allowed for `Open`.
@@ -13011,6 +13067,8 @@ export type components = {
             tickets?: components["schemas"]["ServerTickets"] | null;
             /** @description Threads are switched off on this server: nothing new, the threads it has stay readable. Missing = on */
             threads_disabled?: boolean;
+            /** @description Role name styles are switched off on this server: every member shows their own name style (proposal 0052). Missing = role name styles win over members' own */
+            role_name_styles_disabled?: boolean;
             /** @description Forums are switched off on this server: nothing new, the forums and posts it has stay readable. Missing = on */
             forums_disabled?: boolean;
             /** @description Scheduled events are switched on in this server (missing = off) */
@@ -13068,6 +13126,8 @@ export type components = {
             tickets?: components["schemas"]["ServerTickets"] | null;
             /** @description Switch threads off (or back on) on this server */
             threads_disabled?: boolean | null;
+            /** @description Switch role name styles off (members show their own) or back on */
+            role_name_styles_disabled?: boolean | null;
             /** @description Switch forums off (or back on) on this server */
             forums_disabled?: boolean | null;
             /** @description Switch scheduled events on (or back off) in this server; needs Manage Server */
@@ -13793,6 +13853,8 @@ export type components = {
              *     Provide an Autumn attachment Id.
              */
             icon?: string | null;
+            /** @description How members' names look in this server; an empty style removes it */
+            name_style?: components["schemas"]["RoleNameStyle"] | null;
             /**
              * @description Fields to remove from role object
              * @default []
@@ -13803,7 +13865,7 @@ export type components = {
          * @description Optional fields on server object
          * @enum {string}
          */
-        FieldsRole: "Colour" | "Icon";
+        FieldsRole: "Colour" | "Icon" | "NameStyle";
         /** @description New role permissions */
         DataSetServerRolePermission: {
             /** @description Allow / deny values for the role in this server. */
@@ -14288,6 +14350,8 @@ export type components = {
             lobby?: components["schemas"]["ServerLobby"] | null;
             tickets?: components["schemas"]["ServerTickets"] | null;
             threads_disabled?: boolean | null;
+            /** @description Switch role name styles off (members show their own) or back on */
+            role_name_styles_disabled?: boolean | null;
             forums_disabled?: boolean | null;
             events_enabled?: boolean | null;
             default_notifications?: components["schemas"]["ServerNotificationLevel"] | null;
@@ -14304,6 +14368,8 @@ export type components = {
             rank?: number | null;
             icon?: components["schemas"]["File"] | null;
             owner?: string | null;
+            /** @description How members' names look in this server (proposal 0052): the highest role with one replaces the member's own name style */
+            name_style?: components["schemas"]["RoleNameStyle"] | null;
         };
         /** @description Partial emoji representation */
         PartialEmoji: {
@@ -17530,6 +17596,11 @@ export type components = {
             credential_id?: string | null;
             /** @description The wrapped bundle key */
             data: string;
+        };
+        /** @description A gift code sent in the request body, never in the path, so that proxy and access logs never hold a code that can still be redeemed */
+        DataGiftCode: {
+            /** @description The code, the last part of the gift link */
+            code: string;
         };
         /** @description A gift link (P7-14). Anyone who has the code sees what it gives and who bought it; who redeemed it is shown only to the buyer and to the one who redeemed it. */
         GiftCode: {
@@ -32849,6 +32920,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GiftCode"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_lookup_gift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataGiftCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gifts_redeem_gift_from_body: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataGiftCode"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GiftCode"];
                 };
             };
             /** @description An error occurred. */

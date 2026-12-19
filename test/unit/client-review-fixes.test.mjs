@@ -39,6 +39,20 @@ test("a role's cleared colour is gone from the structure", async () => {
   client.destroy();
 });
 
+test("a role's name style comes with an update and goes with its clear", async () => {
+  const { client, push } = await startBot();
+  const role = client.guilds.cache.get(SERVER).roles.cache.get(MOD_ROLE);
+  const style = { name_font: "kufi", name_colour: ["#ff7a45"], name_effect: "halo" };
+  push({ type: "ServerRoleUpdate", id: SERVER, role_id: MOD_ROLE, data: { name_style: style }, clear: [] });
+  await tick();
+  assert.deepEqual(role.raw.name_style, style);
+  push({ type: "ServerRoleUpdate", id: SERVER, role_id: MOD_ROLE, data: {}, clear: ["NameStyle"] });
+  await tick();
+  assert.equal(role.raw.name_style, undefined);
+  assert.equal(role.colour, "#E0195F");
+  client.destroy();
+});
+
 test("voice limit 0 removes the limit; new forum tags get an id", async () => {
   const { client, fetch } = await startBot({
     routes: {

@@ -1,4 +1,4 @@
-import type { Role as APIRole } from "../../api/types.js";
+import type { Role as APIRole, RoleNameStyle } from "../../api/types.js";
 import type { Client } from "../Client.js";
 
 import { File } from "./File.js";
@@ -21,6 +21,8 @@ export class ServerRole {
   readonly hoist: boolean;
   readonly rank: number;
   readonly owner?: string;
+  /** How its members' names look in this server (font, colours, effect) */
+  readonly nameStyle?: RoleNameStyle;
   /** The role as the API sent it */
   readonly data: APIRole;
 
@@ -46,6 +48,7 @@ export class ServerRole {
     this.hoist = data.hoist || false;
     this.rank = data.rank ?? 0;
     this.owner = data.owner ?? undefined;
+    this.nameStyle = data.name_style ?? undefined;
     this.data = data;
   }
 

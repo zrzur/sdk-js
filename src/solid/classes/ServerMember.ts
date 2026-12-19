@@ -163,6 +163,17 @@ export class ServerMember {
   }
 
   /**
+   * The role whose name style this member's name wears in this server: the
+   * highest of their roles that has one (proposal 0052). Null when the
+   * server switched role name styles off; their own style shows then.
+   */
+  get nameStyleRole(): ServerRole | null {
+    if (this.server?.roleNameStylesDisabled) return null;
+    const roles = this.orderedRoles.filter((x) => x.nameStyle);
+    return roles.length > 0 ? roles[roles.length - 1] : null;
+  }
+
+  /**
    * Member's current role icon with name.
    */
   get iconRole(): ServerRole | null | undefined {

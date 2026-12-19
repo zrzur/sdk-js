@@ -495,7 +495,9 @@ export function dispatch(
         ...packet.data,
       } as APITypes.Role;
       for (const field of packet.clear ?? [])
-        delete (role as Record<string, unknown>)[field.toLowerCase()];
+        delete (role as Record<string, unknown>)[
+          field === "NameStyle" ? "name_style" : field.toLowerCase()
+        ];
       roles[packet.role_id] = role;
       guild._patch({ roles });
       guild.roles._sync();
@@ -543,7 +545,7 @@ export function dispatch(
       const keys = Object.keys(packet.data);
       const clears = packet.clear ?? [];
       if (
-        keys.some((k) => ["status", "online"].includes(k)) ||
+        keys.some((k) => ["status", "online", "activities"].includes(k)) ||
         clears.some((c) => c.startsWith("Status"))
       )
         emit("presenceUpdate", oldPresence, user.presence);
