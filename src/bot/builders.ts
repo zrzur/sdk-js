@@ -1,5 +1,6 @@
 import { type ColorInput, hexColor } from "./layout-builders.js";
-import type { SendableEmbed } from "./types.js";
+import { Progress } from "./progress.js";
+import type { EmbedProgress, SendableEmbed } from "./types.js";
 
 export {
   ApplicationCommandOptionType,
@@ -186,6 +187,7 @@ export class EmbedBuilder {
         iconURL: d.footer.icon_url ?? undefined,
       });
     if (d.timestamp) this.setTimestamp(new Date(d.timestamp));
+    if (d.progress) this.progress(d.progress);
   }
 
   // setter names (`setTitle`, …)
@@ -360,6 +362,19 @@ export class EmbedBuilder {
     if (Number.isNaN(date.getTime()))
       throw new RangeError("timestamp is not a valid time");
     this.#data.timestamp = date.toISOString();
+    return this;
+  }
+  /**
+   * Live progress bar that every Zrzur app moves by itself (a song, a
+   * stream): `Progress.start(durationMs, positionMs)`. Not counted as text.
+   */
+  progress(progress: Progress | EmbedProgress) {
+    this.#data.progress = Progress.from(progress).toJSON();
+    return this;
+  }
+  setProgress(progress: Progress | EmbedProgress | null) {
+    if (progress === null) delete this.#data.progress;
+    else this.progress(progress);
     return this;
   }
   toJSON(): SendableEmbed {

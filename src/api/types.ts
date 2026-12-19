@@ -57,6 +57,7 @@ export type Video = components["schemas"]["Video"];
 export type EmbedAuthor = components["schemas"]["EmbedAuthor"];
 export type EmbedField = components["schemas"]["EmbedField"];
 export type EmbedFooter = components["schemas"]["EmbedFooter"];
+export type EmbedProgress = components["schemas"]["EmbedProgress"];
 export type Interactions = components["schemas"]["Interactions"];
 export type ComponentBlock = components["schemas"]["ComponentBlock"];
 export type Component = components["schemas"]["Component"];

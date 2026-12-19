@@ -293,6 +293,60 @@ The 6000 total counts titles, descriptions, author names, fields and
 footers. It is not checked by the builder. `embedTextLength(...embeds)`
 counts it for you. `EMBED_LIMITS` holds these numbers.
 
+### Live progress bar (Zrzur only)
+
+A music bot (or anything with a length: a podcast, a stream, a timer)
+sends the timing once, and every Zrzur app draws a real bar and moves it
+by itself, once a second. There is no need to edit the message every few
+seconds: that costs your rate limit, sends an update to everyone in the
+channel and shows "(edited)".
+
+```js
+import { EmbedBuilder, Progress } from "@zrzur/sdk/bot";
+
+let bar = Progress.start(219_000);          // a 3:39 song, playing from 0:00
+const embed = new EmbedBuilder().title("Now playing").description("Song name");
+const message = await channel.send({ embeds: [embed.progress(bar)] });
+
+// one edit per action, never on a timer
+bar = bar.pause();                          // paused
+bar = bar.resume();                         // playing again from where it was
+bar = bar.seek(60_000);                     // jumped to 1:00
+await message.edit({ embeds: [embed.progress(bar)] });
+
+// stopped: send the embed without a bar
+await message.edit({ embeds: [embed.setProgress(null)] });
+```
+
+`bar.at()` (or `progressAt(message.embeds[0].progress)`) says where a bar
+stands now: `elapsedMs`, `durationMs`, `ratio`, `paused` and `ended`.
+
+The JSON, for bots that call the API directly (`POST` or `PATCH` a
+message, or a webhook):
+
+```jsonc
+"embeds": [{
+  "title": "Now playing",
+  "progress": {
+    "started_at": "2026-12-18T20:00:00Z", // ISO 8601, or Unix milliseconds
+    "duration_ms": 219000,                 // the whole length
+    "paused_at": null                      // set: paused at that moment
+  }
+}]
+```
+
+- Position = `(paused_at or now) − started_at`, from 0 to `duration_ms`.
+- Seek: a new `started_at` (now − position). Pause: set `paused_at`.
+  Resume: `paused_at` back to `null` and `started_at` moved on by the
+  length of the pause. Stop: the embed without `progress`.
+- Limits: `duration_ms` from 1 to 86 400 000 (one day); `started_at` and
+  `paused_at` within a year of the server's time; `paused_at` not before
+  `started_at`; one embed with a bar per message. The bar is not counted in
+  the 6000 characters.
+- Apps that do not know the field yet ignore it. If you want them to show
+  something, keep your text bar (`▬▬▬🔘▬▬▬▬ 0:44 / 3:39`) in the
+  description: apps that draw the live bar hide that text bar.
+
 ### Embeds a bot sends and embeds Zrzur makes
 
 - An embed a bot sends has the type `Text`.

@@ -32577,6 +32577,15 @@
                 "description": "Small image by web address; clients load it through the media proxy",
                 "type": "string",
                 "nullable": true
+              },
+              "progress": {
+                "description": "Live progress bar that clients move by themselves",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EmbedProgress"
+                  }
+                ],
+                "nullable": true
               }
             }
           },
@@ -33091,6 +33100,39 @@
           "icon_url": {
             "description": "URL to a small icon",
             "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "EmbedProgress": {
+        "description": "Live progress bar of a text embed (a song, a stream). The bot sends the timing once and every client moves the bar itself: position is `(paused_at ?? now) - started_at`, clamped to `0 ..= duration_ms`. Seek, pause and resume are one message edit each.",
+        "type": "object",
+        "required": [
+          "duration_ms",
+          "started_at"
+        ],
+        "properties": {
+          "started_at": {
+            "description": "When the bar was at zero: ISO 8601 text or Unix milliseconds on input, always ISO 8601 on output",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ]
+          },
+          "duration_ms": {
+            "description": "The whole length in milliseconds, 1 to 86 400 000 (one day)",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0
+          },
+          "paused_at": {
+            "description": "Set: paused at this moment (ISO 8601 or Unix milliseconds)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601Timestamp"
+              }
+            ],
             "nullable": true
           }
         }
@@ -37614,6 +37656,15 @@
           "thumbnail_url": {
             "description": "Small image by web address, loaded through the media proxy",
             "type": "string",
+            "nullable": true
+          },
+          "progress": {
+            "description": "Live progress bar (a song, a stream) that clients move by themselves; at most one embed of a message has one",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbedProgress"
+              }
+            ],
             "nullable": true
           }
         }
@@ -53087,6 +53138,15 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/WebhookEmbedMedia"
+              }
+            ],
+            "nullable": true
+          },
+          "progress": {
+            "description": "Live progress bar that clients move by themselves",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmbedProgress"
               }
             ],
             "nullable": true
