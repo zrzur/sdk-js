@@ -667,6 +667,7 @@ export async function handleEvent(
         for (const field of (event as { clear?: string[] }).clear ?? []) {
           if (field === "Colour") cleared.colour = null;
           if (field === "Icon") cleared.icon = null;
+          if (field === "NameStyle") cleared.name_style = null;
         }
         server.roles.set(
           event.role_id,

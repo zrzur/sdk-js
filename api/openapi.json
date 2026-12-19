@@ -26038,13 +26038,113 @@
         ]
       }
     },
+    "/billing/gifts/lookup": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Look at a gift link",
+        "description": "What a gift link gives, who bought it and whether it can still be redeemed. The code goes in the body, so no log on the way holds it.",
+        "operationId": "gifts_lookup_gift",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataGiftCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/billing/gifts/redeem": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "summary": "Redeem a gift link",
+        "description": "Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once. The code goes in the body, so no log on the way holds it.",
+        "operationId": "gifts_redeem_gift_from_body",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataGiftCode"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftCode"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          },
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
     "/billing/gifts/{code}": {
       "get": {
         "tags": [
           "Billing"
         ],
-        "summary": "Look at a gift link",
-        "description": "What a gift link gives, who bought it and whether it can still be redeemed.",
+        "summary": "Look at a gift link (deprecated)",
+        "description": "Deprecated: use `POST /billing/gifts/lookup` with the code in the body. Kept for one release so older clients still work; it puts the code in the path, where proxy logs may keep it.",
         "operationId": "gifts_fetch_gift",
         "parameters": [
           {
@@ -26085,7 +26185,8 @@
           {
             "BotToken": []
           }
-        ]
+        ],
+        "deprecated": true
       }
     },
     "/billing/gifts/{code}/redeem": {
@@ -26093,8 +26194,8 @@
         "tags": [
           "Billing"
         ],
-        "summary": "Redeem a gift link",
-        "description": "Feather time goes on top of what you have; Wings come unplaced, ready to put on a server or a team. A link works once.",
+        "summary": "Redeem a gift link (deprecated)",
+        "description": "Deprecated: use `POST /billing/gifts/redeem` with the code in the body. Kept for one release so older clients still work.",
         "operationId": "gifts_redeem_gift",
         "parameters": [
           {
@@ -26135,7 +26236,8 @@
           {
             "BotToken": []
           }
-        ]
+        ],
+        "deprecated": true
       }
     },
     "/users/@me/connections/bluesky/start": {
@@ -39629,6 +39731,10 @@
             "description": "Threads are switched off on this server: nothing new, the threads it has stay readable. Missing = on",
             "type": "boolean"
           },
+          "role_name_styles_disabled": {
+            "description": "Role name styles are switched off on this server: every member shows their own name style (proposal 0052). Missing = role name styles win over members' own",
+            "type": "boolean"
+          },
           "forums_disabled": {
             "description": "Forums are switched off on this server: nothing new, the forums and posts it has stay readable. Missing = on",
             "type": "boolean"
@@ -39784,6 +39890,38 @@
           },
           "owner": {
             "description": "Id of the bot that owns this role, if it is a managed role",
+            "type": "string",
+            "nullable": true
+          },
+          "name_style": {
+            "description": "How members' names look in this server (proposal 0052): the highest role with one replaces the member's own name style",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleNameStyle"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "RoleNameStyle": {
+        "description": "How the names of a role's members look inside its server (proposal 0052): the name part of [UserStyle], same values. The highest role with one wins over the member's own name style there.",
+        "type": "object",
+        "properties": {
+          "name_font": {
+            "description": "Font for the name, one of [USER_STYLE_FONTS]",
+            "type": "string",
+            "nullable": true
+          },
+          "name_colour": {
+            "description": "Name colour, #rrggbb: none (the role colour shows), one (solid), two (gradient) or three to five (spectrum)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "name_effect": {
+            "description": "Effect drawn on the name, one of [USER_STYLE_NAME_EFFECTS]",
             "type": "string",
             "nullable": true
           }
@@ -41222,6 +41360,10 @@
                 "description": "Threads are switched off on this server: nothing new, the threads it has stay readable. Missing = on",
                 "type": "boolean"
               },
+              "role_name_styles_disabled": {
+                "description": "Role name styles are switched off on this server: every member shows their own name style (proposal 0052). Missing = role name styles win over members' own",
+                "type": "boolean"
+              },
               "forums_disabled": {
                 "description": "Forums are switched off on this server: nothing new, the forums and posts it has stay readable. Missing = on",
                 "type": "boolean"
@@ -41372,6 +41514,11 @@
           },
           "threads_disabled": {
             "description": "Switch threads off (or back on) on this server",
+            "type": "boolean",
+            "nullable": true
+          },
+          "role_name_styles_disabled": {
+            "description": "Switch role name styles off (members show their own) or back on",
             "type": "boolean",
             "nullable": true
           },
@@ -43238,6 +43385,15 @@
             "minLength": 1,
             "nullable": true
           },
+          "name_style": {
+            "description": "How members' names look in this server; an empty style removes it",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleNameStyle"
+              }
+            ],
+            "nullable": true
+          },
           "remove": {
             "description": "Fields to remove from role object",
             "default": [],
@@ -43253,7 +43409,8 @@
         "type": "string",
         "enum": [
           "Colour",
-          "Icon"
+          "Icon",
+          "NameStyle"
         ]
       },
       "DataSetServerRolePermission": {
@@ -45141,6 +45298,11 @@
             "type": "boolean",
             "nullable": true
           },
+          "role_name_styles_disabled": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Switch role name styles off (members show their own) or back on"
+          },
           "forums_disabled": {
             "type": "boolean",
             "nullable": true
@@ -45207,6 +45369,15 @@
           },
           "owner": {
             "type": "string",
+            "nullable": true
+          },
+          "name_style": {
+            "description": "How members' names look in this server (proposal 0052): the highest role with one replaces the member's own name style",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoleNameStyle"
+              }
+            ],
             "nullable": true
           }
         }
@@ -54000,6 +54171,19 @@
             "type": "string",
             "maxLength": 512,
             "minLength": 1
+          }
+        }
+      },
+      "DataGiftCode": {
+        "description": "A gift code sent in the request body, never in the path, so that proxy and access logs never hold a code that can still be redeemed",
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "description": "The code, the last part of the gift link",
+            "type": "string"
           }
         }
       },

@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e46a4397814a287da19c91cfc0086a8ef3df033ceb241595fb1ce2765da30ed6",
-      "bytes": 45781,
+      "sha256": "2ef86431a19a58d37bf80e9d6884c9d902fe076371c6ac993bd17800032ff7b2",
+      "bytes": 47532,
       "category": "public-documentation"
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "path": "api/openapi.json",
-      "sha256": "827298f8f8784eeae16091418c8034437b23afb3aa19bec8370eefe9c1152fe4",
-      "bytes": 1493617,
+      "sha256": "10256da9fcacf2281f2298a3fa91fc886b74e5368208f00011351657c8a9087d",
+      "bytes": 1502032,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -364,7 +364,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "e7908f3a5f02462285306e7c955de13283b34b8b6c34622b7c0705c6be561616",
+      "sha256": "5bae053d5cbde8fed0669bbfb04a9a608d600fd3f38ae79f6073e56996e91fc8",
       "bytes": 3931,
       "category": "product-source-or-build-manifest"
     },
@@ -400,26 +400,26 @@
     },
     {
       "path": "src/api/params.ts",
-      "sha256": "7576534c4d7908fbcd6c1b907589b3c23e6511a1ce9e8e43c0b547240fd9e270",
-      "bytes": 36167,
+      "sha256": "fc85910a9390a2bd00e74eaf2d77e4960803acfe93d39b91326044762e85d13f",
+      "bytes": 36283,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/api/routes.ts",
-      "sha256": "b6e95cb4fa25a50e710e775bd5c1b5f5c359e4eefbb9cbecbbdadc3f4d2125db",
-      "bytes": 125436,
+      "sha256": "ae95fc0578798a2b0aa5706e69204feb7de2d76765a4a6e7926f7404ab10fd34",
+      "bytes": 126042,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/api/schema.ts",
-      "sha256": "44251320092a3fe971cc860791d10c303d78cad13dc0184396216af019ed749e",
-      "bytes": 1114402,
+      "sha256": "0bdf08527f4e589335517a3efc0119296f689c4db6944007ef685d13a20cbebe",
+      "bytes": 1121390,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/api/types.ts",
-      "sha256": "73eac4d559bccabc8c9e98ebddf8dcd3eacca5244939d9525dbd2f5f29e8ae36",
-      "bytes": 43824,
+      "sha256": "b3cae423b310973de37f9527ddade89a9bab6567bbd88371c3ba1b7d0617c564",
+      "bytes": 43958,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -490,8 +490,8 @@
     },
     {
       "path": "src/bot/events.ts",
-      "sha256": "8aa9b91b7a2567c798040eb6f7114a34529ea857fe54e0d8194763b8d5d6e2a5",
-      "bytes": 28321,
+      "sha256": "ff4f1ca6d4609146a1dd81b927217bcb18c418e256b0b69c09e055868978c78c",
+      "bytes": 28380,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -748,8 +748,8 @@
     },
     {
       "path": "src/solid/classes/Server.ts",
-      "sha256": "d41b5e2e7ba92945bd046de1964de41fa14030d52a3403827666a1dda2ec3ef5",
-      "bytes": 45592,
+      "sha256": "39e81bd5480156778839cfa378995ab07de96fa8bc51fed23c39a8d452522217",
+      "bytes": 45848,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -760,14 +760,14 @@
     },
     {
       "path": "src/solid/classes/ServerMember.ts",
-      "sha256": "d6a2cfdffd09a0e94f0b7ce13a047395c1751212d3dbe9bf74d59bd790e73750",
-      "bytes": 7259,
+      "sha256": "492218294c43a56fed75ed588da791873c0fbc9f5d86d52e5edad97670cbf10c",
+      "bytes": 7722,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/solid/classes/ServerRole.ts",
-      "sha256": "561b6a6503d466dbb4c749b103004cdfa45b6741c73b7e595675b48904fb5b26",
-      "bytes": 2128,
+      "sha256": "35fe19fe35286b1b009a8473c81c50e79944f4dbad09ee88210f318dd5280ac4",
+      "bytes": 2308,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -892,8 +892,8 @@
     },
     {
       "path": "src/solid/events/v1.ts",
-      "sha256": "18d980001b5aaa6e4253599bd4b47eab568bb327d1d5ea7881bca23136e5bfb9",
-      "bytes": 36257,
+      "sha256": "48682aa9ebb0d897ecdc5069960966ecd82706904679fe00543d3e060beb74a3",
+      "bytes": 36321,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -940,8 +940,8 @@
     },
     {
       "path": "src/solid/hydration/server.ts",
-      "sha256": "4f036689530432d76938e8fc735226fda32b4c94b9bcbe9b441b0521999cc026",
-      "bytes": 12380,
+      "sha256": "91b6884c2c9ad451a39d925c70356c48f2c1fbc16f89e73e4ccfacb5c3dc9d25",
+      "bytes": 12628,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1126,8 +1126,8 @@
     },
     {
       "path": "test/unit/client-review-fixes.test.mjs",
-      "sha256": "768b35511184feefb8114585fadd34c132b1cb2e9872d69f29ad9c2cc8978916",
-      "bytes": 13308,
+      "sha256": "d25814abeed53ed4001e87880d81a555ced132db87e22b625f2365f51ece5272",
+      "bytes": 14003,
       "category": "synthetic-test-source-or-fixture"
     },
     {

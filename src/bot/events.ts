@@ -495,7 +495,9 @@ export function dispatch(
         ...packet.data,
       } as APITypes.Role;
       for (const field of packet.clear ?? [])
-        delete (role as Record<string, unknown>)[field.toLowerCase()];
+        delete (role as Record<string, unknown>)[
+          field === "NameStyle" ? "name_style" : field.toLowerCase()
+        ];
       roles[packet.role_id] = role;
       guild._patch({ roles });
       guild.roles._sync();

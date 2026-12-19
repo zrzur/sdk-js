@@ -4,10 +4,21 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-19
+
+For Zrzur 27.0.0. New features only: nothing is removed or changed in a way that breaks existing code.
+
 ### Added
 
+- Live progress bar in embeds (proposal 0050): `EmbedProgress` and `progress` on sendable, received and webhook text embeds; `Progress` (`start`, `pause`, `resume`, `seek`, `at`, `from`), `progressAt`, `PROGRESS_MAX_DURATION_MS` and `EmbedBuilder.progress()` / `setProgress()` in `@zrzur/sdk/bot`. Apps: `TextEmbed.progress` (`TextEmbedProgress`, times in milliseconds) in `@zrzur/sdk/solid`. The bot sends the timing once and every Zrzur app moves the bar itself. A new section in the bot guide ([Messages and embeds](docs/guide/messages-and-embeds.md#live-progress-bar-zrzur-only)).
 - Bots show an activity (proposal 0037): `client.user.setActivity("Quran", { type: ActivityType.Listening, details: "Surah Al-Kahf", startedAt })` and `setPresence({ activities: [...] })` now send `SetActivity` with the new source `Bot` for Playing, Listening, Watching and Competing, and the app shows "Listening to Quran" under the bot's name. Where the server does not show it (refused, rich presence off, or an older server that does not answer within 5 seconds) the name becomes the status text as before, with a `warn` event. The activity is sent again after a reconnect. New optional `details` and `startedAt` on an activity. `user.presence.activities` lists real activities first, then the status text; `presenceUpdate` also fires when activities change.
 - `ActivitySource` and the `SetActivity` / `ActivityRefused` gateway messages know the `Bot` source.
+- Role name styles (proposal 0052): `RoleNameStyle` (`name_font`, `name_colour`, `name_effect`, the same values as a profile's name style), `name_style` on roles and in `DataEditRole` (an empty style removes it, as does `remove: ["NameStyle"]`), `role_name_styles_disabled` on servers and in `DataEditServer`. Apps: `ServerRole.nameStyle`, `Server.roleNameStylesDisabled` and `ServerMember.nameStyleRole` (the highest of the member's roles with a style, or `null` when the server switched them off) in `@zrzur/sdk/solid`; the bot client drops a cleared `NameStyle` from `role.raw`.
+- Gift links with the code in the body: `POST /billing/gifts/lookup` and `POST /billing/gifts/redeem` take `DataGiftCode` (`{ code }`), so proxy and access logs never hold a redeemable code.
+
+### Deprecated
+
+- `GET /billing/gifts/{code}` and `POST /billing/gifts/{code}/redeem`: the server keeps them for one release; use the body routes.
 
 ## [2.4.0] - 2026-12-12
 
@@ -274,6 +285,8 @@ First release as `@zrzur/sdk`, the client library for the Zrzur API. It continue
 - Ownership transfer with an MFA ticket: `Server.transferOwnership(userId, ticket)`.
 - Category permissions: `Server.setCategoryPermissions()`, `Channel.permissionsSynced`, `Channel.syncedCategory`, `Channel.syncPermissions()`; the permission calculator uses the category's overrides for synced channels.
 
+[2.5.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.5.0
+[2.4.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.4.0
 [2.3.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.3.0
 [2.2.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.2.0
 [2.1.0]: https://github.com/zrzur/sdk-js/releases/tag/v2.1.0

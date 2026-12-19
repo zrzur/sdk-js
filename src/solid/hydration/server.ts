@@ -59,6 +59,8 @@ export type HydratedServer = {
   tickets?: ServerTickets;
   /** Threads are switched off: nothing new, existing ones stay readable */
   threadsDisabled: boolean;
+  /** Role name styles are switched off: members show their own */
+  roleNameStylesDisabled: boolean;
   /** Forums are switched off: nothing new, existing ones stay readable */
   forumsDisabled: boolean;
   /** Scheduled events are switched on in this server (off unless a manager turns them on) */
@@ -274,6 +276,7 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     verification_level: "verificationLevel",
     default_notifications: "defaultNotifications",
     threads_disabled: "threadsDisabled",
+    role_name_styles_disabled: "roleNameStylesDisabled",
     forums_disabled: "forumsDisabled",
     events_enabled: "eventsEnabled",
     media_filter: "mediaFilter",
@@ -303,6 +306,8 @@ export const serverHydration: Hydrate<APIServer, HydratedServer> = {
     analytics: (server) => server.analytics || false,
     discoverable: (server) => server.discoverable || false,
     threadsDisabled: (server) => server.threads_disabled || false,
+    roleNameStylesDisabled: (server) =>
+      server.role_name_styles_disabled || false,
     forumsDisabled: (server) => server.forums_disabled || false,
     eventsEnabled: (server) => server.events_enabled || false,
     mediaFilter: (server) =>
