@@ -30967,12 +30967,13 @@
         }
       },
       "ActivitySource": {
-        "description": "Where an activity came from. When several report at once the first one here is the main activity: the app itself knows most.\n\n- `Rpc`: An app or game that told the desktop app over the local RPC\n- `Desktop`: The desktop app saw the program running\n- `Steam`: The server read \"now playing\" from the linked Steam account",
+        "description": "Where an activity came from. When several report at once the first one here is the main activity: the app itself knows most.\n\n- `Rpc`: An app or game that told the desktop app over the local RPC\n- `Desktop`: The desktop app saw the program running\n- `Steam`: The server read \"now playing\" from the linked Steam account\n- `Bot`: A bot set it over its own gateway connection (bots only, and the only source a bot may use)",
         "type": "string",
         "enum": [
           "Rpc",
           "Desktop",
-          "Steam"
+          "Steam",
+          "Bot"
         ]
       },
       "ActivityType": {

@@ -63,7 +63,11 @@ import {
 import type { Guild } from "./structures/guild.js";
 import { Message as MessageStructure } from "./structures/message.js";
 import { type MessagePayload, prepareMessage } from "./structures/payload.js";
-import { ClientUser, type PresenceData } from "./structures/user.js";
+import {
+  type BotActivity,
+  ClientUser,
+  type PresenceData,
+} from "./structures/user.js";
 import { Webhook } from "./structures/webhook.js";
 import type {
   CommandDefinition,
@@ -80,6 +84,9 @@ import { onUnsupported, warnUnsupported } from "./unsupported.js";
 type EventListener = (...args: never[]) => unknown;
 
 /** The audit-log reason header, when there is a reason */
+/** How long `setPresence` waits for the server to show the bot's activity */
+const ACTIVITY_ANSWER_MS = 5_000;
+
 const reasonConfig = (reason?: string) =>
   reason
     ? { headers: { "x-audit-log-reason": encodeURIComponent(reason) } }
@@ -346,6 +353,81 @@ export class Client {
     this.threads = new ThreadManager(this.rest);
     this.forums = new ForumManager(this.rest);
     this.invites = new InviteManager(this.rest);
+  }
+
+  /** The bot's activity as last set; sent again on every new connection */
+  #activity: BotActivity | null = null;
+  /** Whether the server showed `#activity` */
+  #activityShown = false;
+  /** `_setActivity` calls waiting for the server's answer */
+  #activityWaiters: ((shown: boolean) => void)[] = [];
+
+  /**
+   * Set (or with `null` clear) the bot's activity over the gateway
+   * (`SetActivity`, source `Bot`). Resolves whether the server shows it:
+   * false when it was refused, nothing answered within a few seconds (an
+   * older server), the bot is not connected (it is sent once it is) or it
+   * was cleared.
+   * @internal used by `ClientUser.setPresence`
+   */
+  async _setActivity(activity: BotActivity | null): Promise<boolean> {
+    const before = this.#activity;
+    const wasShown = this.#activityShown;
+    const connected = this.gateway.state === ConnectionState.Connected;
+    this.#activity = activity;
+    if (!activity) {
+      this.#activityShown = false;
+      // only what the server showed needs taking away
+      if (before && wasShown && connected) await this.#sendActivity(null);
+      return false;
+    }
+    if (wasShown && JSON.stringify(activity) === JSON.stringify(before))
+      return true;
+    if (!connected) {
+      this.#activityShown = false;
+      return false;
+    }
+    this.#activityShown = await this.#sendActivity(activity);
+    return this.#activityShown;
+  }
+
+  #sendActivity(activity: BotActivity | null): Promise<boolean> {
+    const answer = new Promise<boolean>((resolve) => {
+      const finish = (shown: boolean) => {
+        clearTimeout(timer);
+        const at = this.#activityWaiters.indexOf(finish);
+        if (at >= 0) this.#activityWaiters.splice(at, 1);
+        resolve(shown);
+      };
+      const timer = setTimeout(() => finish(false), ACTIVITY_ANSWER_MS);
+      (timer as { unref?: () => void }).unref?.();
+      this.#activityWaiters.push(finish);
+    });
+    this.gateway.send({ type: "SetActivity", source: "Bot", activity });
+    return answer;
+  }
+
+  /** The server's answer to a `SetActivity`: the bot's own update, or a refusal */
+  #activityAnswer(packet: BotPacket) {
+    if (!this.#activityWaiters.length) return;
+    let shown: boolean | undefined;
+    if (packet.type === "ActivityRefused" && packet.source === "Bot") {
+      shown = false;
+      this.emit(
+        "warn",
+        `The bot's activity was not shown (${packet.error?.type ?? "refused"}); its status text says it instead`,
+      );
+    } else if (
+      packet.type === "UserUpdate" &&
+      packet.id === this.user?.id &&
+      packet.data.activities
+    ) {
+      shown = this.#activity
+        ? packet.data.activities.some((activity) => activity.source === "Bot")
+        : true;
+    }
+    if (shown === undefined) return;
+    for (const finish of [...this.#activityWaiters]) finish(shown);
   }
 
   #wire(gateway: Gateway) {
@@ -1317,6 +1399,7 @@ export class Client {
   }
 
   #onPacket(packet: BotPacket) {
+    this.#activityAnswer(packet);
     if (packet.type !== "DisallowedIntents" && packet.type !== "Disconnected") {
       this.emit("raw", packet);
       try {
@@ -1329,6 +1412,16 @@ export class Client {
       }
     }
     if (packet.type === "Resumed") this.emit("shardResume", 0, 0);
+    // a new connection (or a resume after the bot was offline) starts with
+    // no activity on the server: send it again
+    if (
+      (packet.type === "Resumed" ||
+        (packet.type === "Ready" && this.readyAt)) &&
+      this.#activity
+    )
+      this.#sendActivity(this.#activity).then((shown) => {
+        this.#activityShown = shown;
+      });
     if (packet.type === "Disconnected")
       this.emit(
         "shardDisconnect",

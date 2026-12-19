@@ -6,7 +6,8 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ### Added
 
-- Live progress bar in embeds (proposal 0050): `EmbedProgress` and `progress` on sendable, received and webhook text embeds; `Progress` (`start`, `pause`, `resume`, `seek`, `at`, `from`), `progressAt`, `PROGRESS_MAX_DURATION_MS` and `EmbedBuilder.progress()` / `setProgress()` in `@zrzur/sdk/bot`. Apps: `TextEmbed.progress` (`TextEmbedProgress`, times in milliseconds) in `@zrzur/sdk/solid`. The bot sends the timing once and every Zrzur app moves the bar itself. A new section in the bot guide ([Messages and embeds](docs/guide/messages-and-embeds.md#live-progress-bar-zrzur-only)).
+- Bots show an activity (proposal 0037): `client.user.setActivity("Quran", { type: ActivityType.Listening, details: "Surah Al-Kahf", startedAt })` and `setPresence({ activities: [...] })` now send `SetActivity` with the new source `Bot` for Playing, Listening, Watching and Competing, and the app shows "Listening to Quran" under the bot's name. Where the server does not show it (refused, rich presence off, or an older server that does not answer within 5 seconds) the name becomes the status text as before, with a `warn` event. The activity is sent again after a reconnect. New optional `details` and `startedAt` on an activity. `user.presence.activities` lists real activities first, then the status text; `presenceUpdate` also fires when activities change.
+- `ActivitySource` and the `SetActivity` / `ActivityRefused` gateway messages know the `Bot` source.
 
 ## [2.4.0] - 2026-12-12
 

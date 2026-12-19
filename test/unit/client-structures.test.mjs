@@ -584,11 +584,12 @@ test("guild.channels.create, roles.create, role edits and categories", async () 
 });
 
 test("presence: setPresence and setActivity set Zrzur's status", async () => {
-  const { client, fetch } = await startBot({ routes: { "PATCH /users/@me": (call) => user(BOT, { status: call.body.status }) } });
-  const original = process.emitWarning;
-  process.emitWarning = () => {};
-  await client.user.setPresence({ status: "dnd", activities: [{ name: "with Zrzur", type: 0 }] });
-  process.emitWarning = original;
+  const { client, fetch, push } = await startBot({ routes: { "PATCH /users/@me": (call) => user(BOT, { status: call.body.status }) } });
+  // a server that does not show bot activities: the name becomes the status text
+  const setting = client.user.setPresence({ status: "dnd", activities: [{ name: "with Zrzur", type: 0 }] });
+  await tick();
+  push({ type: "ActivityRefused", source: "Bot", error: { type: "FeatureDisabled", feature: "rich_presence" } });
+  await setting;
   assert.deepEqual(fetch.calls.at(-1).body, { status: { presence: "Busy", text: "with Zrzur" } });
   await client.user.setActivity({ name: "x", state: "Helping people", type: 4 });
   assert.deepEqual(fetch.calls.at(-1).body, { status: { text: "Helping people" } });

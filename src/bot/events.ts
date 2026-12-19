@@ -543,7 +543,7 @@ export function dispatch(
       const keys = Object.keys(packet.data);
       const clears = packet.clear ?? [];
       if (
-        keys.some((k) => ["status", "online"].includes(k)) ||
+        keys.some((k) => ["status", "online", "activities"].includes(k)) ||
         clears.some((c) => c.startsWith("Status"))
       )
         emit("presenceUpdate", oldPresence, user.presence);
