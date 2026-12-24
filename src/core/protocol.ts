@@ -366,7 +366,7 @@ export type ServerMessage =
       id: string;
       app_id: string;
       channel_id: string;
-      server_id?: string;
+      server_id: string;
     }
   | {
       /**

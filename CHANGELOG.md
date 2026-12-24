@@ -4,6 +4,18 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Activities (proposal 0067): a web page that people open together in a voice room, from a bot. New entry point `@zrzur/sdk/activities` for the page: `RoomApp` (`ready()`, `user`, `participants`, `launchToken`, `language`, `direction`, `layout`, `permissions`, events, `askPermissions()`, `openLink()`, `invite()`, `newLaunchToken()`, `close()`) and `ActivityError`. One file, browser only, no dependencies.
+- For the bot, in `@zrzur/sdk/bot`: `interaction.launchActivity()`, `ApplicationCommandType.EntryPoint`, the `RoomAppSessionStart`, `RoomAppSessionUpdate` and `RoomAppSessionEnd` events with `RoomAppSession`, `client.fetchRoomAppSession()`, and `Routes.applicationRoomSession()` and `Routes.botRoomApp()`.
+- For the developer's own server: `verifyLaunchToken()` and `LaunchTokenError`. It checks Zrzur's signature (Ed25519) and every field, and takes a token once.
+- The activity routes and types (`RoomApp`, `RoomAppCard`, `RoomAppStarted`, `RoomAppSession` …) in the API types.
+- Bot guide: [Activities](docs/guide/activities.md).
+
+### Changed
+
+- `interaction.isContextMenuCommand()` is true only for user and message commands, not for every command that is no slash command.
+
 ## [2.5.0] - 2026-12-19
 
 For Zrzur 27.0.0. New features only: nothing is removed or changed in a way that breaks existing code.

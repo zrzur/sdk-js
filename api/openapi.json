@@ -27261,9 +27261,9 @@
         "tags": [
           "Voice"
         ],
-        "summary": "Fetch Room Activities Of Bots",
-        "description": "The activities of bots that may be started in this voice room: published ones, and your own or those you test.",
-        "operationId": "room_app_fetch_offers",
+        "summary": "Fetch Room Apps",
+        "description": "The activities of bots you may open in this voice room, and what is open there now. Those you are too young for, or that the server blocked, are not in the list.",
+        "operationId": "room_apps_fetch_room_apps",
         "parameters": [
           {
             "name": "target",
@@ -27280,10 +27280,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/RoomAppOffer"
-                  }
+                  "$ref": "#/components/schemas/RoomAppList"
                 }
               }
             }
@@ -27311,9 +27308,9 @@
         "tags": [
           "Voice"
         ],
-        "summary": "Open Bot Activity",
-        "description": "Start the activity of a bot in the voice room you are in, or join it if it runs.",
-        "operationId": "room_app_open",
+        "summary": "Open Room App",
+        "description": "Start the activity of a bot in the voice room you are in, or join it if it runs. The first time, the answer is what the person has to be asked.",
+        "operationId": "room_apps_open_room_app",
         "parameters": [
           {
             "name": "target",
@@ -27336,7 +27333,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DataOpenRoomApp"
+                "$ref": "#/components/schemas/DataStartRoomApp"
               }
             }
           },
@@ -27348,7 +27345,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RoomAppOpened"
+                  "$ref": "#/components/schemas/RoomAppStarted"
                 }
               }
             }
@@ -27426,17 +27423,98 @@
         ]
       }
     },
-    "/servers/{server_id}/room_apps": {
+    "/users/@me/room_apps": {
+      "get": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Fetch Allowed Activities",
+        "description": "The activities of bots you opened, and what each may have.",
+        "operationId": "room_apps_fetch_allowed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomAppAllowed"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/users/@me/room_apps/{app}": {
+      "delete": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Take Back What An Activity May Have",
+        "description": "You leave it where it is open, and are asked again before you open it the next time.",
+        "operationId": "room_apps_take_back",
+        "parameters": [
+          {
+            "name": "app",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/room_apps": {
       "patch": {
         "tags": [
           "Server Information"
         ],
         "summary": "Edit Server Activities",
         "description": "Switch the activities of bots on or off for the server, and block single ones. Needs Manage Server.",
-        "operationId": "room_app_edit_server",
+        "operationId": "room_apps_set_room_apps",
         "parameters": [
           {
-            "name": "server_id",
+            "name": "target",
             "in": "path",
             "required": true,
             "schema": {
@@ -27448,7 +27526,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DataEditServerRoomApps"
+                "$ref": "#/components/schemas/DataServerRoomApps"
               }
             }
           },
@@ -55326,104 +55404,6 @@
           }
         }
       },
-      "RoomAppOffer": {
-        "description": "An activity that may be started in a room",
-        "type": "object",
-        "required": [
-          "app_id",
-          "name",
-          "developer",
-          "max_people"
-        ],
-        "properties": {
-          "app_id": {
-            "description": "Id of the bot",
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "developer": {
-            "type": "string"
-          },
-          "description": {
-            "type": "string"
-          },
-          "cover": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/File"
-              }
-            ],
-            "nullable": true
-          },
-          "max_people": {
-            "description": "People in one session at most",
-            "type": "integer",
-            "format": "int32"
-          },
-          "permissions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoomAppPermissionAsk"
-            }
-          },
-          "age": {
-            "$ref": "#/components/schemas/RoomAppAge"
-          },
-          "testing": {
-            "description": "Not published: only its owner and testers see it",
-            "type": "boolean"
-          }
-        }
-      },
-      "DataOpenRoomApp": {
-        "description": "Start an activity, or join the one that runs",
-        "type": "object",
-        "properties": {
-          "consents": {
-            "description": "What the person allows it",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoomAppPermission"
-            }
-          },
-          "join": {
-            "description": "Session to join; left out, a new one starts",
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "RoomAppOpened": {
-        "description": "The way into an activity, or what the person has to be asked first",
-        "type": "object",
-        "properties": {
-          "session": {
-            "description": "Id of the session",
-            "type": "string",
-            "nullable": true
-          },
-          "open": {
-            "description": "Address to open once, within half a minute",
-            "type": "string",
-            "nullable": true
-          },
-          "launch_token": {
-            "description": "Signed statement for the developer's own server, valid 120 seconds",
-            "type": "string",
-            "nullable": true
-          },
-          "consent_needed": {
-            "description": "Ask the person for these first, then send the request again",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoomAppPermissionAsk"
-            },
-            "nullable": true
-          }
-        }
-      },
       "RoomAppPerson": {
         "description": "Someone in an activity, as its developer knows them",
         "type": "object",
@@ -55448,6 +55428,7 @@
           "_id",
           "app_id",
           "channel_id",
+          "server_id",
           "started_at",
           "revision",
           "people"
@@ -55464,8 +55445,7 @@
             "type": "string"
           },
           "server_id": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           },
           "started_at": {
             "description": "Milliseconds since 1970",
@@ -55485,24 +55465,6 @@
           }
         }
       },
-      "DataEditServerRoomApps": {
-        "description": "The activities switch of a server",
-        "type": "object",
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "nullable": true
-          },
-          "blocked": {
-            "description": "Bots whose activity is not allowed here",
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        }
-      },
       "ServerRoomApps": {
         "description": "The activities switch of a server",
         "type": "object",
@@ -55518,6 +55480,302 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "RoomAppCard": {
+        "description": "An activity as people see it before they open it",
+        "type": "object",
+        "required": [
+          "app_id",
+          "name",
+          "developer",
+          "max_people",
+          "installed"
+        ],
+        "properties": {
+          "app_id": {
+            "description": "The bot's id",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "developer": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "cover": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              }
+            ],
+            "nullable": true
+          },
+          "max_people": {
+            "description": "People in one session at most",
+            "type": "integer",
+            "format": "int32"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPlatform"
+            }
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/RoomAppOrientation"
+          },
+          "age": {
+            "$ref": "#/components/schemas/RoomAppAge"
+          },
+          "permissions": {
+            "description": "What it asks for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermissionAsk"
+            }
+          },
+          "terms_of_service_url": {
+            "type": "string"
+          },
+          "privacy_policy_url": {
+            "type": "string"
+          },
+          "test": {
+            "description": "Being tried by its owner and testers: not reviewed yet",
+            "type": "boolean"
+          },
+          "installed": {
+            "description": "Its bot is on this server",
+            "type": "boolean"
+          }
+        }
+      },
+      "RoomActivityApp": {
+        "description": "The activity of a bot that is open in a room",
+        "type": "object",
+        "required": [
+          "app_id",
+          "name",
+          "developer",
+          "server",
+          "max_people",
+          "known_as"
+        ],
+        "properties": {
+          "app_id": {
+            "description": "The bot's id",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "developer": {
+            "type": "string"
+          },
+          "cover": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              }
+            ],
+            "nullable": true
+          },
+          "server": {
+            "type": "string"
+          },
+          "max_people": {
+            "description": "People in one session at most",
+            "type": "integer",
+            "format": "int32"
+          },
+          "test": {
+            "description": "Being tried by its owner and testers: not reviewed yet",
+            "type": "boolean"
+          },
+          "known_as": {
+            "description": "By user id: how the activity knows each person in it. A page is given these, never the user ids they stand for",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RoomAppPerson"
+            }
+          }
+        }
+      },
+      "RoomAppList": {
+        "description": "What may be started in a room",
+        "type": "object",
+        "required": [
+          "enabled",
+          "apps"
+        ],
+        "properties": {
+          "enabled": {
+            "description": "The server has activities of bots switched on",
+            "type": "boolean"
+          },
+          "apps": {
+            "description": "Those whose bot is on the server come first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppCard"
+            }
+          }
+        }
+      },
+      "DataStartRoomApp": {
+        "description": "Start an activity, or join the one that runs",
+        "type": "object",
+        "properties": {
+          "consents": {
+            "description": "What the person allows, after they were shown the card (it may be nothing). Left out: use what they allowed before, or ask",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermission"
+            },
+            "nullable": true
+          },
+          "join": {
+            "description": "Join this session only; it is an error if it is over",
+            "type": "string",
+            "nullable": true
+          },
+          "platform": {
+            "description": "Where it will be opened",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomAppPlatform"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "RoomAppStarted": {
+        "description": "The answer to a person who wants to open an activity",
+        "oneOf": [
+          {
+            "description": "Show the card first, then send `consents`. Nothing was started",
+            "type": "object",
+            "required": [
+              "result",
+              "app",
+              "allowed"
+            ],
+            "properties": {
+              "result": {
+                "type": "string",
+                "enum": [
+                  "consent_needed"
+                ]
+              },
+              "app": {
+                "$ref": "#/components/schemas/RoomAppCard"
+              },
+              "allowed": {
+                "description": "What the person allowed before",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RoomAppPermission"
+                }
+              }
+            }
+          },
+          {
+            "description": "The person is in it now",
+            "type": "object",
+            "required": [
+              "result",
+              "session",
+              "open",
+              "launch_token",
+              "person",
+              "allowed"
+            ],
+            "properties": {
+              "result": {
+                "type": "string",
+                "enum": [
+                  "opened"
+                ]
+              },
+              "session": {
+                "type": "object"
+              },
+              "open": {
+                "description": "Address to open, once and only for half a minute",
+                "type": "string"
+              },
+              "launch_token": {
+                "description": "For the page, to show to its own server. Good for two minutes",
+                "type": "string"
+              },
+              "person": {
+                "description": "The person's number in this activity",
+                "type": "string"
+              },
+              "allowed": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RoomAppPermission"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "RoomAppAllowed": {
+        "description": "What a person allowed one activity",
+        "type": "object",
+        "required": [
+          "app_id",
+          "name",
+          "developer",
+          "allowed",
+          "at"
+        ],
+        "properties": {
+          "app_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "developer": {
+            "type": "string"
+          },
+          "allowed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermission"
+            }
+          },
+          "at": {
+            "description": "Milliseconds since 1970",
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "DataServerRoomApps": {
+        "description": "The activities switch of a server",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "blocked": {
+            "description": "Bots whose activity is not allowed here",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         }
       }

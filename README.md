@@ -121,6 +121,7 @@ The 2.1.0 style, with `client.command("ping", (i) => i.reply("Pong!"))`, `client
 | Import | What | SolidJS |
 |---|---|---|
 | `@zrzur/sdk/bot` | Bots: the `Client`, builders, structures, REST, plus the 2.1.0 router and managers | no |
+| `@zrzur/sdk/activities` | Web pages in a voice room: `RoomApp`. One file, browser only ([guide](docs/guide/activities.md)) | no |
 | `@zrzur/sdk` | Core: `Api` (typed HTTP client), `Gateway` (WebSocket), `ApiError`, the `API` types, protocol events, permissions, `Intents` | no |
 | `@zrzur/sdk/solid` | The reactive `Client` the Zrzur app uses (users, servers, channels, messages…); re-exports the core | yes |
 | `@zrzur/sdk/solid/voiceExtras` | Voice helpers for apps | yes |

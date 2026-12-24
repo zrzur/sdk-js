@@ -8056,10 +8056,10 @@ export type paths = {
             cookie?: never;
         };
         /**
-         * Fetch Room Activities Of Bots
-         * @description The activities of bots that may be started in this voice room: published ones, and your own or those you test.
+         * Fetch Room Apps
+         * @description The activities of bots you may open in this voice room, and what is open there now. Those you are too young for, or that the server blocked, are not in the list.
          */
-        get: operations["room_app_fetch_offers"];
+        get: operations["room_apps_fetch_room_apps"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8078,10 +8078,10 @@ export type paths = {
         get?: never;
         put?: never;
         /**
-         * Open Bot Activity
-         * @description Start the activity of a bot in the voice room you are in, or join it if it runs.
+         * Open Room App
+         * @description Start the activity of a bot in the voice room you are in, or join it if it runs. The first time, the answer is what the person has to be asked.
          */
-        post: operations["room_app_open"];
+        post: operations["room_apps_open_room_app"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8108,7 +8108,47 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/servers/{server_id}/room_apps": {
+    "/users/@me/room_apps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Allowed Activities
+         * @description The activities of bots you opened, and what each may have.
+         */
+        get: operations["room_apps_fetch_allowed"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/@me/room_apps/{app}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take Back What An Activity May Have
+         * @description You leave it where it is open, and are asked again before you open it the next time.
+         */
+        delete: operations["room_apps_take_back"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/servers/{target}/room_apps": {
         parameters: {
             query?: never;
             header?: never;
@@ -8125,7 +8165,7 @@ export type paths = {
          * Edit Server Activities
          * @description Switch the activities of bots on or off for the server, and block single ones. Needs Manage Server.
          */
-        patch: operations["room_app_edit_server"];
+        patch: operations["room_apps_set_room_apps"];
         trace?: never;
     };
 };
@@ -18012,42 +18052,6 @@ export type components = {
         DataPauseRoomApp: {
             paused: boolean;
         };
-        /** @description An activity that may be started in a room */
-        RoomAppOffer: {
-            /** @description Id of the bot */
-            app_id: string;
-            name: string;
-            developer: string;
-            description?: string;
-            cover?: components["schemas"]["File"] | null;
-            /**
-             * Format: int32
-             * @description People in one session at most
-             */
-            max_people: number;
-            permissions?: components["schemas"]["RoomAppPermissionAsk"][];
-            age?: components["schemas"]["RoomAppAge"];
-            /** @description Not published: only its owner and testers see it */
-            testing?: boolean;
-        };
-        /** @description Start an activity, or join the one that runs */
-        DataOpenRoomApp: {
-            /** @description What the person allows it */
-            consents?: components["schemas"]["RoomAppPermission"][];
-            /** @description Session to join; left out, a new one starts */
-            join?: string | null;
-        };
-        /** @description The way into an activity, or what the person has to be asked first */
-        RoomAppOpened: {
-            /** @description Id of the session */
-            session?: string | null;
-            /** @description Address to open once, within half a minute */
-            open?: string | null;
-            /** @description Signed statement for the developer's own server, valid 120 seconds */
-            launch_token?: string | null;
-            /** @description Ask the person for these first, then send the request again */
-            consent_needed?: components["schemas"]["RoomAppPermissionAsk"][] | null;
-        };
         /** @description Someone in an activity, as its developer knows them */
         RoomAppPerson: {
             /** @description The person's number in this activity: another one in every activity, never a Zrzur id */
@@ -18060,7 +18064,7 @@ export type components = {
             /** @description Id of the bot */
             app_id: string;
             channel_id: string;
-            server_id?: string | null;
+            server_id: string;
             /**
              * Format: int64
              * @description Milliseconds since 1970
@@ -18074,15 +18078,107 @@ export type components = {
             people: components["schemas"]["RoomAppPerson"][];
         };
         /** @description The activities switch of a server */
-        DataEditServerRoomApps: {
-            enabled?: boolean | null;
-            /** @description Bots whose activity is not allowed here */
-            blocked?: string[] | null;
-        };
-        /** @description The activities switch of a server */
         ServerRoomApps: {
             enabled: boolean;
             blocked?: string[];
+        };
+        /** @description An activity as people see it before they open it */
+        RoomAppCard: {
+            /** @description The bot's id */
+            app_id: string;
+            name: string;
+            developer: string;
+            description?: string;
+            cover?: components["schemas"]["File"] | null;
+            /**
+             * Format: int32
+             * @description People in one session at most
+             */
+            max_people: number;
+            platforms?: components["schemas"]["RoomAppPlatform"][];
+            orientation?: components["schemas"]["RoomAppOrientation"];
+            age?: components["schemas"]["RoomAppAge"];
+            /** @description What it asks for */
+            permissions?: components["schemas"]["RoomAppPermissionAsk"][];
+            terms_of_service_url?: string;
+            privacy_policy_url?: string;
+            /** @description Being tried by its owner and testers: not reviewed yet */
+            test?: boolean;
+            /** @description Its bot is on this server */
+            installed: boolean;
+        };
+        /** @description The activity of a bot that is open in a room */
+        RoomActivityApp: {
+            /** @description The bot's id */
+            app_id: string;
+            name: string;
+            developer: string;
+            cover?: components["schemas"]["File"] | null;
+            server: string;
+            /**
+             * Format: int32
+             * @description People in one session at most
+             */
+            max_people: number;
+            /** @description Being tried by its owner and testers: not reviewed yet */
+            test?: boolean;
+            /** @description By user id: how the activity knows each person in it. A page is given these, never the user ids they stand for */
+            known_as: {
+                [key: string]: components["schemas"]["RoomAppPerson"];
+            };
+        };
+        /** @description What may be started in a room */
+        RoomAppList: {
+            /** @description The server has activities of bots switched on */
+            enabled: boolean;
+            /** @description Those whose bot is on the server come first */
+            apps: components["schemas"]["RoomAppCard"][];
+        };
+        /** @description Start an activity, or join the one that runs */
+        DataStartRoomApp: {
+            /** @description What the person allows, after they were shown the card (it may be nothing). Left out: use what they allowed before, or ask */
+            consents?: components["schemas"]["RoomAppPermission"][] | null;
+            /** @description Join this session only; it is an error if it is over */
+            join?: string | null;
+            /** @description Where it will be opened */
+            platform?: components["schemas"]["RoomAppPlatform"] | null;
+        };
+        /** @description The answer to a person who wants to open an activity */
+        RoomAppStarted: {
+            /** @enum {string} */
+            result: "consent_needed";
+            app: components["schemas"]["RoomAppCard"];
+            /** @description What the person allowed before */
+            allowed: components["schemas"]["RoomAppPermission"][];
+        } | {
+            /** @enum {string} */
+            result: "opened";
+            session: Record<string, never>;
+            /** @description Address to open, once and only for half a minute */
+            open: string;
+            /** @description For the page, to show to its own server. Good for two minutes */
+            launch_token: string;
+            /** @description The person's number in this activity */
+            person: string;
+            allowed: components["schemas"]["RoomAppPermission"][];
+        };
+        /** @description What a person allowed one activity */
+        RoomAppAllowed: {
+            app_id: string;
+            name: string;
+            developer: string;
+            allowed: components["schemas"]["RoomAppPermission"][];
+            /**
+             * Format: int64
+             * @description Milliseconds since 1970
+             */
+            at: number;
+        };
+        /** @description The activities switch of a server */
+        DataServerRoomApps: {
+            enabled?: boolean | null;
+            /** @description Bots whose activity is not allowed here */
+            blocked?: string[] | null;
         };
     };
     responses: never;
@@ -34074,7 +34170,7 @@ export interface operations {
             };
         };
     };
-    room_app_fetch_offers: {
+    room_apps_fetch_room_apps: {
         parameters: {
             query?: never;
             header?: never;
@@ -34090,7 +34186,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoomAppOffer"][];
+                    "application/json": components["schemas"]["RoomAppList"];
                 };
             };
             /** @description An error occurred. */
@@ -34104,7 +34200,7 @@ export interface operations {
             };
         };
     };
-    room_app_open: {
+    room_apps_open_room_app: {
         parameters: {
             query?: never;
             header?: never;
@@ -34116,7 +34212,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DataOpenRoomApp"];
+                "application/json": components["schemas"]["DataStartRoomApp"];
             };
         };
         responses: {
@@ -34125,7 +34221,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RoomAppOpened"];
+                    "application/json": components["schemas"]["RoomAppStarted"];
                 };
             };
             /** @description An error occurred. */
@@ -34170,18 +34266,75 @@ export interface operations {
             };
         };
     };
-    room_app_edit_server: {
+    room_apps_fetch_allowed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomAppAllowed"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    room_apps_take_back: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                server_id: components["schemas"]["Id"];
+                app: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    room_apps_set_room_apps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DataEditServerRoomApps"];
+                "application/json": components["schemas"]["DataServerRoomApps"];
             };
         };
         responses: {
