@@ -11,10 +11,12 @@ import type { ServerMessage } from "../core/protocol.js";
 
 import type { Client } from "./client.js";
 import { Collection } from "./collection.js";
+import { ulidTimestamp } from "./structures/base.js";
 import type { Channel } from "./structures/channel.js";
 import { ThreadChannel } from "./structures/channel.js";
 import { GuildBan, GuildMember, VoiceState } from "./structures/guild.js";
 import { Message, MessageReaction } from "./structures/message.js";
+import { RoomAppSession } from "./structures/room-app.js";
 import type { User } from "./structures/user.js";
 
 /** Event names (the values are what `client.on` takes) */
@@ -73,6 +75,12 @@ export const Events = {
   GuildScheduledEventDelete: "guildScheduledEventDelete",
   /** Zrzur only: someone pressed Start in their direct message with the bot */
   Start: "start",
+  /** Zrzur only: somebody opened the bot's activity in a voice room */
+  RoomAppSessionStart: "roomAppSessionStart",
+  /** Zrzur only: somebody came into a session of the bot's activity, or left */
+  RoomAppSessionUpdate: "roomAppSessionUpdate",
+  /** Zrzur only: a session of the bot's activity is over */
+  RoomAppSessionEnd: "roomAppSessionEnd",
 } as const;
 
 /** Events Zrzur's gateway never sends, with why */
@@ -188,6 +196,8 @@ export function dispatch(
 ): void | Promise<void> {
   switch (packet.type) {
     case "Ready":
+      // what ran before this connection may be over: nothing old is kept
+      client._roomAppSessions.clear();
       ready(client, packet);
       return;
     case "Message": {
@@ -662,6 +672,39 @@ export function dispatch(
         server: packet.server,
       });
       return;
+    case "RoomAppSessionStart":
+      client._roomAppSessions.set(packet.session._id, packet.session);
+      emit("roomAppSessionStart", new RoomAppSession(client, packet.session));
+      return;
+    case "RoomAppSessionUpdate": {
+      const old = client._roomAppSessions.get(packet.session._id);
+      // an older state that arrives late
+      if (old && old.revision >= packet.session.revision) return;
+      client._roomAppSessions.set(packet.session._id, packet.session);
+      emit(
+        "roomAppSessionUpdate",
+        old ? new RoomAppSession(client, old) : null,
+        new RoomAppSession(client, packet.session),
+      );
+      return;
+    }
+    case "RoomAppSessionEnd": {
+      const last = client._roomAppSessions.get(packet.id);
+      client._roomAppSessions.delete(packet.id);
+      emit(
+        "roomAppSessionEnd",
+        new RoomAppSession(client, {
+          started_at: last?.started_at ?? ulidTimestamp(packet.id),
+          revision: last?.revision ?? 0,
+          _id: packet.id,
+          app_id: packet.app_id,
+          channel_id: packet.channel_id,
+          server_id: packet.server_id,
+          people: [],
+        }),
+      );
+      return;
+    }
   }
 }
 
@@ -783,4 +826,10 @@ export interface ClientEvents {
     newEvent: APITypes.ServerEvent,
   ];
   guildScheduledEventDelete: [event: Partial<APITypes.ServerEvent>];
+  roomAppSessionStart: [session: RoomAppSession];
+  roomAppSessionUpdate: [
+    oldSession: RoomAppSession | null,
+    newSession: RoomAppSession,
+  ];
+  roomAppSessionEnd: [session: RoomAppSession];
 }

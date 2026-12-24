@@ -34,6 +34,8 @@ export const ApplicationCommandType = {
   ChatInput: "ChatInput",
   User: "User",
   Message: "Message",
+  /** Opens the bot's activity. Zrzur makes it with the activity; it can be renamed */
+  EntryPoint: "EntryPoint",
 } as const;
 export type ApplicationCommandType =
   (typeof ApplicationCommandType)[keyof typeof ApplicationCommandType];
@@ -73,6 +75,7 @@ const COMMAND_TYPE_NUMBERS: Record<number, CommandDefinition["type"]> = {
   1: "ChatInput",
   2: "User",
   3: "Message",
+  4: "EntryPoint",
 };
 
 /** Accepted and ignored (Zrzur has no command contexts); here so ported code compiles */

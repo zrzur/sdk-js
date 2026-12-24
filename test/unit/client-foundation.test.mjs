@@ -452,6 +452,8 @@ test("Routes point at Zrzur's paths and every one is in the API document", () =>
     applicationGuildCommand: ["A", "S", "C"],
     guildApplicationCommandsPermissions: ["A", "S"],
     applicationCommandPermissions: ["A", "S", "C"],
+    botRoomApp: ["B"],
+    applicationRoomSession: ["A", "S"],
     interactionCallback: ["I", "T"],
     webhookMessage: ["I", "T"],
     interactionFollowups: ["I", "T"],

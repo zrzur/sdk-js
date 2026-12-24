@@ -63,6 +63,7 @@ import {
 import type { Guild } from "./structures/guild.js";
 import { Message as MessageStructure } from "./structures/message.js";
 import { type MessagePayload, prepareMessage } from "./structures/payload.js";
+import { RoomAppSession } from "./structures/room-app.js";
 import {
   type BotActivity,
   ClientUser,
@@ -1363,6 +1364,21 @@ export class Client {
       },
     );
     return this.#withHelpers(edited, components);
+  }
+
+  /** Running sessions of the bot's activity, as the gateway last told them */
+  readonly _roomAppSessions = new Map<string, APITypes.RoomAppSession>();
+
+  /**
+   * Where a session of the bot's activity runs and who is in it. Throws an
+   * `ApiError` (404) once it is over, or when it is not the bot's own.
+   */
+  async fetchRoomAppSession(sessionId: string): Promise<RoomAppSession> {
+    const session = await this.rest.req(
+      "get",
+      `/applications/${this.#selfId()}/room_sessions/${sessionId}`,
+    );
+    return new RoomAppSession(this, session);
   }
 
   #selfId() {

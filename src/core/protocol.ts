@@ -355,6 +355,19 @@ export type ServerMessage =
   | ({ type: "ServerEventCreate" } & APITypes.ServerEvent)
   | { type: "ServerEventUpdate"; event: APITypes.ServerEvent }
   | { type: "ServerEventDelete"; id: string; server: string }
+  /** Bots only, about their own activity: somebody opened it in a voice room */
+  | { type: "RoomAppSessionStart"; session: APITypes.RoomAppSession }
+  /** Somebody came or left */
+  | { type: "RoomAppSessionUpdate"; session: APITypes.RoomAppSession }
+  /** The last person left, or it was ended */
+  | {
+      type: "RoomAppSessionEnd";
+      /** Id of the session */
+      id: string;
+      app_id: string;
+      channel_id: string;
+      server_id?: string;
+    }
   | {
       /**
        * The number of people taking part changed (the older form of

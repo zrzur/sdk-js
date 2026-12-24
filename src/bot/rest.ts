@@ -423,6 +423,13 @@ export const Routes = {
   ) =>
     `/servers/${guildId}/applications/${applicationId}/commands/${commandId}/permissions` as const,
 
+  // activities
+  /** The activity of a bot (its owner's sign-in, not the bot token) */
+  botRoomApp: (botId: string) => `/bots/${botId}/room_app` as const,
+  /** A running session of the bot's own activity */
+  applicationRoomSession: (applicationId: string, sessionId: string) =>
+    `/applications/${applicationId}/room_sessions/${sessionId}` as const,
+
   // interactions
   interactionCallback: (interactionId: string, token: string) =>
     `/interactions/${interactionId}/${token}/callback` as const,

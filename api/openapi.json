@@ -3917,7 +3917,7 @@
           "Interactions"
         ],
         "summary": "Respond to Interaction",
-        "description": "First answer of the bot, authenticated by the interaction token. It must arrive before `respond_by` and can only happen once.\n\n- `Message`: reply now; `data.ephemeral` makes it visible to the invoking user only, and it is never stored as a channel message. - `DeferredMessage`: show that the bot is working; finish later with `PATCH /interactions/<id>/<token>/original` before the token expires. - `UpdateMessage` / `DeferredUpdate` (components and forms opened from one): change the message the component is on, now or later. - `Modal`: open a form for the user (not as an answer to a form). - `AutocompleteResult` (autocomplete only): up to 25 suggestions.",
+        "description": "First answer of the bot, authenticated by the interaction token. It must arrive before `respond_by` and can only happen once.\n\n- `Message`: reply now; `data.ephemeral` makes it visible to the invoking user only, and it is never stored as a channel message. - `DeferredMessage`: show that the bot is working; finish later with `PATCH /interactions/<id>/<token>/original` before the token expires. - `UpdateMessage` / `DeferredUpdate` (components and forms opened from one): change the message the component is on, now or later. - `Modal`: open a form for the user (not as an answer to a form). - `AutocompleteResult` (autocomplete only): up to 25 suggestions. - `LaunchActivity`: open the bot's activity for the person; the app still shows them its start card.",
         "operationId": "callback_interaction_callback",
         "parameters": [
           {
@@ -26954,6 +26954,534 @@
           }
         ]
       }
+    },
+    "/bots/{target}/room_app": {
+      "get": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Fetch Bot Activity",
+        "description": "The activity of your bot: its addresses, its state, and the hosts that still need a proof.",
+        "operationId": "room_app_fetch_room_app",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOwned"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Set Bot Activity",
+        "description": "Make or change the activity of your bot. Send all of it. It can be tried (`testing`) once every host is proved to be yours; new testers have to be your friends. Changing the addresses, the permissions, the age or the developer's name of a published activity takes it back to `testing`.",
+        "operationId": "room_app_set_room_app",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataRoomApp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOwned"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Remove Bot Activity",
+        "description": "The activity ends everywhere, and what people allowed it is forgotten. The bot stays.",
+        "operationId": "room_app_delete_room_app",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/bots/{target}/room_app/verify_host": {
+      "post": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Prove Activity Host",
+        "description": "Looks now for your proof (`proof` in the activity) at one of the hosts it uses: a TXT record at `_zrzur-verification.<host>`, or a line in `https://<host>/.well-known/zrzur-verification.txt`.",
+        "operationId": "room_app_verify_host",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataVerifyRoomAppHost"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOwned"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/bots/{target}/room_app/submit": {
+      "post": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Send In Bot Activity",
+        "description": "Ask for a review. A person of the platform looks at the activity before everybody can open it.",
+        "operationId": "room_app_submit",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOwned"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/bots/{target}/room_app/pause": {
+      "post": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Pause Bot Activity",
+        "description": "Switch the activity off for everybody, or on again.",
+        "operationId": "room_app_pause",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataPauseRoomApp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOwned"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/room_apps": {
+      "get": {
+        "tags": [
+          "Voice"
+        ],
+        "summary": "Fetch Room Activities Of Bots",
+        "description": "The activities of bots that may be started in this voice room: published ones, and your own or those you test.",
+        "operationId": "room_app_fetch_offers",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomAppOffer"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/channels/{target}/room_apps/{app}": {
+      "post": {
+        "tags": [
+          "Voice"
+        ],
+        "summary": "Open Bot Activity",
+        "description": "Start the activity of a bot in the voice room you are in, or join it if it runs.",
+        "operationId": "room_app_open",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "app",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataOpenRoomApp"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppOpened"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/applications/{application_id}/room_sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "Applications"
+        ],
+        "summary": "Fetch Activity Session",
+        "description": "Where a session of your activity runs and who is in it. `NotFound` once it is over.",
+        "operationId": "room_app_fetch_session",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BotToken": []
+          }
+        ]
+      }
+    },
+    "/servers/{server_id}/room_apps": {
+      "patch": {
+        "tags": [
+          "Server Information"
+        ],
+        "summary": "Edit Server Activities",
+        "description": "Switch the activities of bots on or off for the server, and block single ones. Needs Manage Server.",
+        "operationId": "room_app_edit_server",
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataEditServerRoomApps"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServerRoomApps"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -36686,12 +37214,13 @@
         }
       },
       "ApplicationCommandType": {
-        "description": "Kind of application command\n\n- `ChatInput`: Typed in the message box as `/name`\n- `User`: Shown in a user's context menu\n- `Message`: Shown in a message's context menu",
+        "description": "Kind of application command\n\n- `ChatInput`: Typed in the message box as `/name`\n- `User`: Shown in a user's context menu\n- `Message`: Shown in a message's context menu\n- `EntryPoint`: Opens the bot's activity; made with the activity, one per bot",
         "type": "string",
         "enum": [
           "ChatInput",
           "User",
-          "Message"
+          "Message",
+          "EntryPoint"
         ]
       },
       "ApplicationCommandOption": {
@@ -37630,7 +38159,7 @@
         }
       },
       "InteractionCallbackType": {
-        "description": "How the bot answers\n\n- `Message`: Reply with a new message now\n- `DeferredMessage`: \"Thinking...\" now, the message follows by editing the original\n- `UpdateMessage`: Components only: change the message the component is on\n- `DeferredUpdate`: Components only: acknowledge now, change the message later by editing the original\n- `Modal`: Open a form (not as an answer to a form or an autocomplete)\n- `AutocompleteResult`: Autocomplete only: suggestions",
+        "description": "How the bot answers\n\n- `Message`: Reply with a new message now\n- `DeferredMessage`: \"Thinking...\" now, the message follows by editing the original\n- `UpdateMessage`: Components only: change the message the component is on\n- `DeferredUpdate`: Components only: acknowledge now, change the message later by editing the original\n- `Modal`: Open a form (not as an answer to a form or an autocomplete)\n- `AutocompleteResult`: Autocomplete only: suggestions\n- `LaunchActivity`: Open the bot's activity for the person who pressed (not as an answer to an autocomplete)",
         "type": "string",
         "enum": [
           "Message",
@@ -37638,7 +38167,8 @@
           "UpdateMessage",
           "DeferredUpdate",
           "Modal",
-          "AutocompleteResult"
+          "AutocompleteResult",
+          "LaunchActivity"
         ]
       },
       "InteractionResponseData": {
@@ -54441,6 +54971,553 @@
             "type": "integer",
             "format": "uint",
             "minimum": 0
+          }
+        }
+      },
+      "RoomAppState": {
+        "description": "Where the activity of a bot stands\n\n- `draft`: Being set up; nobody can open it\n- `testing`: The owner and the testers can open it\n- `review`: Sent in; a person of the platform looks at it. The owner and the testers can still open it\n- `published`: Everybody can open it where a server allows it\n- `paused`: Switched off, by its owner or by the platform",
+        "type": "string",
+        "enum": [
+          "draft",
+          "testing",
+          "review",
+          "published",
+          "paused"
+        ]
+      },
+      "RoomAppPermission": {
+        "description": "What an activity may ask a person for\n\n- `voice.read`: Who is speaking, of the people in the activity who allowed it\n- `place.read`: The names of the channel and the server\n- `presence.write`: Show on the person's profile what they are playing",
+        "type": "string",
+        "enum": [
+          "voice.read",
+          "place.read",
+          "presence.write"
+        ]
+      },
+      "RoomAppPlatform": {
+        "type": "string",
+        "enum": [
+          "desktop",
+          "phone",
+          "web"
+        ]
+      },
+      "RoomAppPlace": {
+        "description": "- `voice`: Voice rooms of servers\n- `chat`: Text channels (not offered yet)\n- `private`: Direct messages and groups (not offered yet)",
+        "type": "string",
+        "enum": [
+          "voice",
+          "chat",
+          "private"
+        ]
+      },
+      "RoomAppOrientation": {
+        "type": "string",
+        "enum": [
+          "any",
+          "portrait",
+          "landscape"
+        ]
+      },
+      "RoomAppAge": {
+        "description": "Who an activity is for\n\n- `16`: People who declared 16 or more\n- `18`: Declared adults, in age-restricted rooms only",
+        "type": "string",
+        "enum": [
+          "all",
+          "16",
+          "18"
+        ]
+      },
+      "RoomAppProof": {
+        "description": "- `dns`: A TXT record at `_zrzur-verification.<host>`\n- `website`: A line in `https://<host>/.well-known/zrzur-verification.txt`",
+        "type": "string",
+        "enum": [
+          "dns",
+          "website"
+        ]
+      },
+      "RoomAppMapping": {
+        "description": "Where requests to a path of the activity go",
+        "type": "object",
+        "required": [
+          "prefix",
+          "target"
+        ],
+        "properties": {
+          "prefix": {
+            "description": "Path in the activity's own address, \"/\" for everything else",
+            "type": "string"
+          },
+          "target": {
+            "description": "Address it goes to, for example `https://api.example.com/v1`",
+            "type": "string"
+          }
+        }
+      },
+      "RoomAppPermissionAsk": {
+        "description": "A permission and why it is asked for",
+        "type": "object",
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/RoomAppPermission"
+          },
+          "reason": {
+            "description": "One line that people read before they allow it",
+            "type": "string"
+          }
+        }
+      },
+      "RoomAppVerifiedHost": {
+        "description": "A host the owner proved to be theirs",
+        "type": "object",
+        "required": [
+          "host",
+          "method",
+          "at"
+        ],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/RoomAppProof"
+          },
+          "at": {
+            "description": "Milliseconds since 1970",
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "RoomApp": {
+        "description": "The activity of a bot: a web page people open together in a room",
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/RoomAppState"
+          },
+          "developer": {
+            "description": "Who makes it, as people read it before they open it",
+            "type": "string"
+          },
+          "description": {
+            "description": "One line about it",
+            "type": "string"
+          },
+          "max_people": {
+            "description": "People in one session at most (1 to 99)",
+            "type": "integer",
+            "format": "int32"
+          },
+          "mappings": {
+            "description": "At most 10; `/` is required",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppMapping"
+            }
+          },
+          "test_target": {
+            "description": "Address used instead of \"/\" while a tester has it open",
+            "type": "string",
+            "nullable": true
+          },
+          "testers": {
+            "description": "User ids, at most 10",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPlatform"
+            }
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPlace"
+            }
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/RoomAppOrientation"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermissionAsk"
+            }
+          },
+          "age": {
+            "$ref": "#/components/schemas/RoomAppAge"
+          },
+          "cover": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              }
+            ],
+            "nullable": true
+          },
+          "verified_hosts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppVerifiedHost"
+            }
+          },
+          "paused_from": {
+            "description": "Paused: what it was before",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomAppState"
+              }
+            ],
+            "nullable": true
+          },
+          "stopped": {
+            "description": "Paused by the platform: only the platform can start it again",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Goes up by one with every change",
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "RoomAppOwned": {
+        "description": "The activity as its owner sees it",
+        "type": "object",
+        "required": [
+          "app",
+          "unproved_hosts",
+          "proof"
+        ],
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/RoomApp"
+          },
+          "unproved_hosts": {
+            "description": "Hosts that still need a proof before it can be tried",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "proof": {
+            "description": "The line that proves a host: as a TXT record or in the file",
+            "type": "string"
+          }
+        }
+      },
+      "DataRoomApp": {
+        "description": "The whole activity; what is left out goes back to nothing",
+        "type": "object",
+        "required": [
+          "developer",
+          "mappings",
+          "max_people",
+          "places",
+          "platforms"
+        ],
+        "properties": {
+          "state": {
+            "description": "`draft` or `testing`; left out, it stays what it is",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RoomAppState"
+              }
+            ],
+            "nullable": true
+          },
+          "developer": {
+            "description": "Who makes it, as people read it before they open it",
+            "type": "string"
+          },
+          "description": {
+            "description": "One line about it",
+            "type": "string"
+          },
+          "max_people": {
+            "description": "People in one session at most (1 to 99)",
+            "type": "integer",
+            "format": "int32"
+          },
+          "mappings": {
+            "description": "At most 10; `/` is required",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppMapping"
+            }
+          },
+          "test_target": {
+            "description": "Address used instead of \"/\" while a tester has it open",
+            "type": "string",
+            "nullable": true
+          },
+          "testers": {
+            "description": "User ids, at most 10",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPlatform"
+            }
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPlace"
+            }
+          },
+          "orientation": {
+            "$ref": "#/components/schemas/RoomAppOrientation"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermissionAsk"
+            }
+          },
+          "age": {
+            "$ref": "#/components/schemas/RoomAppAge"
+          },
+          "cover": {
+            "description": "Id of the cover: an uploaded file (`banners`), or the one it has",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DataVerifyRoomAppHost": {
+        "description": "A host to look at",
+        "type": "object",
+        "required": [
+          "host",
+          "method"
+        ],
+        "properties": {
+          "host": {
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/RoomAppProof"
+          }
+        }
+      },
+      "DataPauseRoomApp": {
+        "description": "Switch an activity off or on again",
+        "type": "object",
+        "required": [
+          "paused"
+        ],
+        "properties": {
+          "paused": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RoomAppOffer": {
+        "description": "An activity that may be started in a room",
+        "type": "object",
+        "required": [
+          "app_id",
+          "name",
+          "developer",
+          "max_people"
+        ],
+        "properties": {
+          "app_id": {
+            "description": "Id of the bot",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "developer": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "cover": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              }
+            ],
+            "nullable": true
+          },
+          "max_people": {
+            "description": "People in one session at most",
+            "type": "integer",
+            "format": "int32"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermissionAsk"
+            }
+          },
+          "age": {
+            "$ref": "#/components/schemas/RoomAppAge"
+          },
+          "testing": {
+            "description": "Not published: only its owner and testers see it",
+            "type": "boolean"
+          }
+        }
+      },
+      "DataOpenRoomApp": {
+        "description": "Start an activity, or join the one that runs",
+        "type": "object",
+        "properties": {
+          "consents": {
+            "description": "What the person allows it",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermission"
+            }
+          },
+          "join": {
+            "description": "Session to join; left out, a new one starts",
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "RoomAppOpened": {
+        "description": "The way into an activity, or what the person has to be asked first",
+        "type": "object",
+        "properties": {
+          "session": {
+            "description": "Id of the session",
+            "type": "string",
+            "nullable": true
+          },
+          "open": {
+            "description": "Address to open once, within half a minute",
+            "type": "string",
+            "nullable": true
+          },
+          "launch_token": {
+            "description": "Signed statement for the developer's own server, valid 120 seconds",
+            "type": "string",
+            "nullable": true
+          },
+          "consent_needed": {
+            "description": "Ask the person for these first, then send the request again",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPermissionAsk"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "RoomAppPerson": {
+        "description": "Someone in an activity, as its developer knows them",
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "description": "The person's number in this activity: another one in every activity, never a Zrzur id",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "RoomAppSession": {
+        "description": "A running activity, as its bot sees it",
+        "type": "object",
+        "required": [
+          "_id",
+          "app_id",
+          "channel_id",
+          "started_at",
+          "revision",
+          "people"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "app_id": {
+            "description": "Id of the bot",
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "server_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "started_at": {
+            "description": "Milliseconds since 1970",
+            "type": "integer",
+            "format": "int64"
+          },
+          "revision": {
+            "description": "Goes up by one with every change",
+            "type": "integer",
+            "format": "int64"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomAppPerson"
+            }
+          }
+        }
+      },
+      "DataEditServerRoomApps": {
+        "description": "The activities switch of a server",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "blocked": {
+            "description": "Bots whose activity is not allowed here",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "ServerRoomApps": {
+        "description": "The activities switch of a server",
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

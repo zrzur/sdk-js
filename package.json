@@ -15,6 +15,10 @@
       "types": "./lib/bot/index.d.ts",
       "default": "./lib/bot/index.js"
     },
+    "./activities": {
+      "types": "./lib/activities/index.d.ts",
+      "default": "./lib/activities/index.js"
+    },
     "./solid": {
       "types": "./lib/solid/index.d.ts",
       "default": "./lib/solid/index.js"
@@ -78,6 +82,7 @@
     "chat",
     "api",
     "gateway",
+    "activities",
     "websocket",
     "slash-commands",
     "typescript"
