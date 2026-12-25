@@ -196,6 +196,52 @@ test("the page's folder: what is in it, and nothing else", async () => {
   assert.match(await get("/later.txt"), /^404/, "only what was there at the start");
 });
 
+const kept = async (path, options) => (await fetch(server.address + path, options)).headers.get("cache-control");
+const forever = "public, max-age=31536000, immutable";
+
+test("what may be kept, and for how long", async () => {
+  const names = {
+    [forever]: ["game.3f9a1c7b.js", "a/level-0b5de4710c22.glb", "engine_9b1c2d3e4f5a6b7c.wasm", "3f9a1c7b/x.3f9a1c7b.data"],
+    "public, max-age=300": ["ball.png", "hit.mp3", "font.woff2", "ship.glb"],
+    "no-cache": ["index.html", "game.js", "game.wasm", "levels.json", "level.bin", "style.css"],
+  };
+  const files = folder(Object.fromEntries(Object.values(names).flat().map((name) => [name, name])));
+  server = await serve(host, files.at);
+  for (const [says, all] of Object.entries(names)) for (const name of all) assert.equal(await kept(`/${name}`), says, name);
+  assert.equal(await kept("/"), "no-cache");
+  assert.equal(await kept("/zrzur.js"), "no-cache");
+  // the check says the same
+  const { headers } = await fetch(`${server.address}/ball.png`);
+  const again = await fetch(`${server.address}/ball.png`, { headers: { "if-none-match": headers.get("etag") } });
+  assert.deepEqual([again.status, again.headers.get("cache-control")], [304, "public, max-age=300"]);
+  assert.equal(headers.get("set-cookie"), null, "or Zrzur keeps none of it");
+  files.remove();
+});
+
+test("a name that only looks like a hash freezes nothing", async () => {
+  const pages = ["index.3f9a1c7b.html", "3f9a1c7b/index.html", "a.3f9a1c7b.HTML", ".well-known/proof.3f9a1c7b.txt"];
+  const others = ["map-20261225.js", "menu-cafe2026.js", "x-2026cafe.js", "x-deadbeef.js", "level-Map2Final.js", "x.3F9A1C7B.js", "x.3f9a1c7.js", "3f9a1c7b.js", "3f9a1c7b/x.js", "x.3f9a1c7b", "x.3f9a1c7b.min.js", "x3f9a1c7b.js", `x.${"3f".repeat(33)}.js`];
+  const files = folder({ "index.html": "x", ...Object.fromEntries([...pages, ...others].map((name) => [name, "x"])) });
+  server = await serve(host, files.at);
+  for (const name of [...pages, ...others]) assert.equal(await kept(`/${name}`), "no-cache", name);
+  // nor does an address: only what the file is called counts
+  for (const path of ["/?a.3f9a1c7b.js", "/index.html?v.3f9a1c7b.js", "/index%2e3f9a1c7b%2ehtml", "/3f9a1c7b/"]) assert.equal(await kept(path), "no-cache", path);
+  assert.equal(await kept("/nothing.3f9a1c7b.js"), null, "a 404 is not kept");
+  files.remove();
+});
+
+test("while developing nothing is kept", async () => {
+  const files = folder({ "index.html": "x", "game.3f9a1c7b.js": "x", "ball.png": "x" });
+  process.env.ZRZUR_DEV = "1";
+  try {
+    server = await serve(host, files.at);
+  } finally {
+    delete process.env.ZRZUR_DEV;
+  }
+  for (const path of ["/game.3f9a1c7b.js", "/ball.png"]) assert.equal(await kept(path), "no-cache", path);
+  files.remove();
+});
+
 test("the library comes with the bot's id", async () => {
   server = await serve(host, page.at);
   const answer = await fetch(`${server.address}/zrzur.js`);
