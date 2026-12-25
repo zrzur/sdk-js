@@ -120,6 +120,35 @@ are left out, except `.well-known`.
 `joinRoom` also sets `lang` and `dir` of the page, so Arabic is written from the right.
 About 125 messages a second go out; for a pen or a mouse, collect a few points in one.
 
+### Large games: load once
+
+Give files that are large and rarely change a name with a hash, as build tools do:
+`game.3f9a1c7b.wasm`, `level-0b5de4710c22.glb`. The Zrzur app for the desktop then keeps
+them on the person's computer, and the next start takes them from there instead of your
+server. It is quicker for them and less traffic for you. A new version gets a new name,
+and that is how everybody gets it at once.
+
+`serveActivity` says for each file how long it may be kept:
+
+| File | Kept |
+|---|---|
+| With a hash in its name | For good (`public, max-age=31536000, immutable`); the desktop app keeps it for up to 30 days |
+| Pictures, sounds, videos, fonts and `.glb` without one | Five minutes, then asked for again |
+| Pages, and programs, WebAssembly and data without a hash | Asked for at every start, sent only when changed |
+
+A hash is at least eight of `0-9a-f`, digits and letters mixed, right before the ending
+and after a `.`, `-` or `_`. Vite writes other letters by itself; set
+`build.rollupOptions.output.hashCharacters` to `"hex"`. In webpack, `[contenthash]` is right
+already. Pages (`.html`) are never kept, whatever they are called, because they name the
+other files.
+
+With a server of your own, send the same `Cache-Control`, without a `Set-Cookie`. The
+desktop app keeps files of up to 128 MB, and 1 GB of one activity. Never mark
+something as `public` that is meant for one person. Files that a worker loads by itself, and
+parts of a file (`Range`), come from your server every time: load large files in the page and
+hand them to the worker. Everything is deleted when a new version of the activity is
+approved, or its address changes.
+
 ### The test room
 
 The controls above a box play the app: another language, a small picture, somebody who

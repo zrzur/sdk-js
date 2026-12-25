@@ -110,8 +110,9 @@ it from your server, so people's addresses stay hidden from you and strangers st
   can be opened about 1000 times in an hour, one of 200 MB about 100 times: size counts.
 - **Load a little first.** Assume that everybody loads everything at each start. Show something within three seconds and the rest while they play. 20 MB before the first
   picture is much.
-- Give files that never change a name with a hash and `Cache-Control: public, max-age=31536000,
-  immutable`: Zrzur is learning to keep those between starts (**not yet proven**).
+- Give large files a name with a hash: Zrzur's desktop app keeps those between starts.
+  `serveActivity` does the rest, and
+  [Large games: load once](activities.md#large-games-load-once) says how it works.
 - Send `Content-Encoding: br` or `gzip` and the right type (`application/wasm`); both go through.
 - At most 64 requests run at once for one person, 1500 in a burst: put hundreds of small files
   into a few.

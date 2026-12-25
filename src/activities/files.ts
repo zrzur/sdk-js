@@ -38,7 +38,39 @@ const TYPES: Record<string, string> = {
   ".mp4": "video/mp4",
   ".webm": "video/webm",
   ".wasm": "application/wasm",
+  ".glb": "model/gltf-binary",
+  ".ktx2": "image/ktx2",
 };
+
+/** Another name for another content: never asked for again */
+const FOREVER = "public, max-age=31536000, immutable";
+/** Not asked for again within five minutes, then only if it changed */
+const SHORT = "public, max-age=300";
+/** Asked for every time, sent again only when it changed */
+const ASK = "no-cache";
+
+/**
+ * A name with a hash, as build tools write it: `game.3f9a1c7b.js`,
+ * `level-0b5de4710c22.glb`. Only small hexadecimal letters and digits, at least
+ * eight, and well mixed: a date (`map-20261225.png`), a word with a year
+ * (`menu-cafe2026.png`) or a name in capitals is not one.
+ */
+export function hasHash(path: string): boolean {
+  const hash = /[^/][.\-_]([0-9a-f]{8,64})\.[A-Za-z0-9]+$/.exec(path)?.[1];
+  return (hash?.match(/[0-9](?=[a-f])|[a-f](?=[0-9])/g)?.length ?? 0) >= 2;
+}
+
+/**
+ * What a browser, and the Zrzur app, may keep of a file. A page is always asked
+ * for: it names the other files, so an old one would hold on to all of them.
+ * Programs without a hash are asked for too, or a new one could meet an old one.
+ */
+function keeping(path: string, type: string): string {
+  if (type.startsWith("text/html") || path.startsWith("/.well-known/"))
+    return ASK;
+  if (hasHash(path)) return FOREVER;
+  return /^(image|audio|video|font|model)\//.test(type) ? SHORT : ASK;
+}
 
 /** Name in the address -> place on the disk */
 function filesIn(folder: string) {
@@ -116,24 +148,28 @@ export class PageFiles {
     if (request.method !== "GET" && request.method !== "HEAD")
       return plain(405, "Only GET");
 
-    const headers = (type: string, tag: string, size: number) => ({
+    const type = library
+      ? TYPES[".js"]
+      : (TYPES[extname(file!).toLowerCase()] ?? "application/octet-stream");
+    // while developing, every save is seen at once
+    const keep = library || this.#again ? ASK : keeping(path, type);
+    const headers = (tag: string, size: number) => ({
       "content-type": type,
       "content-length": size,
       etag: tag,
-      // asked again every time, and sent again only when it changed
-      "cache-control": "no-cache",
+      "cache-control": keep,
       "x-content-type-options": "nosniff",
     });
     const known = (tag: string) => {
       if (request.headers["if-none-match"] !== tag) return false;
-      response.writeHead(304, { etag: tag, "cache-control": "no-cache" }).end();
+      response.writeHead(304, { etag: tag, "cache-control": keep }).end();
       return true;
     };
 
     if (library) {
       if (known(this.#libraryTag)) return;
       const { length } = this.#library;
-      response.writeHead(200, headers(TYPES[".js"], this.#libraryTag, length));
+      response.writeHead(200, headers(this.#libraryTag, length));
       return void response.end(
         request.method === "HEAD" ? undefined : this.#library,
       );
@@ -145,9 +181,7 @@ export class PageFiles {
       const { size, mtimeMs } = await handle.stat();
       const tag = `"${size.toString(36)}-${Math.round(mtimeMs).toString(36)}"`;
       if (known(tag)) return void (await handle.close());
-      const type =
-        TYPES[extname(file!).toLowerCase()] ?? "application/octet-stream";
-      response.writeHead(200, headers(type, tag, size));
+      response.writeHead(200, headers(tag, size));
       if (request.method === "HEAD" || size === 0) {
         response.end();
         return void (await handle.close());

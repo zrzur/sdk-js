@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "36a3b828fe0489c6d5247734801c05378bb06bdb9a8c24b6b63e8c206da38f35",
-      "bytes": 50039,
+      "sha256": "3daf7e2b86dc031a13aab919d10f492138f1a5db25e8081377458d9450541955",
+      "bytes": 50262,
       "category": "public-documentation"
     },
     {
@@ -190,14 +190,14 @@
     },
     {
       "path": "docs/guide/activities-professional.md",
-      "sha256": "940e99e0e056492d43c281d790dd0b0f95102a87004dcbfb11efea9454fa89c9",
-      "bytes": 10049,
+      "sha256": "9a311934924fdbdc52f5675ffcfc30f03e58a4295365d1efedb6a0a505ddd64d",
+      "bytes": 10077,
       "category": "public-documentation"
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "ce378d0bb852162864b193dd1613058711f7427a80129d1ec7b0265c4b36a6fb",
-      "bytes": 26772,
+      "sha256": "026bda4db26018d5255221c4bb29cd0fda21e9aeae975d84b5f82303d21eec51",
+      "bytes": 28436,
       "category": "public-documentation"
     },
     {
@@ -472,8 +472,8 @@
     },
     {
       "path": "src/activities/files.ts",
-      "sha256": "235119b44e8226dd1931fb21da4139aecfb27dfde03a509a4413fbea39ffee6e",
-      "bytes": 6055,
+      "sha256": "72a0973b927f0f4ec89baa459a40c0e43c55be41a243cd47793916034bf104f9",
+      "bytes": 7456,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1246,8 +1246,8 @@
     },
     {
       "path": "test/unit/activities-server.test.mjs",
-      "sha256": "dc90a0709017db0710769eb189042e9ae995dbf884028beecd53ec50a8165907",
-      "bytes": 10160,
+      "sha256": "81241909c729ce5983b4602f1c6236e51033815087c3fba99644387f929c24e8",
+      "bytes": 12926,
       "category": "synthetic-test-source-or-fixture"
     },
     {
