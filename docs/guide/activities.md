@@ -220,6 +220,7 @@ activity.
 | Method | What it does |
 |---|---|
 | `askPermissions("voice.read")` | Zrzur asks the person. Resolves with what they allow now; a no is no error |
+| `signIn("identify")` | Zrzur's own sign-in box. Resolves with a code for your server; 4000 when they said no ([below](#signing-in)) |
 | `openLink(url)` | Opens a page outside, after a question. `false` when they said no |
 | `invite()` | Zrzur's own box to invite others. You don't hear who was invited |
 | `newLaunchToken()` | A new token for your server |
@@ -227,6 +228,48 @@ activity.
 | `command(cmd, args, evt)` | Any command by name |
 
 One question at a time: while a box is open, another one is refused with 4000.
+
+### Signing in
+
+Most activities need no sign-in: the launch token already says who somebody is,
+the same person every time. Ask for their account only if you need the real one,
+for example to join it with your website, and only when somebody presses a button.
+
+```js
+// in the page
+button.onclick = async () => {
+  try {
+    const { code, codeVerifier } = await app.signIn("identify");
+    live.send(JSON.stringify({ signIn: { code, codeVerifier } }));
+  } catch (error) {
+    if (error.code !== 4000) throw error; // 4000: they said no, the game goes on
+  }
+};
+```
+
+```js
+// on your server: a connection whose launch token was checked
+const answer = await fetch("https://api.zrzur.com/oauth2/token", {
+  method: "POST",
+  body: new URLSearchParams({ client_id: BOT_ID, grant_type: "authorization_code", code, code_verifier: codeVerifier }),
+});
+const { access_token } = await answer.json();
+const me = await fetch("https://api.zrzur.com/oauth2/@me", { headers: { authorization: `Bearer ${access_token}` } });
+```
+
+| Scope | What it gives | What the person reads |
+|---|---|---|
+| `identify` | Account number, username, name, picture | "Your name, username and picture, and the number of your account" |
+| `servers.read` | Their servers (`/oauth2/@me/servers`) | "The list of your servers, and which of them you own or manage" |
+
+- Zrzur asks once. Whoever said yes before gets a code at once, without a box.
+- A code is good for a minute and works once. If your application has a client
+  secret, send `client_secret` too. There is **no refresh token**.
+- The access token lasts at most 12 hours, and ends when the person leaves the
+  session or takes your activity's rights back (Settings, Connected apps). After
+  that `/oauth2/@me` answers 401: ask for a new code.
+- Pictures from Zrzur's file server are blocked in the page. Let your server
+  fetch them.
 
 ### Permissions
 
@@ -283,6 +326,11 @@ that library can run with it unchanged. Its handshake, participants, layout,
 sign-in, speaking events and links were tried in the test room with version
 2.5.0. Check yourself whether the terms of that library allow your use. With
 `@zrzur/sdk/activities` you don't need it, nor the sign-in.
+
+`authorize` and `authenticate` of that library work: they bring up Zrzur's box.
+`guilds` is our `servers.read`. `rpc.voice.read` and `rpc.activities.write` are no
+part of the sign-in: register them as permissions, and the start card asks for them.
+Any other scope is refused with 4002.
 
 | Part | What to change |
 |---|---|
@@ -341,6 +389,12 @@ not a name or an id. Until then it is a stranger. So:
   does much of this; set its limits.
 - Put a limit on open connections, also at your proxy.
 
+**An activity signs people in only with Zrzur**: by the launch token, or by
+`signIn()` and Zrzur's box. No password or e-mail form of your own, no sign-in page
+of another service, not in the page and not behind a link. Nobody inside Zrzur
+should ever have to ask themselves whether a password field is real. Reviewers send
+such activities back, and a published one is stopped.
+
 And after it:
 
 - Who somebody is comes from `verifyLaunchToken`, not from an id in a message. The
@@ -350,7 +404,7 @@ And after it:
 - A person's `id` is made for your activity: the same every time, another one in
   every other activity. It is not their Zrzur id. Keep it, and delete it with
   the person's data when they ask.
-- Don't write launch tokens to a log.
+- Don't write launch tokens, codes or access tokens to a log.
 - The bot token stays on your server. The page never needs it.
 - The library listens only to the window around the page, at the page's own
   address. If you write your own, check `event.source` and `event.origin`.
@@ -363,7 +417,7 @@ commands start it on your computer.
 
 ## Zrzur specifics
 
-- The launch token is Zrzur's own. An activity needs OAuth2 only if you want an access token.
+- The launch token is Zrzur's own. An activity needs OAuth2 only if you want to know the account.
 - `launchActivity()` always shows Zrzur's card first. A bot can't put somebody into a page.
 - `voice.read` shows only people who allowed it themselves.
 - A bot does not get `RoomActivityUpdate` about its own activity: that packet has user ids, and activities don't get those.

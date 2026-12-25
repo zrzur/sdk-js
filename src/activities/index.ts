@@ -59,6 +59,20 @@ export interface ActivityEvents {
   event: { evt: string; data: unknown };
 }
 
+/**
+ * What signing in tells: `identify` who the person is on Zrzur, `servers.read`
+ * the list of their servers
+ */
+export type ActivityScope = "identify" | "servers.read";
+
+/** For your own server: only it can turn the code into who somebody is */
+export interface SignInCode {
+  /** Good for a minute, once */
+  code: string;
+  /** `code_verifier` of the exchange (PKCE) */
+  codeVerifier: string;
+}
+
 /** Numbers in `ActivityError.code` that Zrzur answers (as on Discord) */
 export const ActivityErrorCode = {
   /** Something in the command is wrong, or another question is still open */
@@ -298,6 +312,40 @@ export class RoomApp {
         "ZRZUR_LAUNCH_TOKEN",
       );
     return (this.#launchToken = token);
+  }
+
+  /**
+   * Sign the person in with their Zrzur account: Zrzur asks in its own box,
+   * once. Call it from a button. You get a code for your own server, which
+   * exchanges it at `/oauth2/token`. Throws with code 4000 when the person said
+   * no: the activity goes on without.
+   */
+  async signIn(...scopes: ActivityScope[]): Promise<SignInCode> {
+    const base64url = (bytes: Uint8Array) =>
+      btoa(String.fromCharCode(...bytes))
+        .replaceAll("+", "-")
+        .replaceAll("/", "_")
+        .replaceAll("=", "");
+    const codeVerifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(codeVerifier),
+    );
+    const data = await this.command("AUTHORIZE", {
+      client_id: this.appId,
+      response_type: "code",
+      scope: scopes.length ? scopes : ["identify"],
+      code_challenge: base64url(new Uint8Array(digest)),
+      code_challenge_method: "S256",
+    });
+    const code = isFields(data) ? textOf(data.code) : null;
+    if (!code)
+      throw new ActivityError(
+        ActivityErrorCode.InvalidPayload,
+        "Zrzur sent no code",
+        "AUTHORIZE",
+      );
+    return { code, codeVerifier };
   }
 
   /** Open a web page outside. Zrzur asks the person; `false` when they said no. */

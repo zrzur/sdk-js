@@ -194,6 +194,24 @@ test("a no is no error; a new launch token; invite; leave", async () => {
   assert.equal(page.heard.size, 0);
 });
 
+test("signing in: a code and the word that proves it, or a no", async () => {
+  const { createHash } = await import("node:crypto");
+  let answer = { code: "zac_1" };
+  const page = open({ answers: { AUTHORIZE: () => answer } });
+  const app = await new RoomApp("BOT").ready();
+  const { code, codeVerifier } = await app.signIn();
+  const { args } = page.commands().at(-1);
+  assert.equal(code, "zac_1");
+  assert.match(codeVerifier, /^[\w-]{43}$/);
+  assert.deepEqual(args, { client_id: "BOT", response_type: "code", scope: ["identify"], code_challenge: createHash("sha256").update(codeVerifier).digest("base64url"), code_challenge_method: "S256" });
+  assert.notEqual((await app.signIn("identify", "servers.read")).codeVerifier, codeVerifier);
+  assert.deepEqual(page.commands().at(-1).args.scope, ["identify", "servers.read"]);
+  answer = Object.assign(new Error("The person did not sign in"), { code: 4000 });
+  await assert.rejects(app.signIn("identify"), (e) => e instanceof ActivityError && e.code === 4000);
+  answer = {};
+  await assert.rejects(app.signIn("identify"), ActivityError);
+});
+
 test("a picture comes from the activity's own address only", async () => {
   open({ zrzur: { participants: [{ ...LINA, avatar_url: "https://evil.test/spy.png" }, { ...OMAR, avatar_url: "javascript:alert(1)" }] } });
   const app = new RoomApp("BOT");
