@@ -190,3 +190,34 @@ const table = process.env.ZRZUR_PROTOCOL ?? fileURLToPath(desktop);
 test("the app is tested against the same table", { skip: !existsSync(table) && "no desktop repository (ZRZUR_PROTOCOL)" }, () => {
   assert.deepEqual(protocol, JSON.parse(readFileSync(table, "utf8")));
 });
+
+test("in a private chat the libraries of a page read what is said, and miss no server", async (t) => {
+  const usual = globalThis.location;
+  t.after(() => (globalThis.location = usual));
+  globalThis.location = new URL(`${usual.origin}/?frame_id=f&instance_id=S&platform=desktop&channel_id=42&lang=ar`);
+  const begin = async () => {
+    fresh();
+    const chat = new Bridge({
+      app: "APP", me: { id: "1", name: "Lina" }, people: [{ id: "1", name: "Lina" }], language: "ar", layout: "focused", channelId: "42", registered: protocol.permissions, allowed: protocol.permissions,
+      place: { server: null, room: { id: "42", name: "", topic: null, type: 1 } }, send: (m) => say(m), launchToken: async () => "T",
+    });
+    host.postMessage = (message, to) => (host.posted.push({ message, to }), void chat.hear(JSON.stringify(message)));
+  };
+  await begin();
+  const { RoomApp } = await import("../../lib/activities/index.js");
+  const room = await new RoomApp("APP").ready();
+  assert.deepEqual([room.channelId, room.serverId], ["42", null]);
+  assert.deepEqual(await room.place(), { server: null, room: { id: "42", name: "", topic: null }, nickname: null });
+  const libraries = [await import("../../lib/activities/embedded.js")];
+  if (!skip) libraries.push(await import(pathToFileURL(join(library, "index.mjs"))));
+  for (const { DiscordSDK } of libraries) {
+    await begin();
+    const sdk = new DiscordSDK("APP", { disableConsoleLogOverride: true });
+    await sdk.ready();
+    assert.deepEqual([sdk.channelId, sdk.guildId], ["42", null]);
+    const chat = await sdk.commands.getChannel({ channel_id: "42" });
+    assert.deepEqual([chat.type, chat.guild_id, chat.voice_states], [1, null, []]);
+    assert.equal((await sdk.commands.getChannels({})).channels[0].id, "42");
+    await assert.rejects(sdk.commands.getGuild({ guild_id: "SERVER" }), (e) => e.code === 4003);
+  }
+});

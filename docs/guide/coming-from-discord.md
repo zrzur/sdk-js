@@ -95,7 +95,7 @@ with the code named; the game goes on.
 | `getChannel` | Partly | Only the activity's own room (else 4005), with `place.read`. `voice_states` only with `voice.read`; `messages` is always empty |
 | `getChannels` | Partly | Only the activity's own room |
 | `getChannelPermissions` | Yes | In the same bits. With `place.read` |
-| `getGuild` | Partly | Only this server (else 4003), with `place.read`; no icon |
+| `getGuild` | Partly | Only this server (else 4003), with `place.read`; no icon. In a private chat there is none: 4003 |
 | `getCurrentUserGuildMember`, `getGuildMember` | Partly | Name in this server; no roles. Others only while they are in the activity |
 | `getCurrentUser`, `getUser` | Partly | The number and name; after `authenticate` with `identify`, `getCurrentUser` gives the account. Others only while they are in the activity, else `null` |
 | `getContext` | Partly | The room; `launch` is empty |
@@ -159,7 +159,7 @@ for (or `ZRZUR_ASK_PERMISSIONS`, `app.askPermissions()`).
 
 | Parameter | Zrzur |
 |---|---|
-| `frame_id`, `instance_id`, `platform`, `channel_id`, `guild_id` | Yes. `platform` is `desktop` |
+| `frame_id`, `instance_id`, `platform`, `channel_id`, `guild_id` | Yes. `platform` is `desktop`. In a private chat `guild_id` is missing, and `channel_id` is a number made for your activity |
 | `lang` | Zrzur's own: the person's language |
 | `custom_id`, `referrer_id` | For somebody who comes by a shared link, at that start only. Anybody can make up a `custom_id`: check it. `referrer_id` is the number of who shared it, and missing when the link is older than 7 days or was changed: never count on it |
 | `location_id`, `mobile_app_version` | `null` |

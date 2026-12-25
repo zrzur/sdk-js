@@ -13,6 +13,7 @@ import { startHost } from "./index.mjs";
 const HELP = `zrzur-activity dev [server.mjs]    your activity in the test room
 
   --people en,ar    who is there, by language: en ar de fr es ru zh-Hans, up to 4
+  --place voice     where it seems to run: voice, chat or private (no server)
   --port 4170       where the test room is
   --no-open         do not open the browser`;
 
@@ -20,7 +21,7 @@ let input;
 try {
   input = parseArgs({
     allowPositionals: true,
-    options: { people: { type: "string", default: "en,ar" }, port: { type: "string", default: "4170" }, "no-open": { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } },
+    options: { people: { type: "string", default: "en,ar" }, place: { type: "string", default: "voice" }, port: { type: "string", default: "4170" }, "no-open": { type: "boolean", default: false }, help: { type: "boolean", short: "h", default: false } },
   });
 } catch (error) {
   console.error(`${error.message}\n\n${HELP}`);
@@ -34,6 +35,10 @@ if (values.help || command !== "dev") {
 }
 if (!/^[a-z-]+(,[a-z-]+){0,3}$/i.test(values.people)) {
   console.error(`--people is a list of up to 4 languages, such as en,ar`);
+  process.exit(1);
+}
+if (!["voice", "chat", "private"].includes(values.place)) {
+  console.error("--place is voice, chat or private");
   process.exit(1);
 }
 const main = resolve(file);
@@ -58,7 +63,7 @@ const answers = (port) =>
 
 const appId = "TEST";
 const port = await freePort();
-const at = { appId, target: `http://127.0.0.1:${port}`, registered: ["voice.read", "place.read", "presence.write", "friends.read"], log: () => {} };
+const at = { appId, target: `http://127.0.0.1:${port}`, registered: ["voice.read", "place.read", "presence.write", "friends.read"], place: values.place, log: () => {} };
 const host = await startHost({ ...at, port: Number(values.port) }).catch((error) => {
   if (error.code !== "EADDRINUSE") throw error;
   return startHost({ ...at, port: 0 }); // another test room is open

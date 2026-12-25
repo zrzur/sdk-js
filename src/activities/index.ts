@@ -106,7 +106,8 @@ export interface ActivityFriend {
 
 /** The room the activity is in, for who allowed `place.read` */
 export interface ActivityPlace {
-  readonly server: { readonly id: string; readonly name: string };
+  /** `null` in a private chat or group */
+  readonly server: { readonly id: string; readonly name: string } | null;
   readonly room: {
     readonly id: string;
     readonly name: string;
@@ -216,9 +217,9 @@ export class RoomApp {
   readonly inside: boolean;
   /** The session: people with the same one are together */
   readonly instanceId: string | null;
-  /** The voice room's id */
+  /** Where it runs: a voice room or text channel. In a private chat or group a number made for your activity */
   readonly channelId: string | null;
-  /** The server's id */
+  /** The server's id; `null` in a private chat or group */
   readonly serverId: string | null;
   /** From a shared link: what your page gave `share()`. Anybody can write one: check it */
   readonly customId: string | null;
@@ -412,14 +413,21 @@ export class RoomApp {
     const [room, server, member] = (
       await Promise.all([
         this.command("GET_CHANNEL", { channel_id: this.channelId }),
-        this.command("GET_GUILD", { guild_id: this.serverId }),
-        this.command("GET_CURRENT_USER_GUILD_MEMBER", {
-          guild_id: this.serverId,
-        }),
+        // there is none in a private chat
+        this.serverId
+          ? this.command("GET_GUILD", { guild_id: this.serverId })
+          : null,
+        this.serverId
+          ? this.command("GET_CURRENT_USER_GUILD_MEMBER", {
+              guild_id: this.serverId,
+            })
+          : null,
       ])
     ).map((data) => (isFields(data) ? data : {}));
     return {
-      server: { id: textOf(server.id) ?? "", name: textOf(server.name) ?? "" },
+      server: this.serverId
+        ? { id: textOf(server.id) ?? "", name: textOf(server.name) ?? "" }
+        : null,
       room: {
         id: textOf(room.id) ?? "",
         name: textOf(room.name) ?? "",

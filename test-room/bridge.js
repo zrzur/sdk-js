@@ -120,12 +120,14 @@ export class Bridge {
    * `send(message)`, `launchToken()`, `askLink(url)`, `askPermissions(list)`, `invite()`,
    * `askSignIn(scopes)`, `code(scopes, challenge)`, `checkToken(token)`, `close(reason)`, and
    * `closeBox()`: the page that asked is gone, so its open box goes too, as a no.
-   * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic}, nick, color, rights }),
+   * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic, type}, nick, color, rights };
+   * a private chat has `server: null`, and `type` is Discord's: 0 text, 1 private chat, 2 voice),
    * `friends()` (ids of those who are friends and allowed it too), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, referrer_id })`,
    * `openProfile(id)` and `show(playing)`.
    */
   constructor(options) {
     const place = { server: { id: "SERVER", name: "Server" }, room: { id: options.channelId, name: "Room", topic: null }, nick: null, color: null, rights: "0", ...options.place };
+    place.room = { type: 2, ...place.room };
     this.#o = { now: Date.now, friends: () => [], awayFriends: [], address: "https://page.invalid", ...options, place, allowed: new Set(options.allowed) };
     this.#since = this.#o.now();
   }
@@ -156,7 +158,7 @@ export class Bridge {
   setVoice(person, voice) {
     this.#voice.set(person, voice);
     const who = this.#o.people.find((p) => p.id === person);
-    if (who && this.#o.allowed.has("voice.read")) this.#event("VOICE_STATE_UPDATE", voiceOf(who, voice));
+    if (who && this.#inCall && this.#o.allowed.has("voice.read")) this.#event("VOICE_STATE_UPDATE", voiceOf(who, voice));
   }
   /** The person takes something back in the settings, or allows it there */
   setAllowed(allowed) {
@@ -171,7 +173,11 @@ export class Bridge {
   }
   /** `person` allowed it themselves: whoever calls this has checked that */
   setSpeaking(person, speaking) {
-    if (this.#o.allowed.has("voice.read")) this.#event(speaking ? "SPEAKING_START" : "SPEAKING_STOP", { channel_id: this.#o.channelId, user_id: person });
+    if (this.#inCall && this.#o.allowed.has("voice.read")) this.#event(speaking ? "SPEAKING_START" : "SPEAKING_STOP", { channel_id: this.#o.channelId, user_id: person });
+  }
+  /** Nobody is heard in a chat */
+  get #inCall() {
+    return this.#o.place.room.type === 2;
   }
   /** Tell the page that it is over, before it is taken away */
   end(code, message) {
@@ -352,14 +358,15 @@ export class Bridge {
       }
       case "GET_CHANNEL":
         if (args.channel_id !== room.id) throw new Refused(4005, "Invalid channel");
-        return { id: room.id, guild_id: server.id, name: room.name, type: 2, topic: room.topic, voice_states: o.allowed.has("voice.read") ? this.#voices() : [], messages: [] };
+        return { id: room.id, guild_id: server?.id ?? null, name: room.name, type: room.type, topic: room.topic, voice_states: o.allowed.has("voice.read") ? this.#voices() : [], messages: [] };
       case "GET_CHANNELS":
         this.#sameServer(args);
-        return { channels: [{ id: room.id, name: room.name, type: 2 }] };
+        return { channels: [{ id: room.id, name: room.name, type: room.type }] };
       case "GET_CHANNEL_PERMISSIONS":
         return { permissions: o.place.rights };
       case "GET_GUILD":
         this.#sameServer(args);
+        if (!server) throw new Refused(4003, "Invalid guild");
         return { id: server.id, name: server.name, icon_url: null, vanity_url_code: null };
       case "GET_CURRENT_USER_GUILD_MEMBER":
         this.#sameServer(args);
@@ -368,10 +375,10 @@ export class Bridge {
         this.#sameServer(args);
         if (args.user_id === o.me.id || (this.#who && args.user_id === this.#who.id)) return this.#member();
         const person = one(args.user_id);
-        return person ? memberOf(person.id, server.id, person.name) : null;
+        return person ? memberOf(person.id, server?.id ?? null, person.name) : null;
       }
       case "GET_CONTEXT":
-        return { surface: { type: 2, channel_id: room.id, guild_id: server.id }, launch: {}, platform: "desktop" };
+        return { surface: { type: room.type, channel_id: room.id, guild_id: server?.id ?? null }, launch: {}, platform: "desktop" };
       case "GET_CURRENT_USER":
         return this.#who ?? userOf(o.me);
       case "GET_USER": {
@@ -440,12 +447,13 @@ export class Bridge {
   }
   /** No other server is told of, not even that it exists */
   #sameServer({ guild_id }) {
-    if (typeof guild_id === "string" && guild_id !== this.#o.place.server.id) throw new Refused(4003, "Invalid guild");
+    if (typeof guild_id === "string" && guild_id !== this.#o.place.server?.id) throw new Refused(4003, "Invalid guild");
   }
   #member() {
-    return memberOf((this.#who ?? this.#o.me).id, this.#o.place.server.id, this.#o.place.nick);
+    return memberOf((this.#who ?? this.#o.me).id, this.#o.place.server?.id ?? null, this.#o.place.nick);
   }
   #voices() {
+    if (!this.#inCall) return [];
     return this.#o.people.filter((p) => this.#voice.has(p.id)).map((p) => voiceOf(p, this.#voice.get(p.id)));
   }
 

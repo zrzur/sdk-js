@@ -73,8 +73,10 @@ addEventListener("message", (e) => {
 /**
  * `target`: address of your server, such as `http://127.0.0.1:4180`.
  * `registered`: the permissions your activity may ask for.
+ * `place`: where it seems to run: `voice`, `chat` (a text channel) or `private` (no server).
  */
-export async function startHost({ appId, target, port = 4170, registered = ["voice.read"], log = console.log }) {
+export async function startHost({ appId, target, port = 4170, registered = ["voice.read"], place = "voice", log = console.log }) {
+  if (!["voice", "chat", "private"].includes(place)) throw new TypeError("place is voice, chat or private");
   const to = new URL(target);
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const { x } = publicKey.export({ format: "jwk" });
@@ -106,7 +108,7 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
     session: () => {
       const id = secret();
       sessions.set(id, new Set());
-      return { session: id, appId, registered };
+      return { session: id, appId, registered, place };
     },
     join: ({ session, person, custom, referrer }) => {
       if (!sessions.has(session) || !Number.isInteger(person) || !NAMES[person]) return null;
@@ -191,7 +193,7 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
     if (!seat) return plain(response, 403, "No seat in this session");
     if (url.pathname === "/.zrzur/frame") {
       const nonce = secret();
-      const query = new URLSearchParams({ frame_id: secret(), instance_id: seat.session, platform: "desktop", channel_id: "ROOM", guild_id: "SERVER", ...seat.from });
+      const query = new URLSearchParams({ frame_id: secret(), instance_id: seat.session, platform: "desktop", channel_id: "ROOM", ...(place === "private" ? {} : { guild_id: "SERVER" }), ...seat.from });
       response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "permissions-policy": POLICY, "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${here.room}; webrtc 'block'; ${SANDBOX}` });
       return response.end(wrapper(here.room, query, nonce));
     }

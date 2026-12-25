@@ -1,7 +1,7 @@
 # Activities
 
-An activity is a web page that people open together in a voice room: a game, a
-drawing board, a quiz. You write the page and its rules, your own server runs
+An activity is a web page that people open together in a voice room or a chat: a game,
+a drawing board, a quiz. You write the page and its rules, your own server runs
 them, and Zrzur brings the people: their names, their language, and who is
 together.
 
@@ -303,6 +303,24 @@ A token is valid for two minutes and works once. For a new connection, the page
 asks for a new one with `await app.newLaunchToken()`, at most one every five
 seconds.
 
+### A test version beside the published one
+
+You can try a new version while the published one goes on. Set `test_target` to its
+address, prove the host, and start the test in the app. Only you and your testers see it.
+
+`test` is then `true` in what `verifyLaunchToken` returns and in the bot's
+`RoomAppSession`, else `false`.
+
+**Keep the state of a game by `sessionId`, never by `roomId` alone.** A test and a public
+session in the same place have the same `roomId`, and always another `sessionId`. By the room
+alone your testers would land in the game of everybody.
+
+In the browser both versions have the same origin, so they share `localStorage` and
+IndexedDB. Put a version into your keys when their format changes, or a test breaks what
+the published version kept.
+
+### What the check does
+
 `verifyLaunchToken` checks the signature with Zrzur's public key, the host, the
 bot, the times, every field, and that nobody used the token before. It remembers
 used tokens in the process. If you run several processes, share that:
@@ -402,7 +420,7 @@ Give `verifyLaunchToken` the `apiUrl` that it prints.
 | `layout` | `focused` (all the room), `small` (a small picture), `grid` (one tile of several) |
 | `permissions`, `has(name)` | What the person allows |
 | `instanceId` | The session. The same as `sessionId` in the token |
-| `channelId`, `serverId`, `platform` | Where it runs |
+| `channelId`, `serverId`, `platform` | Where it runs. In a private chat or group `serverId` is `null` ([below](#voice-rooms-and-chats)) |
 | `inside` | `false` when the page is open in a normal browser tab. There before `ready()` |
 
 `avatar` is `null` when there is none, or an address that works inside the
@@ -434,7 +452,7 @@ activity.
 | `choosePicture()` | The person chooses a picture from their computer. A `data:` address with it, or `null` |
 | `sharePicture("/shots/7.png")` | Offers to send a picture of the game to a chat. `false` when they didn't |
 | `openProfile(id)` | Shows the Zrzur profile of somebody in the activity |
-| `place()` | Names of the server and the room, the person's nickname. Needs `place.read` |
+| `place()` | Names of the server and the room, the person's nickname. Needs `place.read`. `server` is `null` in a private chat or group |
 | `friends()` | Friends who play it too, `here` or not, and only those who allowed `friends.read` as well. An empty list is a normal answer. Ask once at the start. Needs `friends.read` |
 | `followVoice(listener)` | Who is muted or deafened, now and later. Needs `voice.read` |
 | `setPlaying({ details, state, party })` | What the person's profile shows; `null` ends it. Needs `presence.write` |
@@ -502,6 +520,24 @@ You can ask only for what you registered, with your reason. Ask when it is
 needed, on a button. Your page has to work without: people say no, and they can
 take it back while your page is open.
 
+### Voice rooms and chats
+
+`places` in the registration says where people may start it:
+
+| `places` | Where | What is different |
+|---|---|---|
+| `voice` | A voice room, during the call | |
+| `chat` | A text channel | Nobody is heard: `followVoice()` tells nothing |
+| `private` | A private chat or a group | The same, and there is no server |
+
+In a private chat your activity does not learn which chat it is in. `serverId` is `null`,
+the room has no name, and `channelId`, `roomId` in the launch token and `channelId` of the
+bot's session are a number made for your activity and this chat: the same every time, and no
+use anywhere else. Your bot cannot open an activity there; people do it from the shelf.
+
+Nobody gets a message because somebody plays. The chat shows who is in it, with "Join".
+Try it with `npx zrzur-activity dev --place private`, or `--place chat`.
+
 ### Errors
 
 `ready()` and all methods throw an `ActivityError` with a `code`.
@@ -529,7 +565,8 @@ client.on(Events.RoomAppSessionEnd, (session) => tables.delete(session.id));
 ```
 
 A `RoomAppSession` has `id`, `channelId`, `channel`, `guildId`, `guild`,
-`startedAt`, `people` (a `Collection` of `{ id, name }`) and `fetch()`.
+`startedAt`, `test`, `people` (a `Collection` of `{ id, name }`) and `fetch()`. `guildId` is
+`null` in a private chat or group.
 `client.fetchRoomAppSession(id)` asks for one by its id and throws `NotFound` once
 it is over.
 
@@ -612,4 +649,4 @@ written by hand: a bot, its own WebSocket server, signing in, seven languages.
 - `launchActivity()` always shows Zrzur's card first. A bot can't put somebody into a page.
 - `voice.read` shows only people who allowed it themselves.
 - A bot does not get `RoomActivityUpdate` about its own activity: that packet has user ids, and activities don't get those.
-- Activities run in voice rooms of servers. Text channels and direct messages are planned.
+- Activities run in voice rooms, text channels, private chats and groups, where the host has switched them on. In a private chat the page learns no server and no id of the chat.

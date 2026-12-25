@@ -17,7 +17,12 @@ const api = async (name, data = {}) => {
   const response = await fetch(`/api/${name}`, { method: "POST", body: JSON.stringify(data) });
   return response.ok ? response.json() : null;
 };
-const { session, appId, registered } = await api("session");
+const { session, appId, registered, place } = await api("session");
+/** A private chat has no server and no name; the page never learns which one it is */
+const placeOf = (nick) =>
+  place === "private"
+    ? { server: null, room: { id: "ROOM", name: "", topic: null, type: 1 }, nick: null }
+    : { ...PLACE, room: { ...PLACE.room, type: place === "chat" ? 0 : 2 }, nick };
 /** What everybody allowed on Zrzur's start card, such as `allow=voice.read` */
 const atStart = (query.get("allow") ?? "").split(",").filter((p) => registered.includes(p));
 const people = new Map();
@@ -111,7 +116,7 @@ async function join(person, language) {
       checkToken: (token) => api("check", { session, person, token }),
       // here all are friends, but only who allowed it too is named; one more plays it at another time
       friends: () => [...people.values()].filter((p) => p.id !== id && p.allowed.includes("friends.read")).map((p) => p.id), awayFriends: [{ id: "2001", name: "Noor" }],
-      place: { ...PLACE, nick: name }, address,
+      place: placeOf(name), address,
       choosePicture: async () => ((await ask("The activity wants a picture from your computer. The test room gives it a sample.", "Give the sample", "Cancel")) ? PICTURE : null),
       sharePicture: (url) => ask(`Share this picture in a chat? ${url.slice(0, 120)}`, "Send", "Cancel"),
       share: (words, { custom_id }) => ask(`Send an invite to a chat? ${words ?? ""}${custom_id ? ` (whoever comes by it gets custom_id ${custom_id})` : ""}`, "Send", "Cancel"),

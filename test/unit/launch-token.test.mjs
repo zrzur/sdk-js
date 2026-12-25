@@ -31,7 +31,7 @@ const refused = (t, reason, extra) =>
 test("a good token says who, which activity, session and room, once", async () => {
   const t = token({ jti: "once" });
   const launch = await verifyLaunchToken(t, options());
-  assert.deepEqual(launch, { userId: "7", name: "Lina", appId: "APP", sessionId: "S", roomId: "R", tokenId: "once", issuedAt: new Date(NOW * 1000), expiresAt: new Date((NOW + 120) * 1000) });
+  assert.deepEqual(launch, { userId: "7", name: "Lina", appId: "APP", sessionId: "S", roomId: "R", test: false, tokenId: "once", issuedAt: new Date(NOW * 1000), expiresAt: new Date((NOW + 120) * 1000) });
   await refused(t, "used");
   await refused(t, "used", { now: (NOW + 119) * 1000 });
 });
@@ -124,6 +124,15 @@ test("launchActivity answers a command or a button", async () => {
   assert.equal(results.filter((r) => r === "TypeError").length, 2, "not for an autocomplete");
   const calls = fetch.calls.filter((c) => c.path.endsWith("/callback"));
   assert.deepEqual(calls.map((c) => c.body), [{ type: "LaunchActivity" }, { type: "LaunchActivity" }]);
+});
+
+test("a session of the test version says so", async () => {
+  const of = async (claims) => (await verifyLaunchToken(token(claims), options())).test;
+  assert.deepEqual([await of({ test: true }), await of({}), await of({ test: "yes" })], [true, false, false]);
+  const { client } = await startBot();
+  const session = (extra) => new RoomAppSession(client, { _id: id(501), app_id: BOT, channel_id: "42", started_at: 5, revision: 1, people: [], ...extra });
+  assert.deepEqual([session({ test: true }).test, session({}).test], [true, false]);
+  assert.deepEqual([session({}).channelId, session({}).guildId], ["42", null], "a private chat is a number");
 });
 
 test("sessions: start, update, end", async () => {

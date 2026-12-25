@@ -54,8 +54,14 @@ export interface Launch {
   appId: string;
   /** The session: people with the same one play together */
   sessionId: string;
-  /** The voice room */
+  /**
+   * The voice room or text channel. In a private chat or group: a number made
+   * for your activity and this chat. The same for a test and the public
+   * version, so keep the state of a game by `sessionId`.
+   */
   roomId: string;
+  /** A session of your test version: only you and your testers are in it */
+  test: boolean;
   issuedAt: Date;
   expiresAt: Date;
   /** Different for every token */
@@ -234,7 +240,7 @@ export async function verifyLaunchToken(
   )
     return refuse("signature", "Not signed by this Zrzur");
 
-  const { iss, aud, sub, name, session, room, iat, exp, jti } = body;
+  const { iss, aud, sub, name, session, room, test, iat, exp, jti } = body;
   const text = (value: unknown): value is string =>
     typeof value === "string" && value !== "";
   if (
@@ -277,6 +283,7 @@ export async function verifyLaunchToken(
     appId: aud,
     sessionId: session,
     roomId: room,
+    test: test === true,
     issuedAt: new Date(from * 1000),
     expiresAt: new Date(until * 1000),
     tokenId: jti,

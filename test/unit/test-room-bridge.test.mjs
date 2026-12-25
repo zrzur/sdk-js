@@ -166,3 +166,21 @@ test("three seconds between two boxes, and after two no's it does not come again
   assert.equal(asked, 2);
   assert.deepEqual((await b.cmd("AUTHORIZE", { client_id: "APP" }))[0].data, { code: "C" }, "another kind of box may");
 });
+
+test("a private chat has no server, and nobody is heard in it", async () => {
+  const b = open({ channelId: "42", registered: ["place.read", "voice.read"], allowed: ["place.read", "voice.read"], place: { server: null, room: { id: "42", name: "", topic: null, type: 1 } } });
+  await b.hello();
+  const data = async (...a) => (await b.cmd(...a))[0].data;
+  assert.deepEqual((await data("GET_CONTEXT")).surface, { type: 1, channel_id: "42", guild_id: null });
+  b.bridge.setVoice("1", { muted: false, deafened: false });
+  const chat = await data("GET_CHANNEL", { channel_id: "42" });
+  assert.deepEqual([chat.guild_id, chat.type, chat.name, chat.voice_states], [null, 1, "", []]);
+  assert.deepEqual((await data("GET_CHANNELS")).channels, [{ id: "42", name: "", type: 1 }]);
+  assert.equal((await data("GET_GUILD")).code, 4003);
+  assert.equal((await data("GET_GUILD", { guild_id: "SERVER" })).code, 4003);
+  assert.equal((await data("GET_CURRENT_USER_GUILD_MEMBER")).guild_id, null);
+  await b.cmd("SUBSCRIBE", {}, "SPEAKING_START");
+  const count = b.sent.length;
+  b.bridge.setSpeaking("1", true);
+  assert.equal(b.sent.length, count);
+});

@@ -121,7 +121,7 @@ The 2.1.0 style, with `client.command("ping", (i) => i.reply("Pong!"))`, `client
 | Import | What | SolidJS |
 |---|---|---|
 | `@zrzur/sdk/bot` | Bots: the `Client`, builders, structures, REST, plus the 2.1.0 router and managers | no |
-| `@zrzur/sdk/activities` | Web pages in a voice room: `joinRoom`, `RoomApp`. One file, browser only ([guide](docs/guide/activities.md)) | no |
+| `@zrzur/sdk/activities` | Web pages in a voice room or a chat: `joinRoom`, `RoomApp`. One file, browser only ([guide](docs/guide/activities.md)) | no |
 | `@zrzur/sdk/activities/server` | The server of such a page, ready made: `serveActivity`. Node.js only | no |
 | `@zrzur/sdk/activities/test-room` | Tries an activity on your computer, for tests of your own. On the command line: `zrzur-activity dev` | no |
 | `@zrzur/sdk` | Core: `Api` (typed HTTP client), `Gateway` (WebSocket), `ApiError`, the `API` types, protocol events, permissions, `Intents` | no |
