@@ -121,12 +121,12 @@ export class Bridge {
    * `askSignIn(scopes)`, `code(scopes, challenge)`, `checkToken(token)`, `close(reason)`, and
    * `closeBox()`: the page that asked is gone, so its open box goes too, as a no.
    * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic}, nick, color, rights }),
-   * `friends` (ids), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words)`,
+   * `friends` (ids), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, referrer_id })`,
    * `openProfile(id)` and `show(playing)`.
    */
   constructor(options) {
     const place = { server: { id: "SERVER", name: "Server" }, room: { id: options.channelId, name: "Room", topic: null }, nick: null, color: null, rights: "0", ...options.place };
-    this.#o = { now: Date.now, friends: [], address: "https://page.invalid", ...options, place, allowed: new Set(options.allowed) };
+    this.#o = { now: Date.now, friends: [], awayFriends: [], address: "https://page.invalid", ...options, place, allowed: new Set(options.allowed) };
     this.#since = this.#o.now();
   }
 
@@ -380,7 +380,7 @@ export class Bridge {
         return person ? userOf(person) : null;
       }
       case "GET_RELATIONSHIPS":
-        return { relationships: o.people.filter((p) => o.friends.includes(p.id)).map((p) => ({ type: 1, user: userOf(p) })) };
+        return { relationships: o.people.filter((p) => o.friends.includes(p.id)).map((p) => ({ type: 1, user: userOf(p), here: true })).concat(o.awayFriends.map((p) => ({ type: 1, user: userOf(p), here: false }))) };
       case "GET_SKUS":
       case "GET_SKUS_EMBEDDED":
         return { skus: [] };
@@ -415,9 +415,9 @@ export class Bridge {
       }
       case "SHARE_LINK": {
         const words = typeof args.message === "string" ? args.message : "";
-        const custom = args.custom_id ?? args.link_id ?? "";
-        if ([...words].length > 1000 || String(custom).length > 64) throw new Refused(4000, "message has at most 1000 letters, custom_id 64");
-        const did = !!(await this.#ask("share", () => o.share?.(plain(words, 1000))));
+        const custom = args.custom_id || args.link_id || null;
+        if ([...words].length > 1000 || (custom !== null && !/^[\w.~-]{1,64}$/.test(custom))) throw new Refused(4000, "message has at most 1000 letters; custom_id 1 to 64 of A-Z a-z 0-9 . _ ~ -");
+        const did = !!(await this.#ask("share", () => o.share?.(plain(words, 1000), { custom_id: custom, referrer_id: o.me.id })));
         return { success: did, didCopyLink: false, didSendMessage: did };
       }
       case "OPEN_USER_PROFILE": {
@@ -435,7 +435,7 @@ export class Bridge {
     if (what === "identify") {
       if (!this.#who) throw new Refused(4006, "Sign the person in first, with identify");
     } else if (!this.#o.allowed.has(what)) {
-      throw new Refused(4006, what === "friends.read" ? "Not available: friends.read can't be registered on Zrzur yet" : `Not allowed by the person: ask for ${what} with ZRZUR_ASK_PERMISSIONS`);
+      throw new Refused(4006, `Not allowed by the person: ask for ${what} with ZRZUR_ASK_PERMISSIONS`);
     }
   }
   /** No other server is told of, not even that it exists */

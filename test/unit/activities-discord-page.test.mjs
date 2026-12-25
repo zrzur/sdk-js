@@ -52,7 +52,7 @@ for (const [name, folder, file] of [["Discord's own library", library, "index.mj
     let browser;
     try {
       const address = await until(() => /Test room: (\S+)/.exec(said)?.[1], "the test room");
-      browser = await openBrowser(`${address.replace(/\/$/, "")}/?people=ar,de&allow=voice.read,place.read,presence.write`);
+      browser = await openBrowser(`${address.replace(/\/$/, "")}/?people=ar,de&allow=voice.read,place.read,presence.write,friends.read&custom=level-3&referrer=1002`);
       await until(() => browser.in(page, "window.listening === true"), "ready()");
       const call = (code) => browser.in(page, `sdk.commands.${code}.then((v) => v ?? "null", (e) => e.code)`);
       const press = async (button) => {
@@ -65,7 +65,8 @@ for (const [name, folder, file] of [["Discord's own library", library, "index.mj
       assert.equal(await browser.in(page, "speak()"), true);
       assert.deepEqual(await call("getSkus()"), { skus: [] });
       assert.equal(await call('startPurchase({ sku_id: "1" })'), 4000);
-      assert.equal(await call("getRelationships()"), 4006);
+      assert.deepEqual((await call("getRelationships()")).relationships.map((r) => r.user.username).at(-1), "Noor");
+      assert.deepEqual(await browser.in(page, "[sdk.customId, sdk.referrerId]"), ["level-3", "1002"]);
       const playing = await call('setActivity({ activity: { type: 0, details: "Level 3 evil.example", party: { size: [1, 4] } } })');
       assert.deepEqual([playing.details, playing.party.size], ["Level 3", [1, 4]]);
       assert.equal(await browser.in(room, `document.querySelector('[data-person="1001"] .playing').textContent`), "On the profile: Level 3 · 1/4");
@@ -79,7 +80,7 @@ for (const [name, folder, file] of [["Discord's own library", library, "index.mj
       // a page can read what it was given
       assert.equal(await browser.in(page, "picture.then((r) => fetch(r.image_url)).then((r) => r.blob()).then((b) => b.type)"), "image/png");
       await new Promise((r) => setTimeout(r, 3200));
-      await browser.in(page, `window.shared = sdk.commands.shareLink({ message: "Come" }), 0`);
+      await browser.in(page, `window.shared = sdk.commands.shareLink({ message: "Come", custom_id: "level-4" }), 0`);
       await press("no");
       assert.equal((await browser.in(page, "shared")).success, false);
     } finally {

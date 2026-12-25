@@ -108,11 +108,13 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
       sessions.set(id, new Set());
       return { session: id, appId, registered };
     },
-    join: ({ session, person }) => {
+    join: ({ session, person, custom, referrer }) => {
       if (!sessions.has(session) || !Number.isInteger(person) || !NAMES[person]) return null;
       sessions.get(session).add(person);
       const ticket = secret();
-      tickets.set(ticket, { session, person, until: Date.now() + TICKET_MS });
+      // what a shared link says; the real server refuses anything else
+      const from = { ...(/^[\w.~-]{1,64}$/.test(custom ?? "") && { custom_id: custom }), ...(/^\d{1,18}$/.test(referrer ?? "") && { referrer_id: referrer }) };
+      tickets.set(ticket, { session, person, from, until: Date.now() + TICKET_MS });
       return { id: idOf(person), name: NAMES[person], open: `${here.page(person)}/.zrzur/start?ticket=${ticket}` };
     },
     token: (who) => (inSession(who) ? { token: launchToken(who.session, who.person) } : null),
@@ -182,14 +184,14 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
       tickets.delete(url.searchParams.get("ticket"));
       if (!ticket || ticket.person !== person || ticket.until < Date.now()) return plain(response, 403, "This ticket is used or too old");
       const id = secret();
-      seats.set(id, { session: ticket.session, person });
+      seats.set(id, { session: ticket.session, person, from: ticket.from });
       return plain(response, 303, "", { location: "/.zrzur/frame", "set-cookie": `${COOKIE}=${id}; Path=/; Secure; HttpOnly; SameSite=Lax`, "cache-control": "no-store" });
     }
     const seat = seatOf(request, person);
     if (!seat) return plain(response, 403, "No seat in this session");
     if (url.pathname === "/.zrzur/frame") {
       const nonce = secret();
-      const query = new URLSearchParams({ frame_id: secret(), instance_id: seat.session, platform: "desktop", channel_id: "ROOM", guild_id: "SERVER" });
+      const query = new URLSearchParams({ frame_id: secret(), instance_id: seat.session, platform: "desktop", channel_id: "ROOM", guild_id: "SERVER", ...seat.from });
       response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "permissions-policy": POLICY, "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors ${here.room}; webrtc 'block'; ${SANDBOX}` });
       return response.end(wrapper(here.room, query, nonce));
     }
@@ -340,6 +342,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
     console.error("node test-room/index.mjs <bot id> <address of your server>");
     process.exit(1);
   }
-  const host = await startHost({ appId, target, port: Number(process.env.HOST_PORT || 4170), registered: ["voice.read", "place.read", "presence.write"] });
+  const host = await startHost({ appId, target, port: Number(process.env.HOST_PORT || 4170), registered: ["voice.read", "place.read", "presence.write", "friends.read"] });
   console.log(`API address for verifyLaunchToken: ${host.api}`);
 }

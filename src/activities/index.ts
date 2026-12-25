@@ -26,7 +26,8 @@ const BURST = 100;
 const PER_SECOND = 40;
 
 /** What a person can allow the activity, besides their name and picture */
-export type ActivityPermission = "voice.read" | "place.read" | "presence.write";
+export type ActivityPermission =
+  "voice.read" | "place.read" | "presence.write" | "friends.read";
 
 /** Someone in the activity */
 export interface Participant {
@@ -93,6 +94,15 @@ export const ActivityErrorCode = {
   /** Nobody in the activity has this id */
   InvalidUser: 4010,
 } as const;
+
+/** A friend who plays the activity too */
+export interface ActivityFriend {
+  /** Their number in this activity */
+  id: string;
+  name: string;
+  /** In this session now */
+  here: boolean;
+}
 
 /** The room the activity is in, for who allowed `place.read` */
 export interface ActivityPlace {
@@ -210,6 +220,10 @@ export class RoomApp {
   readonly channelId: string | null;
   /** The server's id */
   readonly serverId: string | null;
+  /** From a shared link: what your page gave `share()`. Anybody can write one: check it */
+  readonly customId: string | null;
+  /** From a shared link: who shared it, by their number here. Check it too */
+  readonly referrerId: string | null;
   readonly platform: "desktop" | "mobile";
 
   #user: Participant | null = null;
@@ -241,6 +255,8 @@ export class RoomApp {
     this.instanceId = query.get("instance_id");
     this.channelId = query.get("channel_id");
     this.serverId = query.get("guild_id");
+    this.customId = query.get("custom_id");
+    this.referrerId = query.get("referrer_id");
     this.platform = query.get("platform") === "mobile" ? "mobile" : "desktop";
     this.#language = query.get("lang") || navigator.language || "en";
     this.inside = !!frame && this.#host !== window;
@@ -480,15 +496,38 @@ export class RoomApp {
     return (await this.#orNo("OPEN_SHARE_MOMENT_DIALOG", args)) !== false;
   }
 
-  /** Offer to send an invite with these words; `false` when the person doesn't */
-  async share(message: string): Promise<boolean> {
-    const data = await this.command("SHARE_LINK", { message });
+  /**
+   * Offer to send an invite with these words; `false` when the person doesn't.
+   * Whoever comes by it has your `customId` and the sender's number in
+   * `app.customId` and `app.referrerId`.
+   */
+  async share(
+    message: string,
+    options: { customId?: string } = {},
+  ): Promise<boolean> {
+    const data = await this.command("SHARE_LINK", {
+      message,
+      custom_id: options.customId,
+    });
     return isFields(data) && data.success === true;
   }
 
   /** Show the Zrzur profile of somebody in the activity */
   async openProfile(id: string): Promise<void> {
     await this.command("OPEN_USER_PROFILE", { user_id: id });
+  }
+
+  /** Friends who play it too. Needs `friends.read` */
+  async friends(): Promise<ActivityFriend[]> {
+    const data = await this.command("GET_RELATIONSHIPS");
+    const all: unknown = isFields(data) ? data.relationships : null;
+    return (Array.isArray(all) ? all : []).flatMap((one: unknown) => {
+      const user = isFields(one) ? one.user : null;
+      const id = isFields(user) ? textOf(user.id) : null;
+      if (!isFields(one) || !isFields(user) || !id) return [];
+      const name = textOf(user.global_name) ?? textOf(user.username) ?? id;
+      return [{ id, name, here: one.here === true }];
+    });
   }
 
   /** A no of the person is an answer, not an error */

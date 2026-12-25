@@ -99,13 +99,13 @@ with the code named; the game goes on.
 | `getCurrentUserGuildMember`, `getGuildMember` | Partly | Name in this server; no roles. Others only while they are in the activity |
 | `getCurrentUser`, `getUser` | Partly | The number and name; after `authenticate` with `identify`, `getCurrentUser` gives the account. Others only while they are in the activity, else `null` |
 | `getContext` | Partly | The room; `launch` is empty |
-| `getRelationships` | No | 4006. Not available yet: later with its own permission, and only for friends who are in the activity too |
+| `getRelationships` | Partly | With `friends.read`. Friends who are in the activity (`here: true`), or who opened it before and allowed `friends.read` themselves; by their number, at most 100 |
 | `getRoles` | No | 4002. A server's roles are not told |
 | `setActivity` | Partly | With `presence.write`. `details`, `state`, times and the size of the party. Pictures, buttons, addresses and secrets are left out |
 | `openExternalLink` | Yes | Zrzur always asks the person first |
 | `openInviteDialog` | Yes | |
 | `inviteUserEmbedded` | Partly | Opens the same box: the person chooses whom |
-| `shareLink` | Partly | The person sees and may change the words. `custom_id` does not reach the page that opens yet |
+| `shareLink` | Partly | The person sees and may change the words. `custom_id` is 1 to 64 of `A-Z a-z 0-9 . _ ~ -`. A link joins what runs in the room; it never starts it |
 | `initiateImageUpload` | Yes | `image_url` is a `data:` address with the picture itself: nothing is put on a server. PNG or JPEG, up to 1920 pixels and 2 MB |
 | `openShareMomentDialog` | Partly | Only pictures at your own address. The person sees it and chooses the chat |
 | `openUserProfile` | Yes | For people in the activity |
@@ -131,7 +131,7 @@ with the code named; the game goes on.
 | `VOICE_STATE_UPDATE` | Yes | The same. Comes within a second, and once for everybody when you subscribe |
 | `CURRENT_USER_UPDATE` | Yes | After signing in with `identify` |
 | `CURRENT_GUILD_MEMBER_UPDATE` | Yes | With `place.read`: name and colour |
-| `RELATIONSHIP_UPDATE` | No | 4006, as `getRelationships` |
+| `RELATIONSHIP_UPDATE` | Partly | With `friends.read`, for people in the activity |
 | `ORIENTATION_UPDATE`, `THERMAL_STATE_UPDATE` | Partly | Once: landscape, and cool. A desktop has no more to say |
 | `ENTITLEMENT_CREATE`, `ACTIVITY_JOIN`, `QUEST_ENROLLMENT_STATUS_UPDATE` | Partly | You can subscribe; they never come |
 
@@ -151,7 +151,7 @@ for (or `ZRZUR_ASK_PERMISSIONS`, `app.askPermissions()`).
 | `rpc.voice.read` | Taken. What counts is the permission `voice.read` |
 | `rpc.activities.write`, `activities.write` | Taken. What counts is `presence.write` |
 | `guilds.members.read` | Taken. What counts is `place.read` |
-| `relationships.read` | Taken. Friends are not available yet |
+| `relationships.read` | Taken. Register `friends.read` and ask for it |
 | `applications.commands`, `applications.entitlements` | Taken, without meaning |
 | `email`, `connections`, `messages.read`, `guilds.join`, `dm_channels.read`, any other | Refused with 4002. An activity never gets these |
 
@@ -161,7 +161,7 @@ for (or `ZRZUR_ASK_PERMISSIONS`, `app.askPermissions()`).
 |---|---|
 | `frame_id`, `instance_id`, `platform`, `channel_id`, `guild_id` | Yes. `platform` is `desktop` |
 | `lang` | Zrzur's own: the person's language |
-| `custom_id`, `referrer_id` | Not yet: `null` |
+| `custom_id`, `referrer_id` | For somebody who comes by a shared link, at that start only. Check them: anybody can write a link |
 | `location_id`, `mobile_app_version` | `null` |
 
 ## Error codes

@@ -58,7 +58,7 @@ const answers = (port) =>
 
 const appId = "TEST";
 const port = await freePort();
-const at = { appId, target: `http://127.0.0.1:${port}`, registered: ["voice.read", "place.read", "presence.write"], log: () => {} };
+const at = { appId, target: `http://127.0.0.1:${port}`, registered: ["voice.read", "place.read", "presence.write", "friends.read"], log: () => {} };
 const host = await startHost({ ...at, port: Number(values.port) }).catch((error) => {
   if (error.code !== "EADDRINUSE") throw error;
   return startHost({ ...at, port: 0 }); // another test room is open

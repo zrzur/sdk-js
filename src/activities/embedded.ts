@@ -249,6 +249,8 @@ export interface Relationship {
   /** 1: a friend */
   type: number;
   user: User;
+  /** Only Zrzur: in this session now */
+  here?: boolean;
 }
 export interface Activity {
   name?: string;

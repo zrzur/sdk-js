@@ -3,7 +3,7 @@
 import { Bridge } from "./bridge.js";
 
 const LANGUAGES = ["en", "ar", "de", "fr", "es", "ru", "zh-Hans"];
-const REASONS = { "voice.read": "see who is speaking", "place.read": "see the names of the room and the server", "presence.write": "show on your profile what you play" };
+const REASONS = { "voice.read": "see who is speaking", "place.read": "see the names of the room and the server", "presence.write": "show on your profile what you play", "friends.read": "know which of your friends play it too" };
 /** What stands in for a picture from somebody's computer */
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==";
 const PLACE = { server: { id: "SERVER", name: "Test server" }, room: { id: "ROOM", name: "Test room", topic: null }, rights: String(1 << 20 | 1 << 21) };
@@ -25,8 +25,11 @@ const SECRET = new Set(["code", "access_token", "launch_token"]);
 const list = () => [...people.values()].map(({ id, name }) => ({ id, name }));
 const everybody = () => people.forEach((p) => p.bridge.setPeople(list()));
 
+/** As if by a shared link: `?custom=level-3&referrer=<number of a person>`, at the first start only */
+let from = { custom: query.get("custom"), referrer: query.get("referrer") };
+
 async function join(person, language) {
-  const { id, name, open } = await api("join", { session, person });
+  const { id, name, open } = await api("join", { session, person, ...from });
   const box = document.getElementById("person").content.firstElementChild.cloneNode(true);
   const page = box.querySelector(".page");
   const log = box.querySelector("pre");
@@ -106,10 +109,12 @@ async function join(person, language) {
       askSignIn: (scopes) => ask(`Sign in with Zrzur? The activity gets ${scopes.map((s) => LEARNS[s]).join(", and ")}. It never gets your password, your e-mail address or your messages.`, "Sign in", "Cancel"),
       code: async (scopes, challenge) => (await api("code", { session, person, scopes, challenge })).code,
       checkToken: (token) => api("check", { session, person, token }),
+      // here all are friends, and one more plays it at another time
+      friends: ["1001", "1002", "1003", "1004"].filter((n) => n !== id), awayFriends: [{ id: "2001", name: "Noor" }],
       place: { ...PLACE, nick: name }, address,
       choosePicture: async () => ((await ask("The activity wants a picture from your computer. The test room gives it a sample.", "Give the sample", "Cancel")) ? PICTURE : null),
       sharePicture: (url) => ask(`Share this picture in a chat? ${url.slice(0, 120)}`, "Send", "Cancel"),
-      share: (words) => ask(`Send an invite to a chat? ${words ?? ""}`, "Send", "Cancel"),
+      share: (words, { custom_id }) => ask(`Send an invite to a chat? ${words ?? ""}${custom_id ? ` (whoever comes by it gets custom_id ${custom_id})` : ""}`, "Send", "Cancel"),
       openProfile: (who) => ask(`Here Zrzur shows the profile of person ${who}.`, "Done"),
       show: (playing) => (box.querySelector(".playing").textContent = playing ? `On the profile: ${[playing.details, playing.state, playing.party?.size.join("/")].filter(Boolean).join(" · ")}` : ""),
       closeBox: () => closeBox(),
@@ -176,6 +181,7 @@ async function join(person, language) {
 }
 
 for (const [person, language] of wanted.entries()) await join(person, language);
+from = {};
 document.getElementById("more").onclick = () => {
   const free = [0, 1, 2, 3].find((person) => !people.has(person));
   if (free !== undefined) join(free, "en");
