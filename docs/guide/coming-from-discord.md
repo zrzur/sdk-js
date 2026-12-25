@@ -99,7 +99,7 @@ with the code named; the game goes on.
 | `getCurrentUserGuildMember`, `getGuildMember` | Partly | Name in this server; no roles. Others only while they are in the activity |
 | `getCurrentUser`, `getUser` | Partly | The number and name; after `authenticate` with `identify`, `getCurrentUser` gives the account. Others only while they are in the activity, else `null` |
 | `getContext` | Partly | The room; `launch` is empty |
-| `getRelationships` | Partly | With `friends.read`. Friends who are in the activity (`here: true`), or who opened it before and allowed `friends.read` themselves; by their number, at most 100 |
+| `getRelationships` | Partly | With `friends.read`. Only friends who allowed `friends.read` themselves, in the activity (`here: true`) or not; by their number, at most 100. An empty list is a normal answer |
 | `getRoles` | No | 4002. A server's roles are not told |
 | `setActivity` | Partly | With `presence.write`. `details`, `state`, times and the size of the party. Pictures, buttons, addresses and secrets are left out |
 | `openExternalLink` | Yes | Zrzur always asks the person first |
@@ -131,7 +131,7 @@ with the code named; the game goes on.
 | `VOICE_STATE_UPDATE` | Yes | The same. Comes within a second, and once for everybody when you subscribe |
 | `CURRENT_USER_UPDATE` | Yes | After signing in with `identify` |
 | `CURRENT_GUILD_MEMBER_UPDATE` | Yes | With `place.read`: name and colour |
-| `RELATIONSHIP_UPDATE` | Partly | With `friends.read`, for people in the activity |
+| `RELATIONSHIP_UPDATE` | Partly | With `friends.read` you can subscribe; it never comes |
 | `ORIENTATION_UPDATE`, `THERMAL_STATE_UPDATE` | Partly | Once: landscape, and cool. A desktop has no more to say |
 | `ENTITLEMENT_CREATE`, `ACTIVITY_JOIN`, `QUEST_ENROLLMENT_STATUS_UPDATE` | Partly | You can subscribe; they never come |
 
@@ -161,7 +161,7 @@ for (or `ZRZUR_ASK_PERMISSIONS`, `app.askPermissions()`).
 |---|---|
 | `frame_id`, `instance_id`, `platform`, `channel_id`, `guild_id` | Yes. `platform` is `desktop` |
 | `lang` | Zrzur's own: the person's language |
-| `custom_id`, `referrer_id` | For somebody who comes by a shared link, at that start only. Check them: anybody can write a link |
+| `custom_id`, `referrer_id` | For somebody who comes by a shared link, at that start only. Anybody can make up a `custom_id`: check it. `referrer_id` is the number of who shared it, and missing when the link is older than 7 days or was changed: never count on it |
 | `location_id`, `mobile_app_version` | `null` |
 
 ## Error codes

@@ -222,7 +222,7 @@ export class RoomApp {
   readonly serverId: string | null;
   /** From a shared link: what your page gave `share()`. Anybody can write one: check it */
   readonly customId: string | null;
-  /** From a shared link: who shared it, by their number here. Check it too */
+  /** From a shared link: who shared it, by their number here. `null` when the link is older than 7 days */
   readonly referrerId: string | null;
   readonly platform: "desktop" | "mobile";
 
@@ -517,7 +517,7 @@ export class RoomApp {
     await this.command("OPEN_USER_PROFILE", { user_id: id });
   }
 
-  /** Friends who play it too. Needs `friends.read` */
+  /** Friends who play it too and allowed `friends.read` as well: often nobody. Needs `friends.read` */
   async friends(): Promise<ActivityFriend[]> {
     const data = await this.command("GET_RELATIONSHIPS");
     const all: unknown = isFields(data) ? data.relationships : null;

@@ -65,7 +65,10 @@ for (const [name, folder, file] of [["Discord's own library", library, "index.mj
       assert.equal(await browser.in(page, "speak()"), true);
       assert.deepEqual(await call("getSkus()"), { skus: [] });
       assert.equal(await call('startPurchase({ sku_id: "1" })'), 4000);
-      assert.deepEqual((await call("getRelationships()")).relationships.map((r) => r.user.username).at(-1), "Noor");
+      const friends = async () => (await call("getRelationships()")).relationships.map((r) => r.user.id); // Discord's library drops `here`
+      assert.deepEqual(await friends(), ["1002", "2001"]);
+      await browser.in(room, `document.querySelector('[data-person="1002"] [data-do="forget"]').click()`);
+      assert.deepEqual(await friends(), ["2001"], "a friend who took it back is not named, though here");
       assert.deepEqual(await browser.in(page, "[sdk.customId, sdk.referrerId]"), ["level-3", "1002"]);
       const playing = await call('setActivity({ activity: { type: 0, details: "Level 3 evil.example", party: { size: [1, 4] } } })');
       assert.deepEqual([playing.details, playing.party.size], ["Level 3", [1, 4]]);

@@ -175,12 +175,13 @@ On the bot's **Activity** tab, press **Set up an activity**. It asks for:
 | Where does it run? | On the computer, people at most |
 | What does it ask for? | Nothing, for the starter |
 | What kind is it? | Such as board or drawing, so that people find it |
-| What does it look like? | A cover of at least 1280 × 720 |
+| What does it look like? | A cover of at least 1280 × 720, and short videos if you like: they play without sound |
 | Who tries it first? | Testers. They have to be your friends on Zrzur |
 
 **Prove** that the address is yours: Zrzur shows a line. Put it into the file
 `page/.well-known/zrzur-verification.txt` and start your server again, or into a DNS
-record. Then press **Check now**.
+record. Then press **Check now**. Leave it there: Zrzur looks every day. When it is gone you
+get a message, and after 7 days without it the activity pauses until the address is proved again.
 
 ### 3. Try it with friends
 
@@ -429,12 +430,12 @@ activity.
 | `signIn("identify")` | Zrzur's own sign-in box. Resolves with a code for your server; 4000 when they said no ([below](#signing-in)) |
 | `openLink(url)` | Opens a page outside, after a question. `false` when they said no |
 | `invite()` | Zrzur's own box to invite others. You don't hear who was invited |
-| `share("Come and play", { customId: "level-3" })` | The same, with your words, which the person can change. `false` when they didn't send it. Whoever comes by it has `app.customId` and `app.referrerId`; anybody can write a link, so check both |
+| `share("Come and play", { customId: "level-3" })` | The same, with your words, which the person can change. `false` when they didn't send it. Whoever comes by it has `app.customId` and `app.referrerId`. Anybody can make up a `customId`, so check it; `referrerId` is missing when the link is older than 7 days, so go on without |
 | `choosePicture()` | The person chooses a picture from their computer. A `data:` address with it, or `null` |
 | `sharePicture("/shots/7.png")` | Offers to send a picture of the game to a chat. `false` when they didn't |
 | `openProfile(id)` | Shows the Zrzur profile of somebody in the activity |
 | `place()` | Names of the server and the room, the person's nickname. Needs `place.read` |
-| `friends()` | Friends who play it too, `here` or not. Needs `friends.read` |
+| `friends()` | Friends who play it too, `here` or not, and only those who allowed `friends.read` as well. An empty list is a normal answer. Ask once at the start. Needs `friends.read` |
 | `followVoice(listener)` | Who is muted or deafened, now and later. Needs `voice.read` |
 | `setPlaying({ details, state, party })` | What the person's profile shows; `null` ends it. Needs `presence.write` |
 | `newLaunchToken()` | A new token for your server |
@@ -495,7 +496,7 @@ Without any, you know a name, a picture, a number and the language.
 | `voice.read` | Who is speaking, and only of people who allowed it themselves |
 | `place.read` | The names of the room and the server |
 | `presence.write` | What the person plays, on their profile |
-| `friends.read` | Which friends play it too: those here, and those who allowed this themselves |
+| `friends.read` | Which friends play it too, and only those who allowed this themselves |
 
 You can ask only for what you registered, with your reason. Ask when it is
 needed, on a button. Your page has to work without: people say no, and they can

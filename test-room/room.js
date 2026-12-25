@@ -109,8 +109,8 @@ async function join(person, language) {
       askSignIn: (scopes) => ask(`Sign in with Zrzur? The activity gets ${scopes.map((s) => LEARNS[s]).join(", and ")}. It never gets your password, your e-mail address or your messages.`, "Sign in", "Cancel"),
       code: async (scopes, challenge) => (await api("code", { session, person, scopes, challenge })).code,
       checkToken: (token) => api("check", { session, person, token }),
-      // here all are friends, and one more plays it at another time
-      friends: ["1001", "1002", "1003", "1004"].filter((n) => n !== id), awayFriends: [{ id: "2001", name: "Noor" }],
+      // here all are friends, but only who allowed it too is named; one more plays it at another time
+      friends: () => [...people.values()].filter((p) => p.id !== id && p.allowed.includes("friends.read")).map((p) => p.id), awayFriends: [{ id: "2001", name: "Noor" }],
       place: { ...PLACE, nick: name }, address,
       choosePicture: async () => ((await ask("The activity wants a picture from your computer. The test room gives it a sample.", "Give the sample", "Cancel")) ? PICTURE : null),
       sharePicture: (url) => ask(`Share this picture in a chat? ${url.slice(0, 120)}`, "Send", "Cancel"),

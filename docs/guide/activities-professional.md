@@ -106,6 +106,8 @@ it from your server, so people's addresses stay hidden from you and strangers st
   a [mapping](activities.md#2-the-developer-portal), or a copy on your server.
 - **One file: up to 200 MB. One person: up to 1 GB in an hour**, files and messages together.
   Opening the game again does not start the count anew.
+- **The whole activity: up to 20 GB in an hour**, everybody together. A game that loads 20 MB
+  can be opened about 1000 times in an hour, one of 200 MB about 100 times: size counts.
 - **Load a little first.** Assume that everybody loads everything at each start. Show something within three seconds and the rest while they play. 20 MB before the first
   picture is much.
 - Give files that never change a name with a hash and `Cache-Control: public, max-age=31536000,

@@ -121,12 +121,12 @@ export class Bridge {
    * `askSignIn(scopes)`, `code(scopes, challenge)`, `checkToken(token)`, `close(reason)`, and
    * `closeBox()`: the page that asked is gone, so its open box goes too, as a no.
    * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic}, nick, color, rights }),
-   * `friends` (ids), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, referrer_id })`,
+   * `friends()` (ids of those who are friends and allowed it too), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, referrer_id })`,
    * `openProfile(id)` and `show(playing)`.
    */
   constructor(options) {
     const place = { server: { id: "SERVER", name: "Server" }, room: { id: options.channelId, name: "Room", topic: null }, nick: null, color: null, rights: "0", ...options.place };
-    this.#o = { now: Date.now, friends: [], awayFriends: [], address: "https://page.invalid", ...options, place, allowed: new Set(options.allowed) };
+    this.#o = { now: Date.now, friends: () => [], awayFriends: [], address: "https://page.invalid", ...options, place, allowed: new Set(options.allowed) };
     this.#since = this.#o.now();
   }
 
@@ -380,7 +380,7 @@ export class Bridge {
         return person ? userOf(person) : null;
       }
       case "GET_RELATIONSHIPS":
-        return { relationships: o.people.filter((p) => o.friends.includes(p.id)).map((p) => ({ type: 1, user: userOf(p), here: true })).concat(o.awayFriends.map((p) => ({ type: 1, user: userOf(p), here: false }))) };
+        return { relationships: o.people.filter((p) => o.friends().includes(p.id)).map((p) => ({ type: 1, user: userOf(p), here: true })).concat(o.awayFriends.map((p) => ({ type: 1, user: userOf(p), here: false }))) };
       case "GET_SKUS":
       case "GET_SKUS_EMBEDDED":
         return { skus: [] };
