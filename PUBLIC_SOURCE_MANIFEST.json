@@ -190,14 +190,14 @@
     },
     {
       "path": "docs/guide/activities-professional.md",
-      "sha256": "bdee45b3d5bb6e2641892106c20c2f74f6cfb16b5b840282002478ba5f03b128",
-      "bytes": 9866,
+      "sha256": "940e99e0e056492d43c281d790dd0b0f95102a87004dcbfb11efea9454fa89c9",
+      "bytes": 10049,
       "category": "public-documentation"
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "a7f274a2db8ecbb0002364096243605e2b4a3fd608908137b4f58008819efbb5",
-      "bytes": 26375,
+      "sha256": "ce378d0bb852162864b193dd1613058711f7427a80129d1ec7b0265c4b36a6fb",
+      "bytes": 26772,
       "category": "public-documentation"
     },
     {
@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/guide/coming-from-discord.md",
-      "sha256": "3a3a4fb52f82bed08772fe1ca4c31408e700a9cbc25e7bbcb21977e7bdeb8585",
-      "bytes": 12005,
+      "sha256": "cdef230adfcfcdfc873cddec864a0445e902aaf0f63de5577a47f3239516222f",
+      "bytes": 12160,
       "category": "public-documentation"
     },
     {
@@ -478,8 +478,8 @@
     },
     {
       "path": "src/activities/index.ts",
-      "sha256": "4fd8c8c290b1f12b4749ad47293cc5f0d43fa7bf67c09d4e0624fd8a74f38220",
-      "bytes": 37159,
+      "sha256": "d4bee746c7067bf6ed0b4c84e2c9fc80f51f8843b9e8eb13cca668b9211c0eab",
+      "bytes": 37237,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "test-room/bridge.js",
-      "sha256": "e7d8dbf0f8dd3032ee3f5305a184175ee9cefd04dcd8426cd88d60e7e2348cb5",
-      "bytes": 23527,
+      "sha256": "3d0e6d4d23725e63b29020481f7ecca1d915ad5c18168befd03b4c222a9c1501",
+      "bytes": 23581,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1192,8 +1192,8 @@
     },
     {
       "path": "test-room/room.js",
-      "sha256": "aa920e60d0a6eb29a19ebb4015a24a70fbd5222767fbda6cef919d87ad26097c",
-      "bytes": 10276,
+      "sha256": "0d27cca989e4b915971af26576edbaf4d7e6ef531337ca062a0052108a06e72f",
+      "bytes": 10362,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1228,8 +1228,8 @@
     },
     {
       "path": "test/unit/activities-discord-page.test.mjs",
-      "sha256": "f5a67ccdb15c17843ac0b25ea2ccda55a2d9528ddc4e42d70824932ce0ccd7e5",
-      "bytes": 6424,
+      "sha256": "9aa6787d9b86345706b31fbcfdc1678e7f8347e8c9042a081d058fda41808e0c",
+      "bytes": 6719,
       "category": "synthetic-test-source-or-fixture"
     },
     {
@@ -1240,8 +1240,8 @@
     },
     {
       "path": "test/unit/activities-parity.test.mjs",
-      "sha256": "92e4781a87de89cf69046ee66c0042bb13ce133b2fced460712f1bbbda881c1e",
-      "bytes": 11961,
+      "sha256": "5fe922393a255f591e88ce4083ca4e8df0c51e6d7f2888bdcdc860a7ea547ab9",
+      "bytes": 11967,
       "category": "synthetic-test-source-or-fixture"
     },
     {
@@ -1402,8 +1402,8 @@
     },
     {
       "path": "test/unit/fixtures/activities-protocol-1.json",
-      "sha256": "3d2acf6868e26e8938ca5b173481c352f5bf7d93dbfda1d1c5a5644d3cdc4077",
-      "bytes": 19187,
+      "sha256": "15c8fd978eee5645e0f72147e2ed200d7e381fe9a2eb5db5453963a85ad1e17a",
+      "bytes": 18704,
       "category": "synthetic-test-source-or-fixture"
     },
     {
