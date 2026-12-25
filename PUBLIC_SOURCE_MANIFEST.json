@@ -166,8 +166,8 @@
     },
     {
       "path": "create-zrzur-activity/template/page/index.html",
-      "sha256": "9ca1b6ad85d55b0a3bc6381d5440f88c4752f79dea5a9e391fe52d601899345e",
-      "bytes": 4534,
+      "sha256": "a1700957bbc04a1c887cf24683b321296c56c38cceb5e2e5735cd0d53be7168c",
+      "bytes": 4735,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "cbf00711716a2275d3bd0c1ce1b60ebfa9ac6730423d2a3488a80dadb4154ea1",
-      "bytes": 26061,
+      "sha256": "dc2ccc8d0c8ed3695f1b4e8286fcda9e920ceea95d8a4db20cba5ba9f1f802f7",
+      "bytes": 26070,
       "category": "public-documentation"
     },
     {
@@ -1666,8 +1666,8 @@
     },
     {
       "path": "test/unit/starter.test.mjs",
-      "sha256": "4fe8a6dbacbb733afe67ed15211e6bd47eec66149e125521d7de80ebe28dde5d",
-      "bytes": 8849,
+      "sha256": "3b2ad083099dfa85d8dc9b7c655425e1442a9efede27d9c470bc3fffe13100e5",
+      "bytes": 10744,
       "category": "synthetic-test-source-or-fixture"
     },
     {
