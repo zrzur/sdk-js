@@ -1246,8 +1246,8 @@
     },
     {
       "path": "test/unit/activities-server.test.mjs",
-      "sha256": "2d828524032d24c80bdb358b1cbccea89666b9ff86de9a3aa861c0c211586060",
-      "bytes": 10086,
+      "sha256": "dc90a0709017db0710769eb189042e9ae995dbf884028beecd53ec50a8165907",
+      "bytes": 10160,
       "category": "synthetic-test-source-or-fixture"
     },
     {
