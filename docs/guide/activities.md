@@ -342,18 +342,8 @@ Any other scope is refused with 4002.
 | `/.proxy/` in addresses | Works, and is not needed |
 | Addresses of other hosts | Enter each as a mapping, such as `/api` |
 
-What does not work, and answers with error 4002:
-
-- purchases, subscriptions and rewarded ads,
-- friends and relationships,
-- quests, and sharing pictures or moments.
-
-Hide those parts. A game that lives from Discord's shop does not fit yet. Names of
-the server and the room, and setting the profile's activity, need a permission
-(4006 without).
-
-Discord's library asks for each event only once, even when the first try was
-refused. Sign in first, and subscribe to speaking after that.
+Every command, event and scope, with what is different: [Coming from Discord](coming-from-discord.md).
+There is also an adapter, `@zrzur/sdk/activities/embedded`, for which one import changes.
 
 ## Rules and limits
 

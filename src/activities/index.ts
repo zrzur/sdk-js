@@ -77,16 +77,53 @@ export interface SignInCode {
 export const ActivityErrorCode = {
   /** Something in the command is wrong, or another question is still open */
   InvalidPayload: 4000,
-  /** Zrzur doesn't have this command: friends, purchases, quests … */
+  /** Zrzur doesn't have this command: roles, quests … */
   InvalidCommand: 4002,
   /** Zrzur doesn't have this event */
   InvalidEvent: 4004,
+  /** Another server than the one the activity is in */
+  InvalidServer: 4003,
+  /** Another room than the one the activity is in */
+  InvalidRoom: 4005,
   /** The person has not allowed it */
   NotAllowed: 4006,
   /** The id is not this activity's bot */
   InvalidApp: 4007,
   InvalidToken: 4009,
+  /** Nobody in the activity has this id */
+  InvalidUser: 4010,
 } as const;
+
+/** The room the activity is in, for who allowed `place.read` */
+export interface ActivityPlace {
+  readonly server: { readonly id: string; readonly name: string };
+  readonly room: {
+    readonly id: string;
+    readonly name: string;
+    readonly topic: string | null;
+  };
+  /** The person's name in this server, if they have one there */
+  readonly nickname: string | null;
+}
+
+/** Somebody's microphone and sound, for who allowed `voice.read` */
+export interface ActivityVoice {
+  readonly id: string;
+  readonly muted: boolean;
+  readonly deafened: boolean;
+}
+
+/** What the person's profile shows of the game: plain text, no addresses */
+export interface Playing {
+  /** What is played: "Dungeon 3" */
+  details?: string;
+  /** How it stands: "In a group" */
+  state?: string;
+  since?: Date;
+  until?: Date;
+  /** How many of how many: `[2, 4]` */
+  party?: readonly [number, number];
+}
 
 /** Why a command failed */
 export class ActivityError extends Error {
@@ -352,6 +389,119 @@ export class RoomApp {
   async openLink(url: string | URL): Promise<boolean> {
     const data = await this.command("OPEN_EXTERNAL_LINK", { url: String(url) });
     return isFields(data) && data.opened === true;
+  }
+
+  /** The server and the room. Needs `place.read`. */
+  async place(): Promise<ActivityPlace> {
+    const [room, server, member] = (
+      await Promise.all([
+        this.command("GET_CHANNEL", { channel_id: this.channelId }),
+        this.command("GET_GUILD", { guild_id: this.serverId }),
+        this.command("GET_CURRENT_USER_GUILD_MEMBER", {
+          guild_id: this.serverId,
+        }),
+      ])
+    ).map((data) => (isFields(data) ? data : {}));
+    return {
+      server: { id: textOf(server.id) ?? "", name: textOf(server.name) ?? "" },
+      room: {
+        id: textOf(room.id) ?? "",
+        name: textOf(room.name) ?? "",
+        topic: textOf(room.topic),
+      },
+      nickname: textOf(member.nick),
+    };
+  }
+
+  /**
+   * Follow microphones and sound: called with everybody now, and with each one
+   * that changes. Needs `voice.read`, and is only about people who allowed it
+   * themselves. Returns a function that stops it.
+   */
+  async followVoice(listener: (voice: ActivityVoice) => unknown) {
+    const tell = (value: unknown) => {
+      if (!isFields(value) || !isFields(value.user)) return;
+      const id = textOf(value.user.id);
+      const state = isFields(value.voice_state) ? value.voice_state : {};
+      if (id)
+        listener({
+          id,
+          muted: state.self_mute === true || state.mute === true,
+          deafened: state.self_deaf === true || state.deaf === true,
+        });
+    };
+    const args = { channel_id: this.channelId };
+    const stop = this.on("event", ({ evt, data }) => {
+      if (evt === "VOICE_STATE_UPDATE") tell(data);
+    });
+    try {
+      await this.command("SUBSCRIBE", args, "VOICE_STATE_UPDATE");
+    } catch (error) {
+      stop();
+      throw error;
+    }
+    return stop;
+  }
+
+  /**
+   * Say on the person's profile what they play; `null` takes it away. Needs
+   * `presence.write`. It ends by itself with the activity. Addresses and
+   * mentions are left out, longer text is cut at 128 letters.
+   */
+  async setPlaying(playing: Playing | null): Promise<void> {
+    const { details, state, since, until, party } = playing ?? {};
+    await this.command("SET_ACTIVITY", {
+      activity: playing && {
+        details,
+        state,
+        timestamps: { start: since?.getTime(), end: until?.getTime() },
+        party: party && { size: party },
+      },
+    });
+  }
+
+  /**
+   * Let the person choose a picture from their computer, in Zrzur's own box.
+   * `null` when they don't. It is a `data:` address: show it as it is, or send
+   * `await (await fetch(address)).blob()` to your server.
+   */
+  async choosePicture(): Promise<string | null> {
+    const data = await this.#orNo("INITIATE_IMAGE_UPLOAD", {});
+    return isFields(data) ? textOf(data.image_url) : null;
+  }
+
+  /**
+   * Offer to send a picture of the game to a chat: a path of your own address
+   * (`/shots/7.png`), or a small `data:` one. The person sees it and chooses
+   * where to; `false` when they don't.
+   */
+  async sharePicture(address: string): Promise<boolean> {
+    const args = { mediaUrl: address };
+    return (await this.#orNo("OPEN_SHARE_MOMENT_DIALOG", args)) !== false;
+  }
+
+  /** Offer to send an invite with these words; `false` when the person doesn't */
+  async share(message: string): Promise<boolean> {
+    const data = await this.command("SHARE_LINK", { message });
+    return isFields(data) && data.success === true;
+  }
+
+  /** Show the Zrzur profile of somebody in the activity */
+  async openProfile(id: string): Promise<void> {
+    await this.command("OPEN_USER_PROFILE", { user_id: id });
+  }
+
+  /** A no of the person is an answer, not an error */
+  async #orNo(cmd: string, args: object): Promise<unknown> {
+    try {
+      return await this.command(cmd, args);
+    } catch (error) {
+      const no =
+        error instanceof ActivityError &&
+        /^(No picture was chosen|The person didn't)/.test(error.message);
+      if (no) return false;
+      throw error;
+    }
   }
 
   /** Show Zrzur's box to invite others. Who is invited stays with the person. */

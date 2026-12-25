@@ -10,7 +10,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 - For the bot, in `@zrzur/sdk/bot`: `interaction.launchActivity()`, `ApplicationCommandType.EntryPoint`, the `RoomAppSessionStart`, `RoomAppSessionUpdate` and `RoomAppSessionEnd` events with `RoomAppSession`, `client.fetchRoomAppSession()`, and `Routes.applicationRoomSession()` and `Routes.botRoomApp()`.
 - For the developer's own server: `verifyLaunchToken()` and `LaunchTokenError`. It checks Zrzur's signature (Ed25519) and every field, and takes a token once.
 - The activity routes and types (`RoomApp`, `RoomAppCard`, `RoomAppStarted`, `RoomAppSession` …) in the API types.
+- `@zrzur/sdk/activities/embedded`: an adapter for pages written against Discord's Embedded App SDK. The same names, none of its code; one import changes.
+- In `RoomApp`: `place()`, `followVoice()`, `setPlaying()`, `choosePicture()`, `sharePicture()`, `share()` and `openProfile()`.
 - Bot guide: [Activities](docs/guide/activities.md).
+- Guides: [Coming from Discord](docs/guide/coming-from-discord.md) and [A professional game](docs/guide/activities-professional.md).
 
 ### Changed
 

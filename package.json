@@ -19,6 +19,10 @@
       "types": "./lib/activities/index.d.ts",
       "default": "./lib/activities/index.js"
     },
+    "./activities/embedded": {
+      "types": "./lib/activities/embedded.d.ts",
+      "default": "./lib/activities/embedded.js"
+    },
     "./solid": {
       "types": "./lib/solid/index.d.ts",
       "default": "./lib/solid/index.js"

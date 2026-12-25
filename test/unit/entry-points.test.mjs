@@ -27,7 +27,7 @@ function packagesOf(entry) {
 }
 
 test("package exports the three entry points (and the one for activities, the lazy voice requests, and the desktop RPC)", () => {
-  assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./activities", "./bot", "./package.json", "./rpc", "./solid", "./solid/stickers", "./solid/voiceExtras"]);
+  assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./activities", "./activities/embedded", "./bot", "./package.json", "./rpc", "./solid", "./solid/stickers", "./solid/voiceExtras"]);
   assert.equal(pkg.description, "The official Zrzur library for apps and bots");
   assert.equal(pkg.license, "MIT");
   assert.equal(pkg.dependencies["solid-js"], undefined, "SolidJS is a peer dependency only");
