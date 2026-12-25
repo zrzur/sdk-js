@@ -1,14 +1,15 @@
 <!doctype html>
 <meta charset="utf-8" /><title>Four in a row</title>
 <style> /* Only enough to play. Throw it away: how your game looks is up to you */
+  :root { color-scheme: dark; --cell: min(13vmin, (100vw - 72px) / 7, (96vh - 110px) / 6); } /* the board fits every window */
   body { height: 100vh; margin: 0; display: grid; grid-template-rows: auto auto 44px; place-content: center; justify-items: center; gap: 2vh; background: #10121c; color: #eceef8; font: 600 18px system-ui, sans-serif; }
   button { border: 0; border-radius: 12px; padding: 0 22px; background: #343a55; color: inherit; font: inherit; cursor: pointer; }
   #board { display: flex; direction: ltr; }
   #board button { padding: 4px; background: none; }
   #board button:enabled:is(:hover, :focus-visible) { background: #1e2236; }
-  i { display: block; box-sizing: border-box; width: 11vmin; height: 11vmin; margin: 1vmin; border-radius: 50%; background: radial-gradient(#3a4060 18%, transparent 20%); }
+  i { display: block; box-sizing: border-box; width: calc(var(--cell) * 0.84); height: calc(var(--cell) * 0.84); margin: calc(var(--cell) * 0.08); border-radius: 50%; background: radial-gradient(#3a4060 18%, transparent 20%); }
   .p0 { color: #ff7a59; } i.p0 { background: currentColor; }
-  .p1 { color: #4cc9b0; } i.p1 { border: 3vmin solid; background: none; }
+  .p1 { color: #4cc9b0; } i.p1 { border: calc(var(--cell) * 0.23) solid; background: none; }
 </style>
 <div id="say" role="status"></div><div id="board"></div>
 <button id="again" hidden></button>

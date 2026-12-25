@@ -151,3 +151,30 @@ test("the end of the session, and a page opened outside of Zrzur", { skip }, asy
   await browser.in(room, `location.href = "http://127.0.0.1:${/listens on port (\d+)/.exec(said)?.[1]}/"`).catch(() => {}); // the old page is gone before it can answer
   await until(() => browser.in(/^http:\/\/127/, `/Zrzur|زرزور/.test(document.body.textContent) && !document.querySelector("#board")`), "a line that says where to open it");
 });
+
+test("the starter's board fits every size of the page", { skip }, async () => {
+  const { createServer } = await import("node:http");
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("../../create-zrzur-activity/template/page/index.html", import.meta.url));
+  // a round that is over, so that the button below is there too
+  const library = `export const APP_ID = "A"; export const joinRoom = async () => ({ on() {}, me: { id: "1" }, people: [{ id: "1", name: "Lina" }], connection: "open", texts: (t) => t.de, state: { cells: Array(42).fill(0), players: ["1", "2"], turn: 0, winner: 0 } });`;
+  const sizes = [[488, 564], [320, 200], [360, 640], [1500, 860], [900, 300]];
+  const pages = createServer((request, response) => {
+    if (request.url === "/zrzur.js") return response.writeHead(200, { "content-type": "text/javascript" }).end(library);
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(request.url.startsWith("/game") ? html : sizes.map(([w, h]) => `<iframe src="/game?${w}x${h}" style="border:0;width:${w}px;height:${h}px"></iframe>`).join(""));
+  });
+  await new Promise((done) => pages.listen(0, "127.0.0.1", done));
+  const small = await openBrowser(`http://127.0.0.1:${pages.address().port}/`);
+  try {
+    for (const [w, h] of sizes) {
+      const at = new RegExp(`/game\\?${w}x${h}$`);
+      await until(() => small.in(at, "again.textContent !== '' && !again.hidden"), "the board");
+      const [right, bottom, cell] = await small.in(at, "[document.documentElement.scrollWidth - innerWidth, document.documentElement.scrollHeight - innerHeight, document.querySelector('i').offsetWidth]");
+      assert.ok(right <= 0 && bottom <= 0, `${w}x${h}: ${right} ${bottom} too much`);
+      assert.ok(cell >= 8, `${w}x${h}: a cell of ${cell}`);
+    }
+  } finally {
+    await small.close();
+    pages.close();
+  }
+});

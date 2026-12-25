@@ -170,7 +170,7 @@ On the bot's **Activity** tab, press **Set up an activity**. It asks for:
 
 | Step | What to enter |
 |---|---|
-| What is your activity? | Who makes it, one line about it, and your pages with terms and privacy |
+| What is your activity? | Who makes it, one line about it, and your pages with terms, privacy and support |
 | Where is your page? | `https://game.example.com` |
 | Where does it run? | On the computer, people at most |
 | What does it ask for? | Nothing, for the starter |
