@@ -1402,8 +1402,8 @@
     },
     {
       "path": "test/unit/fixtures/activities-protocol-1.json",
-      "sha256": "789d5b9d5e21314b08d12ea05b387295c3c6bdcd67542f8ce0fa14aec361ced7",
-      "bytes": 18753,
+      "sha256": "3d2acf6868e26e8938ca5b173481c352f5bf7d93dbfda1d1c5a5644d3cdc4077",
+      "bytes": 19187,
       "category": "synthetic-test-source-or-fixture"
     },
     {
