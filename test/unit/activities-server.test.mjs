@@ -110,6 +110,7 @@ test("a lost connection is not leaving; staying away is", async () => {
   assert.equal(heard.length, 2, "the old timer does not throw him out");
   again.socket.close();
   await until(() => heard.length === 3);
+  await until(() => a.of("people").at(-1).length === 1, "Lina hears it");
   assert.deepEqual(a.of("people").at(-1), [{ id: "1", name: "Lina" }]);
   a.socket.close();
   await until(() => heard.length === 5);
