@@ -1,0 +1,23 @@
+{
+  "name": "create-zrzur-activity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A new activity for Zrzur: a small game for two, ready to change",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-zrzur-activity": "index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zrzur/sdk-js.git",
+    "directory": "create-zrzur-activity"
+  }
+}
