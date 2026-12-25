@@ -18,7 +18,7 @@ it needs is allowed, and nobody ran it yet. Tell us when you did.
 | `SharedArrayBuffer`, so threads in WebAssembly | **Closed**: export without threads |
 | WebRTC, camera, microphone, clipboard, service workers | **Closed** |
 | `<input type="file">` | Opens nothing. Use `app.choosePicture()` for a picture |
-| `localStorage`, IndexedDB, the browser's cache | Work, and are **empty at the next start**. [Save on your server](#saving) |
+| `localStorage`, IndexedDB | Work, and are **empty at the next start**. [Save on your server](#saving) |
 | Memory | 600 MB for everything, 400 MB on a computer with 8 GB or less. More closes the game |
 
 ## Engines
@@ -105,10 +105,11 @@ it from your server, so people's addresses stay hidden from you and strangers st
 - **Paths without a host**: `./assets/ship.glb`. What a library loads from another host needs
   a [mapping](activities.md#2-the-developer-portal), or a copy on your server.
 - **One file: up to 200 MB. One person: up to 1 GB in an hour**, files and messages together.
-  Opening the game again counts again.
-- **Load a little first.** The cache is empty at each start, so everybody loads everything each
-  time. Show something within three seconds and the rest while they play. 20 MB before the first
+  Opening the game again does not start the count anew.
+- **Load a little first.** Assume that everybody loads everything at each start. Show something within three seconds and the rest while they play. 20 MB before the first
   picture is much.
+- Give files that never change a name with a hash and `Cache-Control: public, max-age=31536000,
+  immutable`: Zrzur is learning to keep those between starts (**not yet proven**).
 - Send `Content-Encoding: br` or `gzip` and the right type (`application/wasm`); both go through.
 - At most 64 requests run at once for one person, 1500 in a burst: put hundreds of small files
   into a few.
@@ -122,21 +123,23 @@ large screen to a small picture in the corner:
 
 - draw to `innerWidth` × `innerHeight` and listen to `resize`,
 - `app.layout` is `small` in the corner: show the score, not the menu; nobody can press there,
-- write from the right in Arabic: `document.documentElement.dir = app.direction`.
+- write from the right in Arabic: `document.documentElement.dir = app.direction`
+  (`joinRoom` does it by itself).
 
 ## Full screen, mouse, keyboard, controller
+
+[The usual words of the web](activities.md#full-screen-mouse-and-controller), soon after a press:
 
 ```js
 play.onclick = async () => {
   await document.documentElement.requestFullscreen().catch(() => {});
   await canvas.requestPointerLock().catch(() => {});
+  loadLevel(); // after it, not before: the press gets old
 };
 ```
 
-Only within 1.5 seconds after a press, so do it first and load later. Zrzur says how to leave;
-Esc always does. Play on without: a no is a normal answer. When the mouse is free again
-(`pointerlockchange`), show your menu. `navigator.getGamepads()` works while the page has the
-keys. Zrzur's own keys, such as push to talk, stay Zrzur's.
+Play on without: a no is a normal answer. When the mouse is free again (`pointerlockchange`),
+show your menu.
 
 ## Network
 
@@ -153,8 +156,9 @@ socket.onopen = () => socket.send(JSON.stringify({ token: app.launchToken }));
 - **Everything can break.** Bring people back into their place: ask for `newLaunchToken()`, connect
   again, wait longer after each try.
 
-`serveActivity` does all of this for turn-based and party games (state at most 20 times a second).
-A fast game brings its own server, and checks people with `verifyLaunchToken`.
+[`serveActivity`](activities.md#how-it-works) does all of this for turn-based and party games (state
+at most 20 times a second). A fast game brings [its own server](activities.md#everything-by-hand),
+and checks people with `verifyLaunchToken`.
 
 ## Who it is
 

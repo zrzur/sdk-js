@@ -1,34 +1,244 @@
 # Activities
 
 An activity is a web page that people open together in a voice room: a game, a
-drawing board, a quiz. Your bot brings it. Somebody uses your command, Zrzur
-shows them a card with your name and what the page may know, and your page opens
-in the room.
+drawing board, a quiz. You write the page and its rules, your own server runs
+them, and Zrzur brings the people: their names, their language, and who is
+together.
 
-You need:
+## First game in five minutes
 
-- a bot on Zrzur (see [Getting started](getting-started.md)),
-- a web page and a server for it, on `https`,
-- `@zrzur/sdk` 2.6 or newer.
+You need [Node.js](https://nodejs.org) 22.13 or newer and Chrome or Edge. No bot,
+no account, no server.
 
-A host can switch activities off, and every server decides for itself: they are
-off until somebody with Manage Server allows them.
+```sh
+npm create zrzur-activity my-game
+cd my-game
+npm install
+npm run dev
+```
 
-## The parts
+While `create-zrzur-activity` is not on npm, the first line is, in a clone of this
+repository, `node create-zrzur-activity/index.mjs ../my-game`. To use the SDK of the
+clone too, build it (`pnpm install`, `pnpm build`) and add `--sdk .`.
+
+Your browser opens the **test room**: Lina and Omar beside each other, each with your
+page. Play a round of four in a row: click in the left box, then in the right one.
+
+The game is two files, 99 lines:
+
+| File | What is in it |
+|---|---|
+| `server.mjs` | The rules. They run on your server |
+| `page/index.html` | What people see: words in seven languages, look, clicks |
+
+**Change something.** In `page/index.html`, look for `#ff7a59`, write `#ffd23f`, and
+save. Both boxes show it at once, and the game goes on. After a change in
+`server.mjs`, the server starts again and the game from the beginning. A mistake is
+shown above the boxes, and the terminal says in which line.
+
+### How it works
+
+The server keeps a **state**, and every page draws it:
+
+```js
+// server.mjs
+import { serveActivity } from "@zrzur/sdk/activities/server";
+
+serveActivity({
+  page: new URL("page/", import.meta.url),
+  state: () => ({ count: 0 }),
+  message(room, person, { add }) {
+    if (add === true) room.state.count += 1; // every page gets it
+  },
+});
+```
+
+```html
+<!-- page/index.html -->
+<!doctype html>
+<meta charset="utf-8" />
+<button id="add"></button>
+<script type="module">
+  import { APP_ID, joinRoom } from "./zrzur.js";
+
+  const room = await joinRoom(APP_ID);
+  const button = document.getElementById("add");
+  button.onclick = () => room.send({ add: true });
+  const draw = () => (button.textContent = room.state.count);
+  room.on("change", draw);
+  draw();
+</script>
+```
+
+`zrzur.js` is not in your folder: `serveActivity` adds it, with your bot's id.
+
+What you don't have to write: the connection, checking who somebody is, bringing them
+back after a lost connection, giving latecomers the state, limits for messages, and
+keeping strangers on the internet out. **What stays yours: check what is in a message.**
+A page can send anything, so the rules of the game belong in `server.mjs`.
+
+### In `server.mjs`
+
+| You give | When it is called |
+|---|---|
+| `state()` | A new room. What it returns, everybody can see |
+| `joined(room, person)` | Somebody opened the activity |
+| `message(room, person, message)` | A page sent an object with `room.send()` |
+| `left(room, person)` | Somebody is gone for 10 seconds (`graceSeconds`). A reload or a short loss is not leaving |
+| `closed(room)` | The session is over, or the room was empty for 5 minutes (`keepSeconds`). Stop your timers |
+
+| You have | What it is |
+|---|---|
+| `room.state` | Change it, and every page gets it, at most 20 times a second. Up to 250 KB |
+| `room.secret` | An object that is never sent: hidden cards, the right answer, timers |
+| `room.people` | Who is here: `{ id, name, connected }`, in the order they came |
+| `room.send(message, except)` | To everybody, or everybody but one |
+| `person.send(message)` | To one person, such as their cards |
+| `room.share()` | Sends the state after a change in a timer. Not needed in the functions above |
+| `room.end()` | Ends it for everybody |
+
+`serveActivity` reads `ZRZUR_BOT_ID`, `PORT` (4180), `HOST` (127.0.0.1) and
+`ZRZUR_API_URL` from the environment, or takes `appId`, `port`, `hostname` and
+`apiUrl`. It resolves with `{ address, rooms, end(sessionId), stop() }`. Rooms live in
+memory: after a restart the pages come back by themselves, and the state is new.
+
+Everybody can read everything in the folder of the page. Files that start with a dot
+are left out, except `.well-known`.
+
+### In the page
+
+| You have | What it is |
+|---|---|
+| `room.state`, `room.people`, `room.me` | As on the server. People have an `avatar` too |
+| `room.on("change", draw)` | Anything to draw changed: state, people, connection, language |
+| `room.on("message", listener)` | What the server sent with `send()` |
+| `room.send(object)` | To `message()` on your server, up to 16 KB. `false` when the connection is lost |
+| `room.connection` | `open`, `lost` (it comes back by itself) or `over` |
+| `room.texts({ en: …, ar: … })` | The words in the person's language, or `en` |
+| `room.app` | Zrzur's side: [invite, sign in, permissions, who speaks](#the-pages-library) |
+
+`joinRoom` also sets `lang` and `dir` of the page, so Arabic is written from the right.
+About 45 messages a second go out; for a pen or a mouse, collect a few points in one.
+
+### The test room
+
+The controls above a box play the app: another language, a small picture, somebody who
+speaks, a reload, leaving. "Another person" brings up to four.
+`npm run dev -- --people de,ar,zh-Hans` starts with others.
+
+It closes to a page what Zrzur closes, and answers as Zrzur does, down to the three
+seconds between two questions. Still, it is not Zrzur: it has no limits for the amount of
+data, and Chrome lets a page use WebRTC, which the app does not.
+
+### Full screen, mouse and controller
+
+The usual words of the web work: `element.requestFullscreen()`,
+`element.requestPointerLock()`, `navigator.getGamepads()`. Ask for full screen in the
+press of a button: Zrzur grants it only within 1.5 seconds after a press, and shows the
+person how to leave. A no is a normal error of the promise.
+
+## From your computer into Zrzur
+
+### 1. A server with `https`
+
+Your game runs at your place, on any computer that is always on and can be reached
+from the internet. Zrzur stands between: it forwards people to you, and you never see
+their IP addresses.
+
+1. Copy your folder there, without `node_modules`, and run `npm install`.
+2. Copy `.env.example` to `.env` and put in your bot's id (step 2 says where it is).
+3. `npm start`, and keep it running, with systemd or pm2 for example.
+4. Put a web server with a certificate in front of it. With [Caddy](https://caddyserver.com)
+   that is the whole file:
+
+```
+game.example.com {
+	reverse_proxy 127.0.0.1:4180
+}
+```
+
+Open `https://game.example.com` in a browser. "Open this in a voice room on Zrzur",
+in your language, means that it works.
+
+### 2. The Developer Portal
+
+In Zrzur, open the Developer Portal. Make a bot if you have none
+([Getting started](getting-started.md)). It gives your game its name, its picture and
+its id. It needs no code and does not have to run.
+
+On the bot's **Activity** tab, press **Set up an activity**. It asks for:
+
+| Step | What to enter |
+|---|---|
+| What is your activity? | Who makes it, one line about it, and your pages with terms and privacy |
+| Where is your page? | `https://game.example.com` |
+| Where does it run? | On the computer, people at most |
+| What does it ask for? | Nothing, for the starter |
+| What kind is it? | Such as board or drawing, so that people find it |
+| What does it look like? | A cover of at least 1280 × 720 |
+| Who tries it first? | Testers. They have to be your friends on Zrzur |
+
+**Prove** that the address is yours: Zrzur shows a line. Put it into the file
+`page/.well-known/zrzur-verification.txt` and start your server again, or into a DNS
+record. Then press **Check now**.
+
+### 3. Try it with friends
+
+Press **Let testers in**. Now you and up to 10 testers can open it, nobody else.
+
+Activities are off on a server until somebody with Manage Server allows them. Then join
+a voice room and press **the button beside the emoji button**, or the activity button
+in the voice panel. The **shelf** opens, with your game among those for developers.
+People start every activity from this shelf; they type no command.
+
+**Address while testing** is used instead of your page, for you and your testers only.
+So a new version can be tried while everybody still has the old one. On zrzur.com it
+has to be an `https` address too, such as a second name on your server.
+
+#### In the real app, from your own computer
+
+`localhost` alone works **only in the test room**. The real Zrzur fetches your page from
+its servers, and `localhost` there is not your computer. To see your code in the app
+without uploading it each time, use a **tunnel**: a program on your computer that gives a
+local port an `https` address on the internet. There are several, some free, or an SSH
+server of your own does it (`ssh -R`).
+
+1. Put your bot's id into `.env`, and start your game without the test room: `npm start`.
+2. Start the tunnel to port 4180. It shows an address, such as `https://name.tunnel.example`.
+3. Open that address in a browser. It must show your page at once: a page of the tunnel in
+   between ("you are about to visit …") would come to Zrzur instead of your game.
+4. Enter it as **Address while testing** and prove it as in step 2: the file in `page/.well-known/`
+   goes through the tunnel too. Then open the game from the shelf.
+
+Take a tunnel whose address stays the same, or you enter a new one each time. WebSockets have
+to go through it. **While it runs, everybody on the internet can reach that port**: open only
+the game's, keep checking launch tokens, and close it afterwards. Never send a tunnel's address
+to review.
+
+### 4. Review and shelf
+
+Press **Send to review**. A person of the Zrzur team opens your game and looks at the
+[rules](#safety). You get a message when it is published, or a note about what is
+missing. After that it is in the shelf for everybody, on servers that allow it.
+
+You can change your game on your server at any time. A change of the address, the
+permissions, the age, the name, the description or the cover needs a new review.
+
+## Everything by hand
+
+You can write each part yourself, for example in another language or in a server you
+already have. `serveActivity` and `joinRoom` do nothing that you can't do with these:
 
 | Part | Where it runs | From the SDK |
 |---|---|---|
-| Your page | in Zrzur, in a frame of its own | `@zrzur/sdk/activities` |
+| Your page | in Zrzur, in a frame of its own | `RoomApp` from `@zrzur/sdk/activities` |
 | Your server | at your place | `verifyLaunchToken` from `@zrzur/sdk/bot` |
-| Your bot | at your place, often in the same program | `interaction.launchActivity()` and three events |
+| Your bot, if you want one | at your place | `interaction.launchActivity()` and three events |
 
 Everything your page loads goes through Zrzur's gateway to your server. The page
-has an address of its own there, and can reach nothing else. You don't see
-people's IP addresses.
+has an address of its own there, and can reach nothing else.
 
-## From a bot to a running activity
-
-### 1. The page
+### The page
 
 `@zrzur/sdk/activities` is one file for the browser. It needs nothing else, not
 even a build step. Copy `node_modules/@zrzur/sdk/lib/activities/index.js` next to
@@ -62,7 +272,7 @@ your page as `zrzur-activities.js`, or let your bundler find it.
 
 Make the `RoomApp` as early as you can: Zrzur waits for its first message.
 
-### 2. The server
+### The server
 
 The page tells your server who is there. Anybody can write such a message, so it
 sends the launch token: a short statement signed by Zrzur.
@@ -114,13 +324,14 @@ await verifyLaunchToken(token, {
 | `clock` | Your computer's clock is wrong |
 | `keys` | Zrzur's public keys could not be read. Try again |
 
-### 3. The bot
+### A bot that opens it too (optional)
+
+People start activities from the shelf. If your bot already talks to them, it can bring
+the start card as well, from a button under its message or from a command:
 
 ```js
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (interaction.isChatInputCommand() && interaction.commandName === "draw") {
-    await interaction.launchActivity();
-  }
+  if (interaction.isButton() && interaction.customId === "play") await interaction.launchActivity();
 });
 ```
 
@@ -129,11 +340,7 @@ seconds, once. It works for commands, buttons, menus and forms, not for
 autocomplete. It opens the activity only for the person who pressed, and only
 after Zrzur's own card. They have to be in a voice room.
 
-Zrzur also makes an **entry command** with your activity. It opens the card
-directly, without asking your bot. Its type is
-`ApplicationCommandType.EntryPoint`, and there is one for each bot.
-
-### 4. Register it
+### Register it without the Developer Portal
 
 The owner does this, signed in as a person, not with the bot token:
 `PUT /bots/{bot}/room_app`. Send the whole activity every time.
@@ -171,13 +378,12 @@ ask Zrzur to look with `POST /bots/{bot}/room_app/verify_host` and
 Changing the addresses, the permissions, the age or the developer's name takes a
 published activity back to `testing`.
 
-### 5. Try it on your computer
+### The test room for a server of your own
 
-The example [Sketch Table](#example) has a test room: a page that plays Zrzur
-with up to four people side by side, without a bot or an account.
+The [test room](#the-test-room) comes with the SDK and works with any server:
 
 ```sh
-node host/index.mjs <your bot's id> http://127.0.0.1:<port of your server>
+node node_modules/@zrzur/sdk/test-room/index.mjs <your bot's id> http://127.0.0.1:<port of your server>
 ```
 
 Give `verifyLaunchToken` the `apiUrl` that it prints.
@@ -223,11 +429,19 @@ activity.
 | `signIn("identify")` | Zrzur's own sign-in box. Resolves with a code for your server; 4000 when they said no ([below](#signing-in)) |
 | `openLink(url)` | Opens a page outside, after a question. `false` when they said no |
 | `invite()` | Zrzur's own box to invite others. You don't hear who was invited |
+| `share("Come and play")` | The same, with your words, which the person can change. `false` when they didn't send it |
+| `choosePicture()` | The person chooses a picture from their computer. A `data:` address with it, or `null` |
+| `sharePicture("/shots/7.png")` | Offers to send a picture of the game to a chat. `false` when they didn't |
+| `openProfile(id)` | Shows the Zrzur profile of somebody in the activity |
+| `place()` | Names of the server and the room, the person's nickname. Needs `place.read` |
+| `followVoice(listener)` | Who is muted or deafened, now and later. Needs `voice.read` |
+| `setPlaying({ details, state, party })` | What the person's profile shows; `null` ends it. Needs `presence.write` |
 | `newLaunchToken()` | A new token for your server |
 | `close()` | Leaves the activity, for this person |
 | `command(cmd, args, evt)` | Any command by name |
 
-One question at a time: while a box is open, another one is refused with 4000.
+One question at a time: while a box is open, for three seconds after it, and while your page is
+not in use, another one is refused with 4000. So ask from a press.
 
 ### Signing in
 
@@ -316,34 +530,18 @@ A `RoomAppSession` has `id`, `channelId`, `channel`, `guildId`, `guild`,
 `client.fetchRoomAppSession(id)` asks for one by its id and throws `NotFound` once
 it is over.
 
+With `serveActivity`, a running bot can end a room at once instead of after five empty
+minutes: `client.on(Events.RoomAppSessionEnd, ({ id }) => activity.end(id))`.
+
 Events can be missed while the bot is not connected. After a restart, ask for the
 sessions you still keep.
 
 ## Bringing a Discord activity
 
-Zrzur speaks the same messages as Discord's Embedded App SDK, so a page that uses
-that library can run with it unchanged. Its handshake, participants, layout,
-sign-in, speaking events and links were tried in the test room with version
-2.5.0. Check yourself whether the terms of that library allow your use. With
-`@zrzur/sdk/activities` you don't need it, nor the sign-in.
-
-`authorize` and `authenticate` of that library work: they bring up Zrzur's box.
-`guilds` is our `servers.read`. `rpc.voice.read` and `rpc.activities.write` are no
-part of the sign-in: register them as permissions, and the start card asks for them.
-Any other scope is refused with 4002.
-
-| Part | What to change |
-|---|---|
-| App id | Your Zrzur bot's id |
-| Token exchange on your server | The address: `https://api.zrzur.com/oauth2/token`. The fields stay |
-| Calls to Discord's API | Zrzur's API; the answers look different |
-| Pictures from Discord's CDN | They are blocked. Use `avatar` from our library |
-| Ids | They are text. `BigInt(id)` fails, and a number column is too small |
-| `/.proxy/` in addresses | Works, and is not needed |
-| Addresses of other hosts | Enter each as a mapping, such as `/api` |
-
-Every command, event and scope, with what is different: [Coming from Discord](coming-from-discord.md).
-There is also an adapter, `@zrzur/sdk/activities/embedded`, for which one import changes.
+Zrzur speaks the same messages as Discord's Embedded App SDK. A page with that library
+runs unchanged, in the test room too (`zrzur-activity dev`), or with our adapter
+`@zrzur/sdk/activities/embedded`, for which one import changes. What you change, and every
+command, event and scope: [Coming from Discord](coming-from-discord.md).
 
 ## Rules and limits
 
@@ -368,7 +566,8 @@ What the page can't do, by design:
 
 **Before the launch token is checked, your server must not trust anything**: not
 the address that was asked for, not a header, not the size or number of messages,
-not a name or an id. Until then it is a stranger. So:
+not a name or an id. Until then it is a stranger. `serveActivity` does all of this for
+you. In a server of your own:
 
 - Let no request end the program. In Node.js, `new URL("//", base)` throws, and an
   error on a socket without a listener stops the process.
@@ -401,9 +600,8 @@ And after it:
 
 ## Example
 
-**Sketch Table** is a whole activity without a framework: a bot, a drawing board
-for everybody in the room, its server, seven languages, and the test room. Two
-commands start it on your computer.
+The starter above is a whole game. **Sketch Table** is a drawing board with every part
+written by hand: a bot, its own WebSocket server, signing in, seven languages.
 
 ## Zrzur specifics
 

@@ -218,6 +218,8 @@ export interface User {
   /** Their picture, at the activity's own address (only Zrzur has this) */
   avatar_url?: string;
   avatar_decoration_data?: null;
+  /** Only Zrzur, after `authenticate`: the id this account has in the list of people */
+  activity_user_id?: string;
   bot?: boolean;
   flags?: number | null;
   public_flags?: number | null;

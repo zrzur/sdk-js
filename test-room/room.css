@@ -1,0 +1,31 @@
+:root { color-scheme: dark; font: 500 14px/1.4 "IBM Plex Sans", "Segoe UI", sans-serif; background: #0a0b12; color: #eceef8; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+header, .bar { display: flex; align-items: center; gap: 8px; }
+h1 { margin: 0; font-size: 17px; }
+header p { flex: 1; margin: 0; color: #9aa0b8; }
+button, select { padding: 7px 12px; border: 0; border-radius: 10px; background: #1d1f31; color: inherit; font: inherit; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+button:hover, select:hover { background: #2c3049; }
+button:active { transform: scale(0.96); }
+button[aria-pressed="true"] { background: #1f6d49; }
+#problem { margin: 0; color: #ff8c9b; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 12px; }
+section { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 12px; border-radius: 12px; background: #11121c; }
+.bar { flex-wrap: wrap; }
+.bar strong { flex: 1; font-size: 15px; }
+.page { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; border-radius: 12px; overflow: hidden; }
+.page iframe { width: 100%; height: 100%; border: 0; border-radius: 12px; }
+.page.small iframe { width: 320px; height: 200px; }
+.page.grid iframe { width: 60%; height: 60%; }
+.page.full { position: fixed; inset: 0; z-index: 1; border-radius: 0; background: #000; }
+.page.full iframe { width: 100%; height: 100%; border-radius: 0; }
+.ask { position: absolute; inset: 0; display: grid; place-items: center; background: #0a0b12cc; }
+.ask div { max-width: 400px; padding: 18px; border-radius: 12px; background: #191b2a; }
+.ask p { margin: 0 0 14px; overflow-wrap: anywhere; }
+.ask button { margin-inline-end: 8px; background: #2c3049; }
+.ask button.yes { background: #b93860; }
+details pre { max-height: 160px; margin: 6px 0 0; overflow: auto; color: #9aa0b8; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+summary { cursor: pointer; color: #9aa0b8; }
+.playing { margin: 0; color: #9aa0b8; }
+.playing:empty { display: none; }

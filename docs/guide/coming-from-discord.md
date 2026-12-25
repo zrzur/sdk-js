@@ -4,7 +4,7 @@ You have an activity that runs on Discord, or you know its Embedded App SDK. Thi
 says what you change, and what each command, event, scope and parameter does on Zrzur.
 
 - [Three ways](#three-ways)
-- [What you change](#what-you-change)
+- [Try it](#try-it), [what you change](#what-you-change)
 - [Commands](#commands), [events](#events), [scopes](#scopes-and-permissions), [parameters](#parameters-of-the-page), [error codes](#error-codes)
 - [What is different on purpose](#what-is-different-on-purpose)
 - [What is proven, and what is not](#what-is-proven-and-what-is-not)
@@ -56,6 +56,18 @@ state and the rejoining with it, and `RoomApp` has shorter calls:
 | `initiateImageUpload`, `openShareMomentDialog` | `app.choosePicture()`, `app.sharePicture("/shots/7.png")` |
 | `openUserProfile` | `app.openProfile(id)` |
 | anything else | `app.command("GET_CONTEXT")` |
+
+## Try it
+
+```sh
+npm install --save-dev @zrzur/sdk
+npx zrzur-activity dev server.mjs
+```
+
+in the folder of your game: `server.mjs` is what starts its server, and it has to listen on
+`PORT`. Two people see the page side by side, without a bot or an account. For a server that is
+not Node.js, see [the test room for a server of your own](activities.md#the-test-room-for-a-server-of-your-own);
+for the real app, [your own computer in it](activities.md#in-the-real-app-from-your-own-computer).
 
 ## What you change
 
@@ -166,8 +178,9 @@ from a page the person is using. So open them from a press, and take a no as an 
 
 - **An id says who it is in your game, not on Zrzur.** The same person has another number in
   every activity. After `authenticate` with `identify`, `user.id` is the account's, and it is
-  **not** the one in the list of participants: keep `sdk.commands.getCurrentUser()` from
-  before the sign-in, or the `sub` of the launch token, to find the person in the list.
+  **not** the one in the list of participants. That one is `user.activity_user_id` beside it.
+  (Discord's own library leaves out fields it doesn't know: with it, keep the id from
+  `getCurrentUser()` before the sign-in.)
 - **No password of anybody, ever.** Sign-in is Zrzur's box.
 - **Nothing comes from other hosts**, not even with a mapping you forgot. See
   [a professional game](activities-professional.md#files).
@@ -184,7 +197,7 @@ don't know.
 | | |
 |---|---|
 | Every answer and event above, read by Discord's library 2.5.0 and its own checks | Proven by a test with the words the desktop app really says |
-| Hello, people, layout, sign-in, speaking and links in a browser with that library | Proven in the test room |
+| A page with that library, unchanged, in the test room: hello, people, place, voices, profile, picture, sharing, sign-in, links | Proven in a browser, and the same with the adapter |
 | A finished game made for Discord, by somebody else, in the desktop app | **Not yet proven** |
 | Picture, sharing and profile boxes with a real page | **Not yet proven**: tested without a window |
 | Phones and the web app | **Not yet there**: activities run in the desktop app for Windows |

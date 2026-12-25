@@ -705,3 +705,334 @@ export class RoomApp {
     if (!wanted) for (const id of [...this.#speaking]) this.#speaks(id, false);
   }
 }
+
+/* The live connection to the developer's own server: serveActivity() */
+
+/** As in `serveActivity`: bytes of one message, and Zrzur's gateway takes 60 a second */
+const LIVE_MAX = 16 * 1024;
+const LIVE_BURST = 80;
+const LIVE_PER_SECOND = 45;
+/** More than this waits for its turn: something sends far too much */
+const LIVE_QUEUE = 200;
+/** The server says something every 25 seconds: this long nothing is a dead line */
+const LIVE_SILENCE_MS = 60_000;
+/** Zrzur gives a new launch token at most this often */
+const TOKEN_EVERY_MS = 5_000;
+const AGAIN_MS = [1000, 2000, 5000, 10_000, 20_000];
+
+/**
+ * The words of the person's language, out of `{ en: …, ar: …, "zh-Hans": … }`.
+ * `de-AT` finds `de`, `zh-CN` finds `zh-Hans`, and everything else `en`.
+ */
+export function textsFor<T>(
+  all: Record<string, T>,
+  language: string = navigator.language,
+): T {
+  const short = language.toLowerCase().split(/[-_]/)[0];
+  const names = [language, short, short === "zh" ? "zh-Hans" : "en", "en"];
+  const found = names.find((name) => Object.hasOwn(all, name));
+  return all[found ?? Object.keys(all)[0]];
+}
+
+const OUTSIDE = {
+  en: "Open this in a voice room on Zrzur",
+  ar: "افتح هذه الصفحة في غرفة صوتية على زرزور",
+  de: "Öffne das in einem Sprachraum auf Zrzur",
+  fr: "Ouvre ceci dans un salon vocal sur Zrzur",
+  es: "Abre esto en una sala de voz de Zrzur",
+  ru: "Открой это в голосовой комнате Zrzur",
+  "zh-Hans": "请在 Zrzur 的语音房间中打开",
+};
+
+/** `open`, `lost` (it comes back by itself), or `over` for good */
+export type LiveConnection = "open" | "lost" | "over";
+
+export interface ActivityRoomEvents<S> {
+  /**
+   * Anything to draw changed: the state, the people, the connection or the
+   * language. One listener for this is enough for most pages.
+   */
+  change: void;
+  state: S;
+  people: readonly Participant[];
+  connection: LiveConnection;
+  /** What the server sent with `room.send()` or `person.send()` */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  message: any;
+}
+
+/** The page's side of a room of `serveActivity`. Made by `joinRoom()` */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export class ActivityRoom<S = any> {
+  #you = "";
+  #people: readonly { id: string; name: string }[] = [];
+  #state!: S;
+  #connection: LiveConnection = "lost";
+  #listeners = new Map<string, Set<(value: never) => unknown>>();
+  #socket: WebSocket | null = null;
+  #token: string | null;
+  #tokenAt = Date.now();
+  #tries = 0;
+  #again: ReturnType<typeof setTimeout> | undefined;
+  #silence: ReturnType<typeof setTimeout> | undefined;
+  #queue: string[] = [];
+  #left = LIVE_BURST;
+  #since = Date.now();
+  #sending: ReturnType<typeof setTimeout> | undefined;
+  #entered!: { resolve(): void; reject(error: ActivityError): void };
+  /** @internal */
+  readonly entered = new Promise<void>((resolve, reject) => {
+    this.#entered = { resolve, reject };
+  });
+
+  /** @internal */
+  constructor(
+    /** Zrzur's side: `signIn()`, `invite()`, `layout` and the rest */
+    readonly app: RoomApp,
+    readonly address: string,
+  ) {
+    this.#token = app.launchToken;
+    app.on("close", () => this.#over("The activity is over"));
+    app.on("participants", () => {
+      if (this.#connection !== "open") return;
+      this.#tell("people", this.people); // a picture may have come
+      this.#changed();
+    });
+    app.on("language", () => this.#changed());
+    void this.#connect();
+  }
+
+  /** The person at this screen */
+  get me(): Participant {
+    return this.people.find(({ id }) => id === this.#you) ?? this.app.user!;
+  }
+  /** Who is in the room, in the order they came, as the server sees it */
+  get people(): readonly Participant[] {
+    return this.#people.map(({ id, name }) => ({
+      id,
+      name,
+      avatar: this.app.participants.find((p) => p.id === id)?.avatar ?? null,
+    }));
+  }
+  /** `room.state` of the server. A copy: changing it here changes nothing */
+  get state(): S {
+    return this.#state;
+  }
+  get connection() {
+    return this.#connection;
+  }
+
+  /** The words of the person's language in Zrzur: see `textsFor` */
+  texts<T>(all: Record<string, T>): T {
+    return textsFor(all, this.app.language);
+  }
+
+  /** Listen; returns a function that stops it */
+  on<E extends keyof ActivityRoomEvents<S>>(
+    event: E,
+    listener: (value: ActivityRoomEvents<S>[E]) => unknown,
+  ) {
+    let all = this.#listeners.get(event);
+    if (!all) this.#listeners.set(event, (all = new Set()));
+    all.add(listener);
+    return () => void all.delete(listener);
+  }
+
+  /**
+   * Send an object to the server: `message(room, person, …)` gets it. `false`
+   * when it was not sent, because the connection is lost or far too much is
+   * waiting. Nothing is sent later on its own: the state shows what counts.
+   */
+  send(message: object): boolean {
+    const text = JSON.stringify(["message", message]);
+    if (new Blob([text]).size > LIVE_MAX)
+      throw new ActivityError("TooLarge", "The message is over 16 KB");
+    if (this.#connection !== "open" || this.#queue.length >= LIVE_QUEUE)
+      return false;
+    this.#queue.push(text);
+    this.#flush();
+    return true;
+  }
+
+  /** Not faster than the server and Zrzur's gateway take it */
+  #flush() {
+    const now = Date.now();
+    this.#left = Math.min(
+      LIVE_BURST,
+      this.#left + (Math.max(0, now - this.#since) / 1000) * LIVE_PER_SECOND,
+    );
+    this.#since = now;
+    while (this.#queue.length && this.#left >= 1) {
+      this.#left -= 1;
+      this.#socket?.send(this.#queue.shift()!);
+    }
+    clearTimeout(this.#sending);
+    if (this.#queue.length)
+      this.#sending = setTimeout(() => this.#flush(), 1000 / LIVE_PER_SECOND);
+  }
+
+  #tell(event: string, value?: unknown) {
+    for (const listener of [...(this.#listeners.get(event) ?? [])]) {
+      try {
+        (listener as (value: unknown) => unknown)(value);
+      } catch (error) {
+        reportError(error);
+      }
+    }
+  }
+  #changed() {
+    this.#tell("change");
+  }
+  #connected(now: LiveConnection) {
+    if (this.#connection === now) return;
+    this.#connection = now;
+    this.#tell("connection", now);
+    this.#changed();
+  }
+
+  async #connect() {
+    let token = this.#token;
+    this.#token = null; // good for one connection
+    if (!token) {
+      const wait = this.#tokenAt + TOKEN_EVERY_MS - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      if (this.#connection === "over") return;
+      this.#tokenAt = Date.now();
+      try {
+        token = await this.app.newLaunchToken();
+      } catch (error) {
+        if ((error as ActivityError).code === "Closed")
+          return this.#over("The activity is over");
+        return this.#lost("Zrzur gave no new launch token");
+      }
+    }
+    // it may have ended while Zrzur made the token
+    if ((this.#connection as LiveConnection) === "over") return;
+    const socket = new WebSocket(this.address);
+    this.#socket = socket;
+    const mine = () => this.#socket === socket;
+    this.#listen();
+    socket.onopen = () => socket.send(JSON.stringify(["hello", token]));
+    socket.onmessage = ({ data }) => mine() && this.#hear(data as string);
+    socket.onclose = ({ code, reason }) => {
+      if (!mine()) return;
+      if (code === 4410) return this.#over("The session is over");
+      if (code === 4409) return this.#over("It was opened in another window");
+      if (code === 4403) {
+        console.error(
+          `Your server refuses every launch token (${reason}): check ZRZUR_BOT_ID and ZRZUR_API_URL`,
+        );
+        return this.#over("The server is not set up");
+      }
+      this.#lost(
+        `The connection to your server ended (${code}${reason && ` ${reason}`})`,
+      );
+    };
+  }
+
+  /** Nothing heard for long: the line is dead, though nobody hung up */
+  #listen() {
+    clearTimeout(this.#silence);
+    this.#silence = setTimeout(
+      () => this.#lost("Your server says nothing"),
+      LIVE_SILENCE_MS,
+    );
+  }
+
+  #hear(text: string) {
+    this.#listen();
+    const [kind, value] = JSON.parse(text) as [string, never];
+    switch (kind) {
+      case "welcome": {
+        const { you, people, state } = value as Fields;
+        this.#you = you as string;
+        this.#people = people as { id: string; name: string }[];
+        this.#state = state as S;
+        this.#tries = 0;
+        this.#left = Math.min(this.#left, LIVE_BURST - 1);
+        this.#entered.resolve();
+        // the same news as always, for a page that listens to one thing only
+        this.#tell("people", this.people);
+        this.#tell("state", this.#state);
+        return this.#connected("open");
+      }
+      case "people":
+        this.#people = value;
+        this.#tell("people", this.people);
+        return this.#changed();
+      case "state":
+        this.#state = value;
+        this.#tell("state", value);
+        return this.#changed();
+      case "message":
+        return this.#tell("message", value);
+    }
+  }
+
+  #drop() {
+    clearTimeout(this.#silence);
+    clearTimeout(this.#sending);
+    clearTimeout(this.#again);
+    this.#queue = [];
+    const socket = this.#socket;
+    this.#socket = null;
+    socket?.close();
+  }
+
+  #lost(why: string) {
+    if (this.#connection === "over") return;
+    this.#drop();
+    const wait = AGAIN_MS[Math.min(this.#tries++, AGAIN_MS.length - 1)];
+    // not everybody at the same moment, after a server came back
+    const after = wait * (1 + Math.random() * 0.3);
+    console.warn(`${why}. Trying again in ${Math.round(after / 1000)} s`);
+    this.#again = setTimeout(() => void this.#connect(), after);
+    this.#connected("lost");
+  }
+
+  #over(why: string) {
+    if (this.#connection === "over") return;
+    this.#drop();
+    this.#entered.reject(new ActivityError("Closed", why));
+    this.#connected("over");
+  }
+}
+
+/**
+ * Everything a page needs for a game on `serveActivity`: starts Zrzur's side,
+ * connects to your server, and connects again when the line is lost. The page's
+ * `lang` and `dir` follow the person's language. Resolves once the room is there.
+ * Somebody who opens your address in a browser reads where to open it instead.
+ *
+ * ```js
+ * import { APP_ID, joinRoom } from "./zrzur.js";
+ *
+ * const room = await joinRoom(APP_ID);
+ * room.on("change", draw);
+ * draw();
+ * ```
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function joinRoom<S = any>(
+  appId: string,
+): Promise<ActivityRoom<S>> {
+  const page = document.documentElement;
+  const zrzur = new RoomApp(appId);
+  if (!zrzur.inside) {
+    document.body.textContent = textsFor(OUTSIDE);
+    page.dir = RIGHT_TO_LEFT.test(navigator.language) ? "rtl" : "ltr";
+  }
+  const app = await zrzur.ready();
+  const speak = () => {
+    page.lang = app.language;
+    page.dir = app.direction;
+  };
+  speak();
+  app.on("language", speak);
+  // beside the page, wherever that is; `ws` and `http` go together
+  const live = new URL("live", location.href);
+  live.protocol = live.protocol === "https:" ? "wss:" : "ws:";
+  const room = new ActivityRoom<S>(app, live.href);
+  await room.entered;
+  return room;
+}

@@ -10,6 +10,9 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 - For the bot, in `@zrzur/sdk/bot`: `interaction.launchActivity()`, `ApplicationCommandType.EntryPoint`, the `RoomAppSessionStart`, `RoomAppSessionUpdate` and `RoomAppSessionEnd` events with `RoomAppSession`, `client.fetchRoomAppSession()`, and `Routes.applicationRoomSession()` and `Routes.botRoomApp()`.
 - For the developer's own server: `verifyLaunchToken()` and `LaunchTokenError`. It checks Zrzur's signature (Ed25519) and every field, and takes a token once.
 - The activity routes and types (`RoomApp`, `RoomAppCard`, `RoomAppStarted`, `RoomAppSession` …) in the API types.
+- A game without the plumbing: `serveActivity()` in the new entry point `@zrzur/sdk/activities/server` (Node.js, no dependencies) serves the page, checks launch tokens, keeps sessions together, brings people back after a lost connection, shares a state and applies limits. `joinRoom()`, `ActivityRoom` and `textsFor()` in `@zrzur/sdk/activities` are the page's side.
+- The test room for activities: `zrzur-activity dev` shows an activity to two people side by side, without a bot or an account, and again after every save. It has the rules of Zrzur's gateway (sandbox, closed browser features, full screen only after a press), so nothing works there that fails in Zrzur by its rules. Also as `startHost()` from `@zrzur/sdk/activities/test-room`.
+- `create-zrzur-activity` (in this repository, not published yet): copies a starter, a game for two in 99 lines and seven languages.
 - `@zrzur/sdk/activities/embedded`: an adapter for pages written against Discord's Embedded App SDK. The same names, none of its code; one import changes.
 - In `RoomApp`: `place()`, `followVoice()`, `setPlaying()`, `choosePicture()`, `sharePicture()`, `share()` and `openProfile()`.
 - Bot guide: [Activities](docs/guide/activities.md).

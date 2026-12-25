@@ -12,6 +12,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { Bridge, plain } from "../../test-room/bridge.js";
+import protocol from "../../test-room/protocol.js";
 import { answering, host, say } from "./helpers/framed.mjs";
 
 const said = JSON.parse(readFileSync(new URL("fixtures/activities-protocol-1.json", import.meta.url), "utf8"));
@@ -120,4 +122,66 @@ test("a no of the person is an answer; anything else is an error", async () => {
   assert.equal(await room.sharePicture("/a.png"), false);
   why = "This picture can't be shared";
   await assert.rejects(room.sharePicture("/a.png"), { code: 4000 });
+});
+
+/** `{ a: "x", b: [1] }` as `{ a: "string", b: ["number"] }` */
+const shape = (v) => (v === null ? "null" : Array.isArray(v) ? v.slice(0, 1).map(shape) : typeof v === "object" ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, shape(x)])) : typeof v);
+
+test("the test room says it in the same shape as the app", async () => {
+  let clock = 1e9;
+  const sent = [];
+  const room = new Bridge({
+    app: "draw", name: "Sketch", me: { id: "1", name: "Lina" }, people: [{ id: "1", name: "Lina" }, { id: "2", name: "Omar", avatar: "/.zrzur/avatar/2" }], language: "en", layout: "focused", channelId: "ROOM",
+    registered: protocol.permissions, allowed: protocol.permissions, friends: ["2"], address: "https://page.example/",
+    place: { server: { id: "SERVER", name: "Friends" }, room: { id: "ROOM", name: "Games", topic: "Fridays" }, nick: "Lin", color: "#ff8800", rights: "2097152" },
+    now: () => (clock += 5000), send: (m) => sent.push(m), launchToken: async () => "T", askLink: async () => true, invite: async () => {}, checkToken: async () => ({ scopes: ["identify"], user: { _id: "01L", username: "lina", discriminator: "0001" } }),
+    choosePicture: async () => "data:image/png;base64,AA==", sharePicture: async () => true, share: async () => true, openProfile: async () => {},
+  });
+  await room.hear('[0,{"v":1,"encoding":"json","client_id":"draw","frame_id":"f"}]');
+  assert.deepEqual(shape(sent[0]), shape(said.ready));
+  const args = { access_token: "zat_1", channel_id: "ROOM", guild_id: "SERVER", user_id: "2", id: "2", url: "https://a.example", mediaUrl: "/a.png", message: "x", quest_id: "7", activity: { details: "Level 3", party: { size: [1, 4] } } };
+  const ask = async (cmd, evt) => {
+    const from = sent.length;
+    await room.hear(JSON.stringify([1, { cmd, evt, nonce: "n", args }]));
+    return sent.slice(from);
+  };
+  room.setVoice("1", {});
+  room.setVoice("2", { muted: true });
+  const mine = new Map();
+  for (const cmd of answers.keys()) {
+    const [frame] = await ask(cmd);
+    if (cmd !== "GET_CURRENT_USER" && cmd !== "GET_CURRENT_USER_GUILD_MEMBER") assert.deepEqual(shape(frame[1].data), shape(answers.get(cmd).data), cmd);
+    assert.equal(frame[1].evt, null, cmd);
+    mine.set(cmd, frame);
+  }
+  const first = new Map();
+  for (const evt of Object.keys(protocol.events)) for (const [, frame] of (await ask("SUBSCRIBE", evt)).slice(1)) first.set(evt, frame);
+  for (const [evt, frame] of first) {
+    const theirs = said.events.find(([, f]) => f.evt === evt);
+    assert.ok(theirs, `the app says nothing about ${evt}`);
+    if (evt !== "ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE") assert.deepEqual(shape(frame), shape(theirs[1]), evt);
+  }
+  assert.equal(first.size, 6);
+});
+
+test("every command of the table is known, nothing else", async () => {
+  const sent = [];
+  const room = new Bridge({ app: "draw", me: { id: "1", name: "Lina" }, people: [], language: "en", layout: "focused", channelId: "ROOM", registered: [], allowed: [], send: (m) => sent.push(m), launchToken: async () => "T", askLink: async () => true, invite: async () => {}, askSignIn: async () => false, checkToken: async () => null });
+  await room.hear('[0,{"v":1,"encoding":"json","client_id":"draw","frame_id":"f"}]');
+  for (const [cmd, rule] of Object.entries(protocol.commands)) {
+    if (cmd.endsWith("SUBSCRIBE")) continue;
+    await room.hear(JSON.stringify([1, { cmd, nonce: "n", args: {} }]));
+    const { evt, data } = sent.at(-1)[1];
+    const code = evt === "ERROR" ? data.code : null;
+    if (rule.refused) assert.equal(code, rule.refused, cmd);
+    else assert.equal(code === 4006, !!rule.needs, `${cmd} ${code}`);
+    if (!rule.refused) assert.notEqual(code, 4002, cmd);
+  }
+  for (const [text, line] of protocol.plainText) assert.equal(plain(text), line, text);
+});
+
+const desktop = new URL("../../../act-bridge/apps/desktop/src/ui/activity/protocol-1.json", import.meta.url);
+const table = process.env.ZRZUR_PROTOCOL ?? fileURLToPath(desktop);
+test("the app is tested against the same table", { skip: !existsSync(table) && "no desktop repository (ZRZUR_PROTOCOL)" }, () => {
+  assert.deepEqual(protocol, JSON.parse(readFileSync(table, "utf8")));
 });

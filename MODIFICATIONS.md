@@ -14,5 +14,6 @@ Size of the change against that commit, before publication cleaning: 193 files c
 - 2026-12-18: live progress bar in embeds (proposal 0050): the `EmbedProgress` type, the `Progress` helper and `EmbedBuilder.progress()`.
 - 2026-12-25: `activities/embedded`, an adapter with the names of Discord's Embedded App SDK, written for Zrzur without its code (proposal 0067).
 - 2026-12-24: activities of bots (proposal 0067): the `activities` entry point, launch tokens, session events and `launchActivity()`.
+- 2026-12-25: activities: `serveActivity()`, `joinRoom()`, the test room and the starter `create-zrzur-activity`.
 
 Git history was not carried over; this repository starts with a single initial commit.
