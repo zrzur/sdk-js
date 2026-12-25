@@ -469,6 +469,8 @@ export const Common = Object.freeze({
     GUILD_STAGE_VOICE: 13,
     GUILD_DIRECTORY: 14,
     GUILD_FORUM: 15,
+    GUILD_MEDIA: 16,
+    GUILD_APP: 21,
   } as const),
   LayoutModeTypeObject: Object.freeze({
     UNHANDLED: -1,

@@ -14,6 +14,9 @@ set("addEventListener", (type, listener) => type === "message" && heard.add(list
 set("removeEventListener", (type, listener) => heard.delete(listener));
 host.failed = [];
 
+/** A new page: nobody of the one before listens any more */
+export const fresh = () => heard.clear();
+
 /** The window around the page says something (or, with `from`, somebody else) */
 export function say(data, from = {}) {
   for (const listener of [...heard]) listener({ source: host, origin: ORIGIN, data: structuredClone(data), ...from });

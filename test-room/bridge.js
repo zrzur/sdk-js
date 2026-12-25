@@ -246,8 +246,8 @@ export class Bridge {
 
   /** One question at a time: a page can't bury the person in boxes */
   async #ask(kind, question, isNo = (answer) => !answer) {
-    if (this.#asking || this.#o.now() - this.#askedAt < ASK_AGAIN_MS) throw new Refused(4000, "Another question is open");
-    if ((this.#refused.get(kind) ?? 0) >= REFUSALS) throw new Refused(4000, "The person said no");
+    if (this.#asking || this.#o.now() - this.#askedAt < ASK_AGAIN_MS) throw new Refused(4000, "Another question is open, or was a moment ago: ask again in a few seconds, from a press");
+    if ((this.#refused.get(kind) ?? 0) >= REFUSALS) throw new Refused(4000, "The person said no: don't ask again in this session");
     this.#asking = true;
     const opened = this.#opens;
     let answer;
@@ -266,7 +266,7 @@ export class Bridge {
   async #do(cmd, args, evt) {
     const o = this.#o;
     const rule = Object.hasOwn(protocol.commands, cmd) ? protocol.commands[cmd] : { refused: 4002 };
-    if (rule.refused) throw new Refused(rule.refused, rule.refused === 4002 ? "Invalid command" : "Nothing is for sale on Zrzur: getSkus() is empty, hide the shop then");
+    if (rule.refused) throw new Refused(rule.refused, rule.refused === 4002 ? "Invalid command: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all" : "Nothing is for sale on Zrzur: getSkus() is empty, hide the shop then");
     this.#need(rule.needs);
     const { server, room } = o.place;
     const one = (id) => o.people.find((p) => p.id === id);
@@ -274,7 +274,7 @@ export class Bridge {
       case "SUBSCRIBE":
       case "UNSUBSCRIBE": {
         const event = typeof evt === "string" && Object.hasOwn(protocol.events, evt) ? protocol.events[evt] : null;
-        if (!event) throw new Refused(4004, "Invalid event");
+        if (!event) throw new Refused(4004, "Invalid event: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all");
         if (cmd === "UNSUBSCRIBE") this.#events.delete(evt);
         else {
           this.#need(event.needs);
@@ -300,7 +300,7 @@ export class Bridge {
         return { use_interactive_pip: false };
       case "OPEN_EXTERNAL_LINK": {
         const url = safeLink(args.url);
-        if (!url) throw new Refused(4000, "Invalid address");
+        if (!url) throw new Refused(4000, "Invalid address: a whole one is needed, such as https://example.com/page");
         return { opened: await this.#ask("link", () => o.askLink(url)) };
       }
       case "OPEN_INVITE_DIALOG":
@@ -323,7 +323,7 @@ export class Bridge {
         if (args.client_id !== undefined && args.client_id !== o.app) throw new Refused(4007, "Invalid client id");
         const said = args.scope ?? args.scopes ?? [];
         const wanted = typeof said === "string" ? said.split(/\s+/).filter(Boolean) : said;
-        if (!Array.isArray(wanted) || wanted.length > 32 || wanted.some((s) => !NO_SCOPES.has(s) && !Object.hasOwn(SCOPES, s))) throw new Refused(4002, "Invalid scope");
+        if (!Array.isArray(wanted) || wanted.length > 32 || wanted.some((s) => !NO_SCOPES.has(s) && !Object.hasOwn(SCOPES, s))) throw new Refused(4002, "Invalid scope: identify and guilds can be asked for here");
         const scopes = [...new Set(wanted.filter((s) => !NO_SCOPES.has(s)).map((s) => SCOPES[s]))].sort();
         if (!scopes.length) scopes.push("identify");
         const challenge = args.code_challenge ?? null;
@@ -427,7 +427,7 @@ export class Bridge {
         return { opened: true };
       }
     }
-    throw new Refused(4002, "Invalid command");
+    throw new Refused(4002, "Invalid command: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all");
   }
 
   #need(what) {
