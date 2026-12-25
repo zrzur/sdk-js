@@ -747,12 +747,12 @@ export class RoomApp {
 
 /* The live connection to the developer's own server: serveActivity() */
 
-/** As in `serveActivity`: bytes of one message, and Zrzur's gateway takes 60 a second */
+/** As in `serveActivity`: bytes of one message, and Zrzur's gateway takes 150 a second */
 const LIVE_MAX = 16 * 1024;
-const LIVE_BURST = 80;
-const LIVE_PER_SECOND = 45;
+const LIVE_BURST = 200;
+const LIVE_PER_SECOND = 125;
 /** More than this waits for its turn: something sends far too much */
-const LIVE_QUEUE = 200;
+const LIVE_QUEUE = 400;
 /** The server says something every 25 seconds: this long nothing is a dead line */
 const LIVE_SILENCE_MS = 60_000;
 /** Zrzur gives a new launch token at most this often */

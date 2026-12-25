@@ -118,7 +118,7 @@ are left out, except `.well-known`.
 | `room.app` | Zrzur's side: [invite, sign in, permissions, who speaks](#the-pages-library) |
 
 `joinRoom` also sets `lang` and `dir` of the page, so Arabic is written from the right.
-About 45 messages a second go out; for a pen or a mouse, collect a few points in one.
+About 125 messages a second go out; for a pen or a mouse, collect a few points in one.
 
 ### The test room
 

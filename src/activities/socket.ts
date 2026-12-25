@@ -18,8 +18,8 @@ const ALIVE_MS = 30_000;
 /** Pieces of one message. Empty ones have no size, so the size alone is no limit */
 const MAX_PIECES = 32;
 /** Frames of every kind, pings and pieces too: so many at once, so many a second */
-const FRAME_BURST = 300;
-const FRAMES_PER_SECOND = 100;
+const FRAME_BURST = 600;
+const FRAMES_PER_SECOND = 300;
 /** A connection that was refused or closed gets this long to go */
 const GO_MS = 1000;
 

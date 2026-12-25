@@ -36,8 +36,8 @@ const MAX_WAITING = 500;
 /** Bytes of one message from a page */
 const MAX_MESSAGE = 16 * 1024;
 /** Messages of one person: so many at once, so many a second. As at Zrzur's gateway */
-const BURST = 120;
-const PER_SECOND = 60;
+const BURST = 300;
+const PER_SECOND = 150;
 /** Zrzur's gateway passes on 256 KB at most in one message */
 const MAX_SENT = 250_000;
 /** The state goes out at most this often */

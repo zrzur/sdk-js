@@ -192,7 +192,7 @@ test("somebody with a good token who does not behave", async () => {
     assert.equal(await one.closed, code, text.slice(0, 30));
   }
   const fast = await cheat("C");
-  for (let i = 0; i < 200; i++) fast.say({ i });
+  for (let i = 0; i < 500; i++) fast.say({ i });
   assert.equal(await fast.closed, "1008 too fast");
 
   const one = await cheat("C");

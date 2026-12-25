@@ -89,11 +89,27 @@ test("much at once goes out slowly enough, and in order", async () => {
   server = await serve(api, files.at, { message: (_, __, { i }) => void got.push(i) });
   const { room } = await join();
   let taken = 0;
-  for (let i = 0; i < 400; i++) taken += room.send({ i });
-  assert.ok(taken >= 200 && taken < 400, `${taken} taken`);
+  for (let i = 0; i < 900; i++) taken += room.send({ i });
+  assert.ok(taken >= 400 && taken < 900, `${taken} taken`);
   await until(() => got.length === taken, "all that were taken", 10_000);
   assert.deepEqual(got, Array.from({ length: taken }, (_, i) => i));
   assert.equal(room.connection, "open", "the server never had to say too fast");
+});
+
+test("a game that sends every picture of a fast screen stays connected", async () => {
+  let got = 0;
+  server = await serve(api, files.at, { message: () => void got++ });
+  const { room } = await join();
+  const began = performance.now();
+  let sent = 0;
+  while (performance.now() - began < 5000) {
+    // 120 pictures a second, whatever the timer of this computer does
+    for (const due = ((performance.now() - began) / 1000) * 120; sent < due; sent++) assert.ok(room.send({ sent }));
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  await until(() => got === sent, "every one arrived", 10_000);
+  assert.ok(sent > 550, `${sent} sent`);
+  assert.equal(room.connection, "open");
 });
 
 test("the server starts again: the page is back by itself, with a new token, and nobody asks for one too often", async () => {
