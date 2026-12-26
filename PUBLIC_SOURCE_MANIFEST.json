@@ -190,14 +190,14 @@
     },
     {
       "path": "docs/guide/activities-professional.md",
-      "sha256": "9a311934924fdbdc52f5675ffcfc30f03e58a4295365d1efedb6a0a505ddd64d",
-      "bytes": 10077,
+      "sha256": "151353ee4604befc2bfe35316d086174964d0c4929ba010eee7f4ff6614b346d",
+      "bytes": 10243,
       "category": "public-documentation"
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "963f2ed7bcabd023ec72332982fafafeaad6703dc1eb5e30861d73d53a77c016",
-      "bytes": 30385,
+      "sha256": "83ead2b65b2558b334fe17bc24d503246d899117d52e69961412f74952c9740b",
+      "bytes": 31411,
       "category": "public-documentation"
     },
     {
