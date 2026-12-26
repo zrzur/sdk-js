@@ -143,11 +143,16 @@ already. Pages (`.html`) are never kept, whatever they are called, because they 
 other files.
 
 With a server of your own, send the same `Cache-Control`, without a `Set-Cookie`. The
-desktop app keeps files of up to 128 MB, and 1 GB of one activity. Never mark
-something as `public` that is meant for one person. Files that a worker loads by itself, and
-parts of a file (`Range`), come from your server every time: load large files in the page and
-hand them to the worker. Everything is deleted when a new version of the activity is
-approved, or its address changes.
+desktop app keeps files of up to 75 MB, and 1 GB of one activity. Files sent with gzip or
+Brotli are kept too, if they are no larger than that when unpacked. Of files that load at the
+same time, up to 90 MB together are kept, and a compressed one only if no other is on its
+way: of several compressed files side by side, each start keeps one more. So split large files
+into parts of about 10 MB, and send them uncompressed if compression saves little.
+
+Never mark something as `public` that is meant for one person. Files that a worker loads by
+itself, and parts of a file (`Range`), come from your server every time: load large files in
+the page and hand them to the worker. Everything is deleted when a new version of the activity
+is approved, or its address changes.
 
 **How much one person may load.** Unless the host sets another number, one person may load
 1 GB of one activity in an hour, and one file may have 200 MB. What the desktop app takes
