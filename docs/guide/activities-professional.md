@@ -105,7 +105,8 @@ it from your server, so people's addresses stay hidden from you and strangers st
 - **Paths without a host**: `./assets/ship.glb`. What a library loads from another host needs
   a [mapping](activities.md#2-the-developer-portal), or a copy on your server.
 - **One file: up to 200 MB. One person: up to 1 GB in an hour**, files and messages together.
-  Opening the game again does not start the count anew.
+  Opening the game again does not start the count anew. After that every request gets a `429`
+  until the hour is over: [what to do about it](activities.md#large-games-load-once).
 - **The whole activity: up to 20 GB in an hour**, everybody together. A game that loads 20 MB
   can be opened about 1000 times in an hour, one of 200 MB about 100 times: size counts.
 - **Load a little first.** Assume that everybody loads everything at each start. Show something within three seconds and the rest while they play. 20 MB before the first
@@ -117,7 +118,7 @@ it from your server, so people's addresses stay hidden from you and strangers st
 - At most 64 requests run at once for one person, 1500 in a burst: put hundreds of small files
   into a few.
 
-These are the usual numbers; who hosts Zrzur can set others.
+The numbers for files, people and the whole activity are the defaults; who hosts Zrzur can set others.
 
 ## The place on the screen
 

@@ -149,6 +149,22 @@ parts of a file (`Range`), come from your server every time: load large files in
 hand them to the worker. Everything is deleted when a new version of the activity is
 approved, or its address changes.
 
+**How much one person may load.** Unless the host sets another number, one person may load
+1 GB of one activity in an hour, and one file may have 200 MB. What the desktop app takes
+from its own disk does not count; opening the game again does not start the count anew.
+When the limit is reached, a file that is on its way breaks off, and every request after it
+gets the status `429` until the hour is over. `fetch` does not throw for a `429`: look at
+`response.ok`, and tell the player instead of asking again and again. So:
+
+- Keep the first start well below the limit. People on a phone, or with an app that
+  keeps nothing, load everything at every start.
+- Load a level when it is needed, not all of them at the beginning.
+- Give large files a name with a hash, so that they are loaded once.
+- Work in the test room while you change large files. It has no such limit; in Zrzur, loading
+  a game of 200 MB five times in an hour reaches it.
+
+The other limits are in [A professional game](activities-professional.md#files).
+
 ### The test room
 
 The controls above a box play the app: another language, a small picture, somebody who
