@@ -277,6 +277,8 @@ export async function handleEvent(
       break;
     }
     case "MessageDelete": {
+      // the mention goes with its message, seen here before or not
+      client.channelUnreads.dropMentions(event.channel, [event.id]);
       if (client.messages.getOrPartial(event.id)) {
         const message = client.messages.getUnderlyingObject(event.id);
         client.emit("messageDelete", message);
@@ -285,6 +287,7 @@ export async function handleEvent(
       break;
     }
     case "BulkMessageDelete": {
+      client.channelUnreads.dropMentions(event.channel, event.ids);
       batch(() =>
         client.emit(
           "messageDeleteBulk",
