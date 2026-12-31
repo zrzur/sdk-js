@@ -196,8 +196,8 @@
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "f6265650c92e1fb89c9acde2ce44e4ed1025751af7e7e4310543b49c80d22d3e",
-      "bytes": 33222,
+      "sha256": "d696aabab07f1908016a3fff712d8d2a8f9c3d784aa0c13660277dde32cacf05",
+      "bytes": 33244,
       "category": "public-documentation"
     },
     {
@@ -1246,8 +1246,8 @@
     },
     {
       "path": "test/unit/activities-server.test.mjs",
-      "sha256": "81241909c729ce5983b4602f1c6236e51033815087c3fba99644387f929c24e8",
-      "bytes": 12926,
+      "sha256": "58cd1fa776a9f5b92c51de19a090f8815fe11554d7defbd7364501863eecd51c",
+      "bytes": 14343,
       "category": "synthetic-test-source-or-fixture"
     },
     {
