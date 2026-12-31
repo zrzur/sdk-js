@@ -233,6 +233,24 @@ On the bot's **Activity** tab, press **Set up an activity**. It asks for:
 record. Then press **Check now**. Leave it there: Zrzur looks every day. When it is gone you
 get a message, and after 7 days without it the activity pauses until the address is proved again.
 
+#### The id of your game
+
+Zrzur makes it when you create the bot: 26 letters and digits, such as
+`01J8ZK3V7Q9M2X4C6B8N0P1R5T`. It is on the bot's **General** tab as **Application ID**,
+with a button to copy it. It never changes, also when the name, the picture or your
+domain does. Your domain is only where the page lives; the id is what the game is.
+
+| Id | What it names | Secret? |
+|---|---|---|
+| Application ID | The game, everywhere: `/activities/<id>`, `/applications/<id>/…`, `BOT_ID` in your server | No |
+| Session (`roomSession`) | One round of people in one room. New each time | No, but prove it with the launch token |
+| A person's `id` | One player in your game only, another one in every other game | No |
+| Bot token | Proves to Zrzur that your server is yours | **Yes** |
+
+People never load your page from your own address. Zrzur gives every game an address
+of its own, made from its id, and passes the requests on. So one game cannot read what
+another one stored, and your server never sees a player's internet address.
+
 ### 3. Try it with friends
 
 Press **Let testers in**. Now you and up to 10 testers can open it, nobody else.
