@@ -242,8 +242,8 @@ domain does. Your domain is only where the page lives; the id is what the game i
 
 | Id | What it names | Secret? |
 |---|---|---|
-| Application ID | The game, everywhere: `/activities/<id>`, `/applications/<id>/…`, `BOT_ID` in your server | No |
-| Session (`roomSession`) | One round of people in one room. New each time | No, but prove it with the launch token |
+| Application ID | The game, everywhere: `/activities/<id>`, `/applications/<id>/…`, `ZRZUR_BOT_ID` for `serveActivity` | No |
+| Session (`sessionId`) | One round of people in one room. New each time | No, but prove it with the launch token |
 | A person's `id` | One player in your game only, another one in every other game | No |
 | Bot token | Proves to Zrzur that your server is yours | **Yes** |
 
