@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e2d81ecd5fdce44caae14f89f0210f60412b19ebca2bfe6a317d22d76a486ccf",
-      "bytes": 47941,
+      "sha256": "95d67afc2184e546ac35be7b1fd099d15d6f6dc3a673072667879c6fec8cf6ae",
+      "bytes": 48224,
       "category": "public-documentation"
     },
     {
@@ -658,8 +658,8 @@
     },
     {
       "path": "src/solid/classes/Channel.ts",
-      "sha256": "04d30a7a5e7089a9c76e3d4341536e0e35097b2498fd40af9cb4046d1f0d96ea",
-      "bytes": 36029,
+      "sha256": "ea3de8f1b561a96d11d93bc68a9d7a4fe836e5007c2100f80a9a86e6d83ea6a3",
+      "bytes": 38046,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -880,8 +880,8 @@
     },
     {
       "path": "src/solid/hydration/channel.ts",
-      "sha256": "74dde052e30afc5aae3c8c5a8a9ed87ae1730746c8f5232e75fd466adcbda643",
-      "bytes": 7865,
+      "sha256": "491e1a1dacca62e7ac7d72a790141a0ce410fb8aedbc4790c8ec8b03002f1c39",
+      "bytes": 8043,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1170,6 +1170,12 @@
       "path": "test/unit/examples.test.mjs",
       "sha256": "c0cc7276af2d6df54c2fb953e9cc99f1f95062653677c0672a83290c6213c55d",
       "bytes": 1167,
+      "category": "synthetic-test-source-or-fixture"
+    },
+    {
+      "path": "test/unit/forum-posts.test.mjs",
+      "sha256": "b4bd19784e364a18a8786dbcb74e2ade5fe3fefe6986f0bcbb8769eb1549ba05",
+      "bytes": 1780,
       "category": "synthetic-test-source-or-fixture"
     },
     {
