@@ -9,6 +9,36 @@ import type { Guild } from "./guild.js";
 /** Someone in a session of the bot's activity */
 export type RoomAppPerson = APITypes.RoomAppPerson;
 
+/** What `client.createActivityLink()` takes */
+export interface ActivityLinkInput {
+  /** 1 to 60 characters on one line */
+  title: string;
+  /** At most 160 characters on one line */
+  description?: string;
+  /** PNG, JPEG or WebP, at least 640 × 360, 16:9 */
+  picture?: {
+    name: string;
+    data: Blob | ArrayBuffer | Uint8Array;
+    type?: string;
+  };
+  /** `app.customId` for whoever opens it: 1 to 64 of `A-Z a-z 0-9 . _ ~ -` */
+  customId?: string;
+}
+
+/** A link to the bot's activity with a title and a picture of its own */
+export interface ActivityLink {
+  /** For `app.share("Your turn", { linkId })` */
+  id: string;
+  /** What comes after the address of the app: `/activities/<bot>?link=<id>` */
+  path: string;
+  title: string;
+  description: string;
+  customId: string | null;
+  createdAt: Date;
+  /** The card then becomes the activity's usual one */
+  expiresAt: Date | null;
+}
+
 /**
  * A running session of the bot's activity: where it runs and who is in it.
  * People have the id the activity knows them by (the same as in the page and

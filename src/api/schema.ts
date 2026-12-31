@@ -8048,6 +8048,50 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/bots/{target}/room_app_links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Fetch Activity Links
+         * @description The links of your bot's activity that stay. Those its bot made are not in the list.
+         */
+        get: operations["room_app_links_fetch_links"];
+        put?: never;
+        /**
+         * Create Activity Link
+         * @description A link to the activity with a title, a line and a picture of its own, for `/activities/<bot>?link=<id>`. Made by the owner it stays until it is deleted (50 at most). Made with the bot's token, such as by the game's server while people play, it is good for 30 days.
+         */
+        post: operations["room_app_links_create_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bots/{target}/room_app_links/{link}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Activity Link
+         * @description Its card in messages becomes the activity's usual one.
+         */
+        delete: operations["room_app_links_delete_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/channels/{target}/room_apps": {
         parameters: {
             query?: never;
@@ -18106,6 +18150,46 @@ export type components = {
             test?: boolean;
             /** @description Its bot is on this server */
             installed: boolean;
+        };
+        /** @description A link to an activity with words and a picture of its own, for a message: a promotion, or "your turn" of one game */
+        RoomAppLink: {
+            _id: string;
+            /** @description The bot */
+            app: string;
+            title: string;
+            description?: string;
+            picture?: components["schemas"]["File"] | null;
+            /** @description The page of whoever opens the link hears it, unless the link itself carries another one */
+            custom_id?: string | null;
+            /**
+             * Format: int64
+             * @description Milliseconds since 1970
+             */
+            created_at: number;
+            /**
+             * Format: int64
+             * @description Good until then; without it, until its owner takes it away
+             */
+            until?: number | null;
+        };
+        DataCreateRoomAppLink: {
+            /** @description 1 to 60 characters on one line */
+            title: string;
+            /**
+             * @description At most 160 characters on one line
+             * @default
+             */
+            description?: string;
+            /**
+             * @description Id of a picture you uploaded (`banners`), at least 640 x 360
+             * @default null
+             */
+            picture?: string | null;
+            /**
+             * @description 1 to 64 of `A-Z a-z 0-9 . _ ~ -`
+             * @default null
+             */
+            custom_id?: string | null;
         };
         /** @description The activity of a bot that is open in a room */
         RoomActivityApp: {
@@ -34158,6 +34242,100 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RoomAppOwned"];
                 };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    room_app_links_fetch_links: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomAppLink"][];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    room_app_links_create_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataCreateRoomAppLink"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomAppLink"];
+                };
+            };
+            /** @description An error occurred. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    room_app_links_delete_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                target: components["schemas"]["Id"];
+                link: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description An error occurred. */
             default: {

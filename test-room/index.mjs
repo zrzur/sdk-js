@@ -117,7 +117,7 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
       // what a shared link says; the real server refuses anything else
       const from = { ...(/^[\w.~-]{1,64}$/.test(custom ?? "") && { custom_id: custom }), ...(/^\d{1,18}$/.test(referrer ?? "") && { referrer_id: referrer }) };
       tickets.set(ticket, { session, person, from, until: Date.now() + TICKET_MS });
-      return { id: idOf(person), name: NAMES[person], open: `${here.page(person)}/.zrzur/start?ticket=${ticket}` };
+      return { id: idOf(person), name: NAMES[person], launch: from, open: `${here.page(person)}/.zrzur/start?ticket=${ticket}` };
     },
     token: (who) => (inSession(who) ? { token: launchToken(who.session, who.person) } : null),
     leave: (who) => {

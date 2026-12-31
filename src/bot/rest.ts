@@ -426,6 +426,10 @@ export const Routes = {
   // activities
   /** The activity of a bot (its owner's sign-in, not the bot token) */
   botRoomApp: (botId: string) => `/bots/${botId}/room_app` as const,
+  /** Links to the activity with a title and a picture of their own */
+  botRoomAppLinks: (botId: string) => `/bots/${botId}/room_app_links` as const,
+  botRoomAppLink: (botId: string, linkId: string) =>
+    `/bots/${botId}/room_app_links/${linkId}` as const,
   /** A running session of the bot's own activity */
   applicationRoomSession: (applicationId: string, sessionId: string) =>
     `/applications/${applicationId}/room_sessions/${sessionId}` as const,

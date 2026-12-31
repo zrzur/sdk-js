@@ -112,6 +112,7 @@ Each helper returns a Zrzur path. A "guild" in a helper's name is a Zrzur server
 | `guildScheduledEvent(guildId, eventId)` | `/servers/{guildId}/events/{eventId}` |
 | `applicationRoomSession(applicationId, sessionId)` | `/applications/{applicationId}/room_sessions/{sessionId}` (Zrzur only: a session of the bot's [activity](activities.md)) |
 | `botRoomApp(botId)` | `/bots/{botId}/room_app` (Zrzur only: the owner's sign-in, not the bot token) |
+| `botRoomAppLinks(botId)`, `botRoomAppLink(botId, linkId)` | `/bots/{botId}/room_app_links`, `…/{linkId}` (Zrzur only: [links with a picture of their own](activities.md#links-with-a-picture-of-their-own)) |
 | `user(userId = "@me")` | `/users/{userId}` |
 | `userDM(userId)` | `/users/{userId}/dm` (Zrzur only: GET opens the DM) |
 | `userChannels()` | `/users/dms` |

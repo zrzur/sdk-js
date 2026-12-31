@@ -113,6 +113,8 @@ export class Bridge {
   /** person -> { muted, deafened }, of those who let others know */
   #voice = new Map();
   #opens = 0;
+  /** Friends as the page last heard them */
+  #told = [];
 
   /**
    * `app`, `me: {id, name}`, `people`, `language`, `layout`, `channelId`, `registered` (permissions the
@@ -122,8 +124,8 @@ export class Bridge {
    * `closeBox()`: the page that asked is gone, so its open box goes too, as a no.
    * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic, type}, nick, color, rights };
    * a private chat has `server: null`, and `type` is Discord's: 0 text, 1 private chat, 2 voice),
-   * `friends()` (ids of those who are friends and allowed it too), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, referrer_id })`,
-   * `openProfile(id)` and `show(playing)`.
+   * `friends()` (ids of those who are friends and allowed it too), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, link_id, referrer_id })`,
+   * `openProfile(id)` and `show(playing)`, and `launch` ({ custom_id, referrer_id }: by which link they came).
    */
   constructor(options) {
     const place = { server: { id: "SERVER", name: "Server" }, room: { id: options.channelId, name: "Room", topic: null }, nick: null, color: null, rights: "0", ...options.place };
@@ -142,9 +144,22 @@ export class Bridge {
     return { participants: this.#o.people.map(userOf) };
   }
 
+  /** Friends who play it too and allowed it: here, and those who play at another time */
+  #friends() {
+    const o = this.#o;
+    return o.people.filter((p) => o.friends().includes(p.id)).map((p) => ({ type: 1, user: userOf(p), here: true })).concat(o.awayFriends.map((p) => ({ type: 1, user: userOf(p), here: false })));
+  }
+
   setPeople(people) {
     this.#o.people = people;
     this.#event("ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE", this.#participants());
+    if (!this.#o.allowed.has("friends.read")) return;
+    // one by one, whoever came, went or is a friend no more (type 0)
+    const [was, now] = [this.#told, this.#friends()];
+    this.#told = now;
+    const like = (list, f) => list.find((x) => x.user.id === f.user.id);
+    for (const f of was) if (!like(now, f)) this.#event("RELATIONSHIP_UPDATE", { ...f, type: 0, here: people.some((p) => p.id === f.user.id) });
+    for (const f of now) if (like(was, f)?.here !== f.here) this.#event("RELATIONSHIP_UPDATE", f);
   }
   setLanguage(language) {
     this.#o.language = language;
@@ -378,7 +393,7 @@ export class Bridge {
         return person ? memberOf(person.id, server?.id ?? null, person.name) : null;
       }
       case "GET_CONTEXT":
-        return { surface: { type: room.type, channel_id: room.id, guild_id: server?.id ?? null }, launch: {}, platform: "desktop" };
+        return { surface: { type: room.type, channel_id: room.id, guild_id: server?.id ?? null }, launch: { ...o.launch }, platform: "desktop" };
       case "GET_CURRENT_USER":
         return this.#who ?? userOf(o.me);
       case "GET_USER": {
@@ -387,7 +402,7 @@ export class Bridge {
         return person ? userOf(person) : null;
       }
       case "GET_RELATIONSHIPS":
-        return { relationships: o.people.filter((p) => o.friends().includes(p.id)).map((p) => ({ type: 1, user: userOf(p), here: true })).concat(o.awayFriends.map((p) => ({ type: 1, user: userOf(p), here: false }))) };
+        return { relationships: (this.#told = this.#friends()) };
       case "GET_SKUS":
       case "GET_SKUS_EMBEDDED":
         return { skus: [] };
@@ -422,9 +437,11 @@ export class Bridge {
       }
       case "SHARE_LINK": {
         const words = typeof args.message === "string" ? args.message : "";
-        const custom = args.custom_id || args.link_id || null;
+        const custom = args.custom_id || null;
+        const link = args.link_id || null;
         if ([...words].length > 1000 || (custom !== null && !/^[\w.~-]{1,64}$/.test(custom))) throw new Refused(4000, "message has at most 1000 letters; custom_id 1 to 64 of A-Z a-z 0-9 . _ ~ -");
-        const did = !!(await this.#ask("share", () => o.share?.(plain(words, 1000), { custom_id: custom, referrer_id: o.me.id })));
+        if (link !== null && !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(link)) throw new Refused(4000, "link_id is the id of a link made with POST /bots/<bot>/room_app_links");
+        const did = !!(await this.#ask("share", () => o.share?.(plain(words, 1000), { custom_id: custom, link_id: link, referrer_id: o.me.id })));
         return { success: did, didCopyLink: false, didSendMessage: did };
       }
       case "OPEN_USER_PROFILE": {

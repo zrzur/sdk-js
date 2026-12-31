@@ -16,6 +16,8 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 - `create-zrzur-activity` (in this repository, not published yet): copies a starter, a game for two in 99 lines and seven languages.
 - `@zrzur/sdk/activities/embedded`: an adapter for pages written against Discord's Embedded App SDK. The same names, none of its code; one import changes.
 - In `RoomApp`: `place()`, `followVoice()`, `setPlaying()`, `choosePicture()`, `sharePicture()`, `share()` and `openProfile()`.
+- `followFriends()`, and `RELATIONSHIP_UPDATE` comes: when a friend who plays the activity too comes or goes.
+- Links to an activity with a title, a line and a picture of their own: `client.createActivityLink()`, `client.deleteActivityLink()`, `share(words, { linkId })`, and `link_id` in the adapter. `getContext().launch` says by which link somebody came.
 - Bot guide: [Activities](docs/guide/activities.md).
 - Guides: [Coming from Discord](docs/guide/coming-from-discord.md) and [A professional game](docs/guide/activities-professional.md).
 

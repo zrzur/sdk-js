@@ -252,7 +252,12 @@ export {
   type MessagePayload,
   type PollData,
 } from "./structures/payload.js";
-export { type RoomAppPerson, RoomAppSession } from "./structures/room-app.js";
+export {
+  type ActivityLink,
+  type ActivityLinkInput,
+  type RoomAppPerson,
+  RoomAppSession,
+} from "./structures/room-app.js";
 export {
   ActivityType,
   ClientUser,

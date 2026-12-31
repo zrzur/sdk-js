@@ -507,15 +507,18 @@ export class RoomApp {
   /**
    * Offer to send an invite with these words; `false` when the person doesn't.
    * Whoever comes by it has your `customId` and the sender's number in
-   * `app.customId` and `app.referrerId`.
+   * `app.customId` and `app.referrerId`. `linkId`: a link with a title and a
+   * picture of its own, which your server made with
+   * `client.createActivityLink()`; it opens the activity wherever they are.
    */
   async share(
     message: string,
-    options: { customId?: string } = {},
+    options: { customId?: string; linkId?: string } = {},
   ): Promise<boolean> {
     const data = await this.command("SHARE_LINK", {
       message,
       custom_id: options.customId,
+      link_id: options.linkId,
     });
     return isFields(data) && data.success === true;
   }
@@ -529,13 +532,34 @@ export class RoomApp {
   async friends(): Promise<ActivityFriend[]> {
     const data = await this.command("GET_RELATIONSHIPS");
     const all: unknown = isFields(data) ? data.relationships : null;
-    return (Array.isArray(all) ? all : []).flatMap((one: unknown) => {
-      const user = isFields(one) ? one.user : null;
-      const id = isFields(user) ? textOf(user.id) : null;
-      if (!isFields(one) || !isFields(user) || !id) return [];
-      const name = textOf(user.global_name) ?? textOf(user.username) ?? id;
-      return [{ id, name, here: one.here === true }];
+    return (Array.isArray(all) ? all : []).flatMap(
+      (one: unknown) => friendOf(one) ?? [],
+    );
+  }
+
+  /**
+   * The same list now, and again after every change: a friend came, went, or
+   * allowed it since. Returns a function that stops it. Needs `friends.read`
+   */
+  async followFriends(listener: (friends: ActivityFriend[]) => unknown) {
+    let all: ActivityFriend[] | null = null;
+    const stop = this.on("event", ({ evt, data }) => {
+      const friend = evt === "RELATIONSHIP_UPDATE" ? friendOf(data) : null;
+      if (!all || !friend) return;
+      all = all.filter((f) => f.id !== friend.id);
+      // 0: no friend any more, or they took it back
+      if (isFields(data) && data.type !== 0) all.push(friend);
+      listener(all);
     });
+    try {
+      await this.command("SUBSCRIBE", {}, "RELATIONSHIP_UPDATE");
+      all = await this.friends();
+    } catch (error) {
+      stop();
+      throw error;
+    }
+    listener(all);
+    return stop;
   }
 
   /** A no of the person is an answer, not an error */
@@ -763,6 +787,15 @@ const LIVE_PER_SECOND = 125;
 const LIVE_QUEUE = 400;
 /** The server says something every 25 seconds: this long nothing is a dead line */
 const LIVE_SILENCE_MS = 60_000;
+/** A friend as `GET_RELATIONSHIPS` and `RELATIONSHIP_UPDATE` say them */
+function friendOf(one: unknown): ActivityFriend | null {
+  const user = isFields(one) ? one.user : null;
+  const id = isFields(user) ? textOf(user.id) : null;
+  if (!isFields(one) || !isFields(user) || !id) return null;
+  const name = textOf(user.global_name) ?? textOf(user.username) ?? id;
+  return { id, name, here: one.here === true };
+}
+
 /** Zrzur gives a new launch token at most this often */
 const TOKEN_EVERY_MS = 5_000;
 const AGAIN_MS = [1000, 2000, 5000, 10_000, 20_000];

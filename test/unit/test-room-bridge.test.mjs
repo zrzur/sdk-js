@@ -184,3 +184,29 @@ test("a private chat has no server, and nobody is heard in it", async () => {
   b.bridge.setSpeaking("1", true);
   assert.equal(b.sent.length, count);
 });
+
+test("the page hears by which link somebody came, and shares one its server made", async () => {
+  const shared = [];
+  const b = open({ launch: { custom_id: "x", referrer_id: "2" }, share: (words, more) => shared.push([words, more]) });
+  await b.hello();
+  assert.deepEqual((await b.cmd("GET_CONTEXT"))[0].data.launch, { custom_id: "x", referrer_id: "2" });
+  assert.equal((await b.cmd("SHARE_LINK", { message: "", link_id: "x" }))[0].data.code, 4000);
+  await b.cmd("SHARE_LINK", { message: "Your turn", link_id: "01J0000000000000000000000A" });
+  assert.equal(shared[0][1].link_id, "01J0000000000000000000000A");
+  assert.equal(shared[0][1].custom_id, null);
+});
+
+test("a friend who comes or goes is told to a page that listens", async () => {
+  let friends = ["2"];
+  const people = [{ id: "1", name: "Lina" }, { id: "2", name: "Omar" }, { id: "3", name: "Sami" }];
+  const b = open({ people, registered: ["friends.read"], allowed: ["friends.read"], friends: () => friends, awayFriends: [] });
+  await b.hello();
+  assert.deepEqual((await b.cmd("GET_RELATIONSHIPS"))[0].data.relationships.map((r) => r.user.id), ["2"]);
+  await b.cmd("SUBSCRIBE", {}, "RELATIONSHIP_UPDATE");
+  const count = b.sent.length;
+  friends = ["3"];
+  b.bridge.setPeople(people);
+  assert.deepEqual(b.sent.slice(count).map((m) => [m[1].evt, m[1].data.user.id, m[1].data.type, m[1].data.here]), [["RELATIONSHIP_UPDATE", "2", 0, true], ["RELATIONSHIP_UPDATE", "3", 1, true]]);
+  b.bridge.setPeople(people);
+  assert.equal(b.sent.length, count + 2, "nothing new");
+});

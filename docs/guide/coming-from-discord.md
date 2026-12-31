@@ -98,14 +98,14 @@ with the code named; the game goes on.
 | `getGuild` | Partly | Only this server (else 4003), with `place.read`; no icon. In a private chat there is none: 4003 |
 | `getCurrentUserGuildMember`, `getGuildMember` | Partly | Name in this server; no roles. Others only while they are in the activity |
 | `getCurrentUser`, `getUser` | Partly | The number and name; after `authenticate` with `identify`, `getCurrentUser` gives the account. Others only while they are in the activity, else `null` |
-| `getContext` | Partly | The room; `launch` is empty |
+| `getContext` | Partly | The room, and in `launch` the `custom_id` and `referrer_id` of the link they came by, if there was one |
 | `getRelationships` | Partly | With `friends.read`. Only friends who allowed `friends.read` themselves, in the activity (`here: true`) or not; by their number, at most 100. An empty list is a normal answer |
 | `getRoles` | No | 4002. A server's roles are not told |
 | `setActivity` | Partly | With `presence.write`. `details`, `state`, times and the size of the party. Pictures, buttons, addresses and secrets are left out |
 | `openExternalLink` | Yes | Zrzur always asks the person first |
 | `openInviteDialog` | Yes | |
 | `inviteUserEmbedded` | Partly | Opens the same box: the person chooses whom |
-| `shareLink` | Partly | The person sees and may change the words. `custom_id` is 1 to 64 of `A-Z a-z 0-9 . _ ~ -`. A link joins what runs in the room; it never starts it |
+| `shareLink` | Partly | The person sees and may change the words. `custom_id` is 1 to 64 of `A-Z a-z 0-9 . _ ~ -`. Without `link_id` the link joins what runs in the room and never starts it; in a private chat, and with the `link_id` of [a link your server made](activities.md#links-with-a-picture-of-their-own), it opens the activity where the person is |
 | `initiateImageUpload` | Yes | `image_url` is a `data:` address with the picture itself: nothing is put on a server. PNG or JPEG, up to 1920 pixels and 2 MB |
 | `openShareMomentDialog` | Partly | Only pictures at your own address. The person sees it and chooses the chat |
 | `openUserProfile` | Yes | For people in the activity |
@@ -131,7 +131,7 @@ with the code named; the game goes on.
 | `VOICE_STATE_UPDATE` | Yes | The same. Comes within a second, and once for everybody when you subscribe |
 | `CURRENT_USER_UPDATE` | Yes | After signing in with `identify` |
 | `CURRENT_GUILD_MEMBER_UPDATE` | Yes | With `place.read`: name and colour |
-| `RELATIONSHIP_UPDATE` | Partly | With `friends.read` you can subscribe; it never comes |
+| `RELATIONSHIP_UPDATE` | Partly | With `friends.read`: when a friend who plays it comes or goes (`here`), or allowed it since (within a minute). `type` 0: not told any more |
 | `ORIENTATION_UPDATE`, `THERMAL_STATE_UPDATE` | Partly | Once: landscape, and cool. A desktop has no more to say |
 | `ENTITLEMENT_CREATE`, `ACTIVITY_JOIN`, `QUEST_ENROLLMENT_STATUS_UPDATE` | Partly | You can subscribe; they never come |
 

@@ -112,7 +112,16 @@ test("our own library's calls", async () => {
   assert.equal(await room.sharePicture("/a.png"), true);
   assert.equal(await room.share("Come", { customId: "level-3" }), true);
   assert.equal(host.posted.at(-1).message[1].args.custom_id, "level-3");
+  assert.equal(await room.share("Come", { linkId: "01J0000000000000000000000A" }), true);
+  assert.equal(host.posted.at(-1).message[1].args.link_id, "01J0000000000000000000000A");
   assert.deepEqual((await room.friends())[0], { id: "2", name: "Omar", here: true });
+  let friends;
+  await room.followFriends((all) => (friends = all));
+  assert.deepEqual(friends[0], { id: "2", name: "Omar", here: true });
+  say([1, { cmd: "DISPATCH", evt: "RELATIONSHIP_UPDATE", data: { type: 1, user: { id: "2", global_name: "Omar" }, here: false }, nonce: null }]);
+  assert.equal(friends.find((f) => f.id === "2").here, false);
+  say([1, { cmd: "DISPATCH", evt: "RELATIONSHIP_UPDATE", data: { type: 0, user: { id: "2", global_name: "Omar" }, here: false }, nonce: null }]);
+  assert.equal(friends.some((f) => f.id === "2"), false);
   await room.openProfile("2");
 });
 

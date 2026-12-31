@@ -27256,6 +27256,159 @@
         ]
       }
     },
+    "/bots/{target}/room_app_links": {
+      "get": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Fetch Activity Links",
+        "description": "The links of your bot's activity that stay. Those its bot made are not in the list.",
+        "operationId": "room_app_links_fetch_links",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomAppLink"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Create Activity Link",
+        "description": "A link to the activity with a title, a line and a picture of its own, for `/activities/<bot>?link=<id>`. Made by the owner it stays until it is deleted (50 at most). Made with the bot's token, such as by the game's server while people play, it is good for 30 days.",
+        "operationId": "room_app_links_create_link",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataCreateRoomAppLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
+    "/bots/{target}/room_app_links/{link}": {
+      "delete": {
+        "tags": [
+          "Bot Activities"
+        ],
+        "summary": "Delete Activity Link",
+        "description": "Its card in messages becomes the activity's usual one.",
+        "operationId": "room_app_links_delete_link",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "link",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionToken": []
+          }
+        ]
+      }
+    },
     "/channels/{target}/room_apps": {
       "get": {
         "tags": [
@@ -55552,6 +55705,84 @@
           "installed": {
             "description": "Its bot is on this server",
             "type": "boolean"
+          }
+        }
+      },
+      "RoomAppLink": {
+        "description": "A link to an activity with words and a picture of its own, for a message: a promotion, or \"your turn\" of one game",
+        "type": "object",
+        "required": [
+          "_id",
+          "app",
+          "created_at",
+          "title"
+        ],
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "app": {
+            "description": "The bot",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "picture": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/File"
+              }
+            ],
+            "nullable": true
+          },
+          "custom_id": {
+            "description": "The page of whoever opens the link hears it, unless the link itself carries another one",
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "description": "Milliseconds since 1970",
+            "type": "integer",
+            "format": "int64"
+          },
+          "until": {
+            "description": "Good until then; without it, until its owner takes it away",
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          }
+        }
+      },
+      "DataCreateRoomAppLink": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "description": "1 to 60 characters on one line",
+            "type": "string"
+          },
+          "description": {
+            "description": "At most 160 characters on one line",
+            "type": "string",
+            "default": ""
+          },
+          "picture": {
+            "description": "Id of a picture you uploaded (`banners`), at least 640 x 360",
+            "type": "string",
+            "default": null,
+            "nullable": true
+          },
+          "custom_id": {
+            "description": "1 to 64 of `A-Z a-z 0-9 . _ ~ -`",
+            "type": "string",
+            "default": null,
+            "nullable": true
           }
         }
       },

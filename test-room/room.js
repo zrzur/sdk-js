@@ -34,7 +34,7 @@ const everybody = () => people.forEach((p) => p.bridge.setPeople(list()));
 let from = { custom: query.get("custom"), referrer: query.get("referrer") };
 
 async function join(person, language) {
-  const { id, name, open } = await api("join", { session, person, ...from });
+  const { id, name, open, launch } = await api("join", { session, person, ...from });
   const box = document.getElementById("person").content.firstElementChild.cloneNode(true);
   const page = box.querySelector(".page");
   const log = box.querySelector("pre");
@@ -97,7 +97,7 @@ async function join(person, language) {
   const me = {
     id, name, allowed: [...atStart],
     bridge: new Bridge({
-      app: appId, me: { id, name }, people: [...list(), { id, name }], language, layout: "focused", channelId: "ROOM", registered, allowed: atStart,
+      app: appId, me: { id, name }, people: [...list(), { id, name }], language, layout: "focused", channelId: "ROOM", registered, allowed: atStart, launch,
       send(message) {
         // a code or a token stands in no log, not even here
         note("app: ", JSON.stringify(message, (key, value) => (SECRET.has(key) && value ? "(hidden)" : value)));
@@ -119,7 +119,7 @@ async function join(person, language) {
       place: placeOf(name), address,
       choosePicture: async () => ((await ask("The activity wants a picture from your computer. The test room gives it a sample.", "Give the sample", "Cancel")) ? PICTURE : null),
       sharePicture: (url) => ask(`Share this picture in a chat? ${url.slice(0, 120)}`, "Send", "Cancel"),
-      share: (words, { custom_id }) => ask(`Send an invite to a chat? ${words ?? ""}${custom_id ? ` (whoever comes by it gets custom_id ${custom_id})` : ""}`, "Send", "Cancel"),
+      share: (words, { custom_id, link_id }) => ask(`Send an invite to a chat? ${words ?? ""}${custom_id ? ` (whoever comes by it gets custom_id ${custom_id})` : ""}${link_id ? ` (with the title and the picture of link ${link_id})` : ""}`, "Send", "Cancel"),
       openProfile: (who) => ask(`Here Zrzur shows the profile of person ${who}.`, "Done"),
       show: (playing) => (box.querySelector(".playing").textContent = playing ? `On the profile: ${[playing.details, playing.state, playing.party?.size.join("/")].filter(Boolean).join(" · ")}` : ""),
       closeBox: () => closeBox(),

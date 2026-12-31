@@ -498,12 +498,13 @@ activity.
 | `signIn("identify")` | Zrzur's own sign-in box. Resolves with a code for your server; 4000 when they said no ([below](#signing-in)) |
 | `openLink(url)` | Opens a page outside, after a question. `false` when they said no |
 | `invite()` | Zrzur's own box to invite others. You don't hear who was invited |
-| `share("Come and play", { customId: "level-3" })` | The same, with your words, which the person can change. `false` when they didn't send it. Whoever comes by it has `app.customId` and `app.referrerId`. Anybody can make up a `customId`, so check it; `referrerId` is missing when the link is older than 7 days, so go on without |
+| `share("Come and play", { customId: "level-3" })` | The same, with your words, which the person can change. `false` when they didn't send it. Whoever comes by it has `app.customId` and `app.referrerId`. Anybody can make up a `customId`, so check it; `referrerId` is missing when the link is older than 7 days, so go on without. With `linkId`: [a picture of its own](#links-with-a-picture-of-their-own) |
 | `choosePicture()` | The person chooses a picture from their computer. A `data:` address with it, or `null` |
 | `sharePicture("/shots/7.png")` | Offers to send a picture of the game to a chat. `false` when they didn't |
 | `openProfile(id)` | Shows the Zrzur profile of somebody in the activity |
 | `place()` | Names of the server and the room, the person's nickname. Needs `place.read`. `server` is `null` in a private chat or group |
 | `friends()` | Friends who play it too, `here` or not, and only those who allowed `friends.read` as well. An empty list is a normal answer. Ask once at the start. Needs `friends.read` |
+| `followFriends(listener)` | The same list, now and after every change |
 | `followVoice(listener)` | Who is muted or deafened, now and later. Needs `voice.read` |
 | `setPlaying({ details, state, party })` | What the person's profile shows; `null` ends it. Needs `presence.write` |
 | `newLaunchToken()` | A new token for your server |
@@ -625,6 +626,32 @@ minutes: `client.on(Events.RoomAppSessionEnd, ({ id }) => activity.end(id))`.
 
 Events can be missed while the bot is not connected. After a restart, ask for the
 sessions you still keep.
+
+### Links with a picture of their own
+
+A shared link usually shows the activity's own name and cover. Your server can make one
+that says more, such as "Your turn, Lina" with a picture of the board:
+
+```js
+const link = await client.createActivityLink({
+  title: "Your turn, Lina",
+  description: "Round 7, two points behind.",
+  picture: { name: "board.png", data: await drawBoard(game) }, // at least 640 × 360
+  customId: `game-${game.id}`,
+});
+socket.send(JSON.stringify({ linkId: link.id }));
+```
+
+In the page, `app.share("Your turn!", { linkId })` offers to send it; whoever opens it has
+the `customId` in `app.customId`. A bot can also send it itself: put
+`https://app.zrzur.com` before `link.path`, alone in its message. The card stands in the
+chat with title, line and picture, and with the activity's name under a title of your own.
+
+A link made with the bot's token is good for 30 days; afterwards the card is the usual
+one and the link still opens the activity. A bot has at most 5000 at a time and makes at
+most 20 in ten seconds. For promotions, the owner makes up to 50 that stay
+(`POST /bots/{bot}/room_app_links` with the owner's sign-in). The app leaves addresses
+in the words out, and what [Rules and limits](#rules-and-limits) says holds for pictures too.
 
 ## Bringing a Discord activity
 

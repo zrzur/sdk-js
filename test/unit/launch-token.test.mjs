@@ -156,6 +156,21 @@ test("sessions: start, update, end", async () => {
   assert.equal(client._roomAppSessions.size, 0, "nothing stays in memory");
 });
 
+test("a link with a title and a picture of its own", async () => {
+  const path = `/bots/${BOT}/room_app_links`;
+  const { client, fetch } = await startBot({
+    routes: {
+      [`POST ${path}`]: { _id: id(700), app: BOT, title: "Your turn", custom_id: "game-7", created_at: 5, until: 9 },
+      [`DELETE ${path}/${id(700)}`]: null,
+    },
+  });
+  const link = await client.createActivityLink({ title: "Your turn", customId: "game-7" });
+  assert.deepEqual(link, { id: id(700), path: `/activities/${BOT}?link=${id(700)}`, title: "Your turn", description: "", customId: "game-7", createdAt: new Date(5), expiresAt: new Date(9) });
+  await client.deleteActivityLink(link.id);
+  assert.deepEqual(fetch.calls.at(-2).body, { title: "Your turn", description: "", picture: null, custom_id: "game-7" });
+  assert.equal(fetch.calls.at(-1).method, "DELETE");
+});
+
 test("a session by its id, the routes and the entry command", async () => {
   const path = `/applications/${BOT}/room_sessions/${id(500)}`;
   const { client } = await startBot({ routes: { [`GET ${path}`]: { _id: id(500), app_id: BOT, channel_id: VOICE, started_at: 5, revision: 1, people: [{ id: "7", name: "Lina" }] } } });
