@@ -142,8 +142,8 @@ export class ActivityError extends Error {
   constructor(
     /**
      * A number from Zrzur (`ActivityErrorCode`), or `"NotInside"` (the page is
-     * not open in Zrzur), `"Timeout"` (no answer to the handshake), `"TooLarge"`
-     * (the command is over 64 KB) or `"Closed"` (the activity is over)
+     * not open in Zrzur), `"Timeout"` (no answer to the handshake, or no launch
+     * token), `"TooLarge"` (the command is over 64 KB) or `"Closed"` (the activity is over)
      */
     readonly code: number | "NotInside" | "Timeout" | "TooLarge" | "Closed",
     message: string,
@@ -354,10 +354,28 @@ export class RoomApp {
 
   /**
    * A new launch token, when the first is used or too old: your server started
-   * again, or the connection to it was lost. At most one every five seconds.
+   * again, or the connection to it was lost. At most one every five seconds,
+   * counted from the last answer. Throws `"Timeout"` without one.
    */
   async newLaunchToken(): Promise<string> {
-    const data = await this.command("ZRZUR_LAUNCH_TOKEN");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () =>
+          reject(
+            new ActivityError(
+              "Timeout",
+              "Zrzur gave no token in time",
+              "ZRZUR_LAUNCH_TOKEN",
+            ),
+          ),
+        TOKEN_WAIT_MS,
+      );
+    });
+    const data = await Promise.race([
+      this.command("ZRZUR_LAUNCH_TOKEN"),
+      late,
+    ]).finally(() => clearTimeout(timer));
     const token = isFields(data) ? textOf(data.launch_token) : null;
     if (!token)
       throw new ActivityError(
@@ -798,6 +816,8 @@ function friendOf(one: unknown): ActivityFriend | null {
 
 /** Zrzur gives a new launch token at most this often */
 const TOKEN_EVERY_MS = 5_000;
+/** The app gives up on its own question after 15 seconds */
+const TOKEN_WAIT_MS = 20_000;
 const AGAIN_MS = [1000, 2000, 5000, 10_000, 20_000];
 
 /**
@@ -977,13 +997,15 @@ export class ActivityRoom<S = any> {
       const wait = this.#tokenAt + TOKEN_EVERY_MS - Date.now();
       if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
       if (this.#connection === "over") return;
-      this.#tokenAt = Date.now();
       try {
         token = await this.app.newLaunchToken();
       } catch (error) {
         if ((error as ActivityError).code === "Closed")
           return this.#over("The activity is over");
         return this.#lost("Zrzur gave no new launch token");
+      } finally {
+        // the app counts from its answer
+        this.#tokenAt = Date.now();
       }
     }
     // it may have ended while Zrzur made the token

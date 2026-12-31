@@ -31,10 +31,11 @@ after(async () => {
 });
 
 /** A page of its own, open in Zrzur */
-function open(address, { claims = {}, inside = true } = {}) {
+function open(address, { claims = {}, inside = true, tokens = () => ({}) } = {}) {
   let hear;
   const token = () => api.token(claims);
   const asked = [];
+  const answered = [];
   const user = { id: claims.sub ?? "1", username: "x", global_name: claims.name ?? "Lina", avatar_url: "/.zrzur/avatar/1" };
   const push = (data) => queueMicrotask(() => hear?.({ data, source: host, origin: address }));
   const event = (evt, data) => push([1, { cmd: "DISPATCH", evt, data, nonce: null }]);
@@ -42,8 +43,16 @@ function open(address, { claims = {}, inside = true } = {}) {
     postMessage([op, data]) {
       if (op === 0) event("READY", { user, zrzur: { launch_token: token(), language: "ar", participants: [user], permissions: [] } });
       if (op !== 1) return;
-      if (data.cmd === "ZRZUR_LAUNCH_TOKEN") asked.push(Date.now());
-      push([1, { cmd: data.cmd, evt: null, nonce: data.nonce, data: data.cmd === "ZRZUR_LAUNCH_TOKEN" ? { launch_token: token() } : {} }]);
+      if (data.cmd === "ZRZUR_LAUNCH_TOKEN") {
+        asked.push(Date.now());
+        // `none`: Zrzur says nothing. `late`: it takes so long
+        const { none, late = 0 } = tokens(asked.length);
+        if (none) return;
+        const answer = [1, { cmd: data.cmd, evt: null, nonce: data.nonce, data: { launch_token: token() } }];
+        setTimeout(() => (answered.push(Date.now()), push(answer)), late);
+        return;
+      }
+      push([1, { cmd: data.cmd, evt: null, nonce: data.nonce, data: {} }]);
     },
   };
   const window = inside ? { parent: host } : {};
@@ -53,7 +62,7 @@ function open(address, { claims = {}, inside = true } = {}) {
     window, document, location: { search: "?frame_id=f&instance_id=S", origin: address, href: `${address}/?frame_id=f` },
     addEventListener: (_, f) => (hear = f), removeEventListener: () => {}, reportError: (e) => errors.push(e.message),
   });
-  return { document, asked, event, end: () => push([2, { code: 1000, message: "over" }]) };
+  return { document, asked, answered, event, end: () => push([2, { code: 1000, message: "over" }]) };
 }
 async function join(options) {
   const page = open(server.address, options);
@@ -130,6 +139,33 @@ test("the server starts again: the page is back by itself, with a new token, and
   assert.equal(page.asked.length, 1);
   assert.ok(page.asked[0] - opened > 4500, "Zrzur gives one every five seconds");
   assert.match(warnings[0], /connection to your server ended .+Trying again in \d+ s/);
+});
+
+test("Zrzur never answers for a new token: the page asks again", { timeout: 60_000 }, async () => {
+  server = await serve(api, files.at, { state: () => ({}) });
+  const { page, room } = await join({ tokens: (n) => ({ none: n === 1 }) });
+  const port = Number(new URL(server.address).port);
+  await server.stop();
+  server = await serve(api, files.at, { port, state: () => ({}) });
+  await until(() => room.connection === "lost");
+  await until(() => room.connection === "open", "coming back", 45_000);
+  assert.equal(page.asked.length, 2);
+});
+
+test("the five seconds until the next token count from the answer", { timeout: 60_000 }, async () => {
+  let refused = 0;
+  server = await serve(api, files.at, { state: () => ({}) });
+  const { page, room } = await join({ tokens: () => ({ late: 3000 }) });
+  const port = Number(new URL(server.address).port);
+  await server.stop();
+  // the first token comes while the server is still away
+  await until(() => page.answered.length === 1, "the first token", 12_000);
+  await wait(500);
+  server = await serve(api, files.at, { port, state: () => ({}) });
+  await until(() => room.connection === "open", "coming back", 30_000);
+  for (let i = 1; i < page.asked.length; i++) refused += page.asked[i] - page.answered[i - 1] < 5000;
+  assert.ok(page.asked.length > 1);
+  assert.equal(refused, 0, "asked too soon after an answer");
 });
 
 test("when it is over it stays over", async () => {
