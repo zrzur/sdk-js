@@ -1240,8 +1240,8 @@
     },
     {
       "path": "test/unit/activities-parity.test.mjs",
-      "sha256": "5273985afdb563da88d9493f7e8e7b7d8fca5959c0f9ffd3f42499c3ac153799",
-      "bytes": 14588,
+      "sha256": "9dd0e3bdf9fe27afe7cc1954cefa1e15b2e0f2bf19812640f78b4fc0b3a304bb",
+      "bytes": 14616,
       "category": "synthetic-test-source-or-fixture"
     },
     {
