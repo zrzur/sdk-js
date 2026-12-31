@@ -478,8 +478,8 @@
     },
     {
       "path": "src/activities/index.ts",
-      "sha256": "008fdac6a1a67d117b55b06d438fe029d0acc223676eca76260eb33f6d6e7166",
-      "bytes": 38796,
+      "sha256": "cef594c37d5c8f59c4fa080941b7a83787e7e8db93787548213de904a3728da7",
+      "bytes": 39486,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1486,8 +1486,8 @@
     },
     {
       "path": "test/unit/join-room.test.mjs",
-      "sha256": "15d233a3257ccf74a506ebeb529245a426ae9c3213001d5c5032bcdf64ceec8c",
-      "bytes": 7914,
+      "sha256": "7639ccd7ae4075aa6cbb38ab81ead7ae75d25196160b0603e4d2baeb6b822cf4",
+      "bytes": 9648,
       "category": "synthetic-test-source-or-fixture"
     },
     {
