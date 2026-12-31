@@ -649,8 +649,8 @@ chat with title, line and picture, and with the activity's name under a title of
 
 A link made with the bot's token is good for 30 days; afterwards the card is the usual
 one and the link still opens the activity. A bot has at most 5000 at a time and makes at
-most 20 in ten seconds. For promotions, the owner makes up to 50 that stay
-(`POST /bots/{bot}/room_app_links` with the owner's sign-in). The app leaves addresses
+most 20 in ten seconds. For promotions, the owner makes up to 50 that stay,
+in the Developer Portal under **Activity**, **Links with a picture of their own**. The app leaves addresses
 in the words out, and what [Rules and limits](#rules-and-limits) says holds for pictures too.
 
 ## Bringing a Discord activity

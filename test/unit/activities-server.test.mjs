@@ -59,6 +59,33 @@ test("people of one session are together, others are not", async () => {
   assert.equal(server.rooms.size, 2);
 });
 
+test("a hundred people in one room: everybody sees the same, also who fell out and came back", async () => {
+  server = await serve(host, page.at, {
+    state: () => ({ by: {} }),
+    message(room, person, { at }) {
+      room.state.by[person.id] = at;
+    },
+  });
+  const who = (n) => host.token({ sub: String(n), name: `P${n}` });
+  const all = await Promise.all(Array.from({ length: 100 }, (_, n) => come(server, who(n + 1))));
+  await until(() => all.every((p) => p.of("people").at(-1)?.length === 100 || p.of("welcome")[0].people.length === 100), "everybody to see everybody");
+  for (let at = 1; at <= 20; at++) {
+    all.forEach((p) => p.say({ at }));
+    await wait(25);
+  }
+  // thirty lines break at once and come back; the others go on
+  all.slice(0, 30).forEach((p) => p.socket.close());
+  await Promise.all(all.slice(0, 30).map((p) => p.closed));
+  for (let n = 0; n < 30; n++) all[n] = await come(server, who(n + 1));
+  all.forEach((p) => p.say({ at: 21 }));
+  const state = (p) => p.of("state").at(-1) ?? p.of("welcome")[0].state;
+  const done = (p) => Object.values(state(p).by).filter((at) => at === 21).length === 100;
+  await until(() => all.every(done), "the last state at everybody");
+  assert.equal([...server.rooms.values()][0].people.length, 100);
+  assert.ok(Math.max(...all.map((p) => p.of("state").length)) < 60, "2100 changes, few messages");
+  all.forEach((p) => p.socket.close());
+});
+
 test("many changes are few messages, the last one is right, and secrets stay", async () => {
   server = await serve(host, page.at, {
     state: () => ({ n: 0 }),
