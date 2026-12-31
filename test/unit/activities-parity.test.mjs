@@ -146,7 +146,7 @@ test("the test room says it in the same shape as the app", async () => {
   const sent = [];
   const room = new Bridge({
     app: "draw", name: "Sketch", me: { id: "1", name: "Lina" }, people: [{ id: "1", name: "Lina" }, { id: "2", name: "Omar", avatar: "/.zrzur/avatar/2" }], language: "en", layout: "focused", channelId: "ROOM",
-    registered: protocol.permissions, allowed: protocol.permissions, friends: () => ["2"], awayFriends: [{ id: "3", name: "Sami" }], address: "https://page.example/",
+    registered: protocol.permissions, allowed: protocol.permissions, launch: { custom_id: "x" }, friends: () => ["2"], awayFriends: [{ id: "3", name: "Sami" }], address: "https://page.example/",
     place: { server: { id: "SERVER", name: "Friends" }, room: { id: "ROOM", name: "Games", topic: "Fridays" }, nick: "Lin", color: "#ff8800", rights: "2097152" },
     now: () => (clock += 5000), send: (m) => sent.push(m), launchToken: async () => "T", askLink: async () => true, invite: async () => {}, checkToken: async () => ({ scopes: ["identify"], user: { _id: "01L", username: "lina", discriminator: "0001" } }),
     choosePicture: async () => "data:image/png;base64,AA==", sharePicture: async () => true, share: async () => true, openProfile: async () => {},
