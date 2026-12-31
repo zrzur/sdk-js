@@ -94,6 +94,8 @@ export type ThreadInformation = {
   locked: boolean;
   tags: string[];
   messageCount: number;
+  /** Forum post kept at the top of its forum */
+  pinned: boolean;
 };
 
 /** A forum tag */
@@ -163,6 +165,8 @@ export const channelHydration: Hydrate<Merge<APIChannel>, HydratedChannel> = {
             locked: thread.locked ?? false,
             tags: thread.tags ?? [],
             messageCount: thread.message_count ?? 0,
+            // newer than the API types
+            pinned: (thread as { pinned?: boolean }).pinned ?? false,
           }
         : undefined;
     },

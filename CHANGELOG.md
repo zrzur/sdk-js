@@ -4,6 +4,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- Forums, in `@zrzur/sdk/solid`: `channel.fetchPosts()` gives a page of posts with their first messages, by last activity or by date, filtered by tags and by words of the title (server 27.1). `thread.pinned`, `editThread({ pinned })` and `createThread({ attachments })`.
+
 ### Changed
 
 - The repository's front page is shorter and its README says what is where: documents are in `docs/`, how to contribute and the security policy in `.github/`. In the npm package `MODIFICATIONS.md` is now `docs/MODIFICATIONS.md`.

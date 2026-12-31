@@ -341,6 +341,8 @@ export class Channel {
     name: string;
     message?: string;
     content?: string;
+    /** Files of the first message, already uploaded as `attachments` */
+    attachments?: string[];
     tags?: string[];
   }): Promise<Channel> {
     const channel = await this.#collection.client.api.post(
@@ -370,13 +372,71 @@ export class Channel {
   }
 
   /**
-   * Change this thread: name, archived, locked (moderators), forum tags
+   * A page of this forum's posts with their first messages and who wrote
+   * them. Pinned posts come first, on the first page only.
+   * @param options.sort Order: last activity (default) or when they were made
+   * @param options.before Where the page before ended: its `next`
+   * @param options.tags Posts with any of these tags
+   * @param options.query Words of the title
+   * @returns `next`, absent on the last page
+   */
+  async fetchPosts(
+    options: {
+      archived?: boolean;
+      sort?: "Activity" | "Created";
+      before?: string;
+      tags?: string[];
+      query?: string;
+      limit?: number;
+    } = {},
+  ): Promise<{
+    posts: Channel[];
+    firstMessages: Message[];
+    next: string | undefined;
+  }> {
+    const client = this.#collection.client;
+    const stamp = client.users.requestStamp();
+    const data = await client.api.raw<{
+      posts: APIChannel[];
+      first_messages: APIMessage[];
+      users: APIUser[];
+      members: APIMember[];
+      next?: string;
+    }>("get", `/channels/${this.id}/posts`, {
+      archived: options.archived || undefined,
+      sort: options.sort,
+      before: options.before,
+      tags: options.tags?.length ? options.tags.join(",") : undefined,
+      query: options.query?.trim() || undefined,
+      limit: options.limit,
+    });
+    return batch(() => {
+      for (const user of data.users)
+        client.users.getOrCreate(user._id, user, stamp);
+      for (const member of data.members)
+        client.serverMembers.getOrCreate(member._id, member);
+      return {
+        posts: data.posts.map((channel) =>
+          this.#collection.getOrCreate(channel._id, channel),
+        ),
+        firstMessages: data.first_messages.map((message) =>
+          client.messages.getOrCreate(message._id, message),
+        ),
+        next: data.next,
+      };
+    });
+  }
+
+  /**
+   * Change this thread: name, archived, locked (moderators), forum tags,
+   * pinned (moderators, posts of a forum only)
    */
   async editThread(data: {
     name?: string;
     archived?: boolean;
     locked?: boolean;
     tags?: string[];
+    pinned?: boolean;
   }): Promise<APIChannel> {
     return await this.#collection.client.api.patch(
       `/channels/${this.id}/thread`,
