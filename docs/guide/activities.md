@@ -236,7 +236,7 @@ get a message, and after 7 days without it the activity pauses until the address
 #### The id of your game
 
 Zrzur makes it when you create the bot: 26 letters and digits, such as
-`01J8ZK3V7Q9M2X4C6B8N0P1R5T`. It is on the bot's **General** tab as **Application ID**,
+`01J8ZK3V7Q9M2X4C6B8N0P1R5T`. It stands under the bot's name as **Application ID**,
 with a button to copy it. It never changes, also when the name, the picture or your
 domain does. Your domain is only where the page lives; the id is what the game is.
 
