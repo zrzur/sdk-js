@@ -150,6 +150,18 @@ function guildOfChannel(client: Client, channelId: string) {
   return guildId ? client.guilds.cache.get(guildId) : undefined;
 }
 
+function removeGuild(client: Client, guildId: string) {
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) return;
+  client.guilds.cache.delete(guildId);
+  for (const channel of [...client.channels.cache.values()])
+    if ((channel as { guildId?: string }).guildId === guildId)
+      client.channels.cache.delete(channel.id);
+  for (const emoji of [...client.emojis.cache.values()])
+    if (emoji.guildId === guildId) client.emojis.cache.delete(emoji.id);
+  return guild;
+}
+
 function voiceState(
   client: Client,
   userId: string,
@@ -422,14 +434,8 @@ export function dispatch(
       return;
     }
     case "ServerDelete": {
-      const guild = client.guilds.cache.get(packet.id);
+      const guild = removeGuild(client, packet.id);
       if (!guild) return;
-      client.guilds.cache.delete(packet.id);
-      for (const channel of [...client.channels.cache.values()])
-        if ((channel as { guildId?: string }).guildId === packet.id)
-          client.channels.cache.delete(channel.id);
-      for (const emoji of [...client.emojis.cache.values()])
-        if (emoji.guildId === packet.id) client.emojis.cache.delete(emoji.id);
       emit("guildDelete", guild);
       return;
     }
@@ -467,6 +473,10 @@ export function dispatch(
           "guildBanAdd",
           new GuildBan(guild, client.users._get(packet.user), null),
         );
+      if (packet.user === client.user?.id) {
+        const removedGuild = removeGuild(client, packet.id);
+        if (removedGuild) emit("guildDelete", removedGuild);
+      }
       return;
     }
     case "ServerMemberUpdate": {
