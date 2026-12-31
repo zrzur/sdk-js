@@ -52,8 +52,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "95d67afc2184e546ac35be7b1fd099d15d6f6dc3a673072667879c6fec8cf6ae",
-      "bytes": 48224,
+      "sha256": "38204d22132ad9417aeaee0d399aa8644f48b66ca5d08cac50a64871e6268d97",
+      "bytes": 48315,
       "category": "public-documentation"
     },
     {
@@ -802,8 +802,8 @@
     },
     {
       "path": "src/solid/collections/ChannelUnreadCollection.ts",
-      "sha256": "48af932722561a4a02ffe2279c05c6dad1c3ddb7d2691989872aabfb3baf3bed",
-      "bytes": 8156,
+      "sha256": "f4da69340badac6e7c76e6a421bf45c2665984a9d13cfb017ae05a1aa2e44c6c",
+      "bytes": 8537,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -868,8 +868,8 @@
     },
     {
       "path": "src/solid/events/v1.ts",
-      "sha256": "48682aa9ebb0d897ecdc5069960966ecd82706904679fe00543d3e060beb74a3",
-      "bytes": 36321,
+      "sha256": "7740c7da3fb5ff6047685d478c195a45f47daceee8f93534de863854ee8545ca",
+      "bytes": 36526,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1276,8 +1276,8 @@
     },
     {
       "path": "test/unit/own-messages-unread.test.mjs",
-      "sha256": "30a5b56e358ce2b582004ac862b12ee6235cf7ae9d8a0c988d4213c2241e7bd1",
-      "bytes": 6157,
+      "sha256": "38dba5a61236b32a903b8172607912082d0b5e18e2acf3e285bada942e330d0b",
+      "bytes": 6845,
       "category": "synthetic-test-source-or-fixture"
     },
     {

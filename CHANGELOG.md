@@ -14,6 +14,7 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ### Fixed
 
+- `Client`: a deleted message, or many at once, takes its mention out of the unread state.
 - A bot that leaves a server, or is kicked or banned, forgets the server with its channels and emojis and emits `guildDelete`, once (#52, by @bfrontend).
 
 ## [2.5.0] - 2026-12-19
