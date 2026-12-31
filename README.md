@@ -18,12 +18,14 @@
   <a href="https://zrzur.com">Website</a> ·
   <a href="https://app.zrzur.com">Open the app</a> ·
   <a href="https://developers.zrzur.com">Developers</a> ·
-  <a href="https://zrzur.cc/zrzur">Official server</a>
+  <a href="https://github.com/zrzur/sdk-js/releases">Every release</a> ·
+  <a href="https://zrzur.cc/zrzur">Official server</a> ·
+  <a href="https://github.com/zrzur">All projects</a>
 </p>
 
 ## What is this
 
-`@zrzur/sdk` is the official library for building [Zrzur](https://zrzur.com) bots and apps in JavaScript and TypeScript. It talks to the [Zrzur backend](https://github.com/zrzur/backend) over HTTP and WebSocket. The [web app](https://github.com/zrzur/web) is built on its reactive client, and games on the same computer tell the [desktop app](https://github.com/zrzur/desktop) what the person is doing through its `rpc` entry point. It works with zrzur.com and with any instance run from [self-hosted](https://github.com/zrzur/self-hosted).
+`@zrzur/sdk` is the official library for building [Zrzur](https://zrzur.com) bots and apps in JavaScript and TypeScript. It talks to the [Zrzur backend](https://github.com/zrzur/backend) over HTTP and WebSocket. The [web app](https://github.com/zrzur/web) is built on its reactive client, and games on the same computer tell the [desktop app](https://github.com/zrzur/native) what the person is doing through its `rpc` entry point. It works with zrzur.com and with any instance run from [self-hosted](https://github.com/zrzur/self-hosted).
 
 ## Features
 
@@ -162,6 +164,22 @@ gateway.connect("wss://events.zrzur.com", process.env.ZRZUR_BOT_TOKEN);
 
 The protocol is plain HTTP and WebSocket. [`examples/hello-raw.mjs`](examples/hello-raw.mjs) and [`examples/python/hello.py`](examples/python/hello.py) use it without this library.
 
+## What is where
+
+| Folder or file | What it is |
+| --- | --- |
+| [`src/`](https://github.com/zrzur/sdk-js/blob/main/src) | The library |
+| [`api/`](https://github.com/zrzur/sdk-js/blob/main/api) | The server's API description, which part of the library is generated from |
+| [`examples/`](https://github.com/zrzur/sdk-js/blob/main/examples) | Small bots to start from, in JavaScript and Python |
+| [`docs/`](https://github.com/zrzur/sdk-js/blob/main/docs) | The guide, how to move to version 2.2, licences and changes |
+| [`test/`](https://github.com/zrzur/sdk-js/blob/main/test) | Tests |
+| [`scripts/`](https://github.com/zrzur/sdk-js/blob/main/scripts) | Generates the API part, and checks published files |
+| [`.github/`](https://github.com/zrzur/sdk-js/blob/main/.github) | Checks that run on GitHub, how to contribute, and how to report a security problem |
+| [`package.json`](https://github.com/zrzur/sdk-js/blob/main/package.json), [`pnpm-lock.yaml`](https://github.com/zrzur/sdk-js/blob/main/pnpm-lock.yaml), [`tsconfig.json`](https://github.com/zrzur/sdk-js/blob/main/tsconfig.json), [`eslint.config.js`](https://github.com/zrzur/sdk-js/blob/main/eslint.config.js), [`.prettierrc`](https://github.com/zrzur/sdk-js/blob/main/.prettierrc) | The packages and the settings of the tools |
+| [`PUBLIC_SOURCE_MANIFEST.json`](https://github.com/zrzur/sdk-js/blob/main/PUBLIC_SOURCE_MANIFEST.json) | The list of reviewed files; `scripts/publication_guard.py` checks it |
+| [`CHANGELOG.md`](https://github.com/zrzur/sdk-js/blob/main/CHANGELOG.md) | What changed in every version |
+| [`LICENSE`](https://github.com/zrzur/sdk-js/blob/main/LICENSE), [`NOTICE`](https://github.com/zrzur/sdk-js/blob/main/NOTICE) | The licence, and where the code comes from |
+
 ## Development
 
 ```sh
@@ -185,11 +203,11 @@ The tests run against a fake Zrzur whose routes and fields are checked against t
 
 ## Contributing
 
-Read [CONTRIBUTING.md](https://github.com/zrzur/sdk-js/blob/main/CONTRIBUTING.md) first. Open pull requests into `beta`, keep changes focused and keep the attribution. This project follows the [Code of Conduct](https://github.com/zrzur/sdk-js/blob/main/CODE_OF_CONDUCT.md).
+Read [CONTRIBUTING.md](https://github.com/zrzur/sdk-js/blob/main/.github/CONTRIBUTING.md) first. Open pull requests into `beta`, keep changes focused and keep the attribution. This project follows the [Code of Conduct](https://github.com/zrzur/.github/blob/main/CODE_OF_CONDUCT.md).
 
 ## Security
 
-Do not open a public issue for a security problem. Follow [SECURITY.md](https://github.com/zrzur/sdk-js/blob/main/SECURITY.md).
+Do not open a public issue for a security problem. Follow [SECURITY.md](https://github.com/zrzur/sdk-js/blob/main/.github/SECURITY.md).
 
 ## License
 
@@ -199,7 +217,7 @@ Zrzur is an independent chat platform based on the open-source Stoat software (f
 
 Zrzur is not affiliated with Stoat, stoat.chat or Revolt Platforms Ltd, so please don't report Zrzur issues to the Stoat team.
 
-See [NOTICE](NOTICE) and [MODIFICATIONS.md](MODIFICATIONS.md).
+See [NOTICE](NOTICE) and [MODIFICATIONS.md](docs/MODIFICATIONS.md).
 
 ## Links
 
@@ -208,4 +226,4 @@ See [NOTICE](NOTICE) and [MODIFICATIONS.md](MODIFICATIONS.md).
 - Developers: https://developers.zrzur.com
 - Official server: https://zrzur.cc/zrzur
 - Issues: https://github.com/zrzur/sdk-js/issues
-- Other repositories: [backend](https://github.com/zrzur/backend) · [web](https://github.com/zrzur/web) · [desktop](https://github.com/zrzur/desktop) · [mobile](https://github.com/zrzur/mobile) · [self-hosted](https://github.com/zrzur/self-hosted) · [website](https://github.com/zrzur/website)
+- Other repositories: [backend](https://github.com/zrzur/backend) · [web](https://github.com/zrzur/web) · [native](https://github.com/zrzur/native) · [mobile](https://github.com/zrzur/mobile) · [self-hosted](https://github.com/zrzur/self-hosted) · [website](https://github.com/zrzur/website)

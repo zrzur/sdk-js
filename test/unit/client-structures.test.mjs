@@ -433,6 +433,26 @@ test("members join and leave; a ban also emits guildBanAdd", async () => {
   client.destroy();
 });
 
+test("the bot leaving a server removes its caches and emits guildDelete once", async () => {
+  const { client, push } = await startBot();
+  const events = [];
+  client.on("guildMemberRemove", (m) => events.push(["remove", m.id]));
+  client.on("guildDelete", (guild) => events.push(["delete", guild.id]));
+  push({ type: "ServerMemberLeave", id: SERVER, user: BOT, reason: "Leave" });
+  await tick();
+  assert.deepEqual(events, [
+    ["remove", BOT],
+    ["delete", SERVER],
+  ]);
+  assert.equal(client.guilds.cache.has(SERVER), false);
+  assert.equal([...client.channels.cache.values()].some((channel) => channel.guildId === SERVER), false);
+  assert.equal([...client.emojis.cache.values()].some((emoji) => emoji.guildId === SERVER), false);
+  push({ type: "ServerDelete", id: SERVER });
+  await tick();
+  assert.equal(events.filter(([name]) => name === "delete").length, 1);
+  client.destroy();
+});
+
 test("roles, channels, threads and servers: create, update, delete events", async () => {
   const NEW_ROLE = id(25);
   const NEW_CHANNEL = id(26);

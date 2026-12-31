@@ -13,7 +13,7 @@ Upstream source (forked on 2026-10-06):
 Original authors: Paul (Pawel) Makles and the Stoat/Revolt contributors.
 All upstream copyright notices are retained in the files concerned.
 Git history was not carried over; this repository starts with a single initial
-commit. Modifications are summarised in MODIFICATIONS.md.
+commit. Modifications are summarised in docs/MODIFICATIONS.md.
 
 The app client (src/solid/) is based on stoat.js (c) Pawel Makles and
 contributors, MIT License. The API layer generator follows the approach of
