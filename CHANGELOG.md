@@ -8,6 +8,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 - The repository's front page is shorter and its README says what is where: documents are in `docs/`, how to contribute and the security policy in `.github/`. In the npm package `MODIFICATIONS.md` is now `docs/MODIFICATIONS.md`.
 
+### Fixed
+
+- A bot that leaves a server, or is kicked or banned, forgets the server with its channels and emojis and emits `guildDelete`, once (#52, by @bfrontend).
+
 ## [2.5.0] - 2026-12-19
 
 For Zrzur 27.0.0. New features only: nothing is removed or changed in a way that breaks existing code.
