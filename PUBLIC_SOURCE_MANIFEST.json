@@ -340,14 +340,14 @@
     },
     {
       "path": "package.json",
-      "sha256": "bf99b7e2d3351c39674bba20cc56d5a8bfedac74c4adc2fdd3715c8db4237b01",
+      "sha256": "daed76f28d494498b7f98ba1af9ffd95285d37c306450b4a631eaf8978ea8f41",
       "bytes": 3936,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "pnpm-lock.yaml",
-      "sha256": "4c53e51c1d7da867e62bb73eefe3cd3a26f16f7e4977beef6e4a80b4410257ba",
-      "bytes": 59317,
+      "sha256": "9eced1450fce4d16bcc72894b871ea411572eabbbd46236da6ae19e90571e977",
+      "bytes": 59474,
       "category": "product-source-or-build-manifest"
     },
     {
