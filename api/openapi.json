@@ -27275,6 +27275,16 @@
           }
         ],
         "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "200": {
             "description": "",
             "content": {
@@ -27287,21 +27297,14 @@
                 }
               }
             }
-          },
-          "default": {
-            "description": "An error occurred.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
           }
         },
         "security": [
           {
             "SessionToken": []
+          },
+          {
+            "BotToken": []
           }
         ]
       },
@@ -27333,16 +27336,6 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RoomAppLink"
-                }
-              }
-            }
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
@@ -27352,11 +27345,24 @@
                 }
               }
             }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAppLink"
+                }
+              }
+            }
           }
         },
         "security": [
           {
             "SessionToken": []
+          },
+          {
+            "BotToken": []
           }
         ]
       }
@@ -27388,9 +27394,6 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "Success"
-          },
           "default": {
             "description": "An error occurred.",
             "content": {
@@ -27400,11 +27403,17 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Success"
           }
         },
         "security": [
           {
             "SessionToken": []
+          },
+          {
+            "BotToken": []
           }
         ]
       }
@@ -55769,19 +55778,17 @@
           },
           "description": {
             "description": "At most 160 characters on one line",
-            "type": "string",
-            "default": ""
+            "default": "",
+            "type": "string"
           },
           "picture": {
             "description": "Id of a picture you uploaded (`banners`), at least 640 x 360",
             "type": "string",
-            "default": null,
             "nullable": true
           },
           "custom_id": {
             "description": "1 to 64 of `A-Z a-z 0-9 . _ ~ -`",
             "type": "string",
-            "default": null,
             "nullable": true
           }
         }

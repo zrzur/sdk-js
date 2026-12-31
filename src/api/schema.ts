@@ -18180,15 +18180,9 @@ export type components = {
              * @default
              */
             description?: string;
-            /**
-             * @description Id of a picture you uploaded (`banners`), at least 640 x 360
-             * @default null
-             */
+            /** @description Id of a picture you uploaded (`banners`), at least 640 x 360 */
             picture?: string | null;
-            /**
-             * @description 1 to 64 of `A-Z a-z 0-9 . _ ~ -`
-             * @default null
-             */
+            /** @description 1 to 64 of `A-Z a-z 0-9 . _ ~ -` */
             custom_id?: string | null;
         };
         /** @description The activity of a bot that is open in a room */
