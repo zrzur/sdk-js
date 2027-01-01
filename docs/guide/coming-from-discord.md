@@ -202,7 +202,7 @@ don't know.
 | A finished game made for Discord, by somebody else, in the desktop app | **Not yet proven** |
 | Picture, sharing and profile boxes with a real page | **Not yet proven**: tested without a window |
 | The web app, in Chrome and Edge | Proven on our own test stack, where the host set up a domain for activities. **Not yet proven** behind a public one |
-| Firefox and Safari | They don't open activities: they can't hold a page to its own address as strictly |
+| Firefox and Safari | **Not proven.** They can't hold a page to its own address as strictly as Chrome and Edge, so don't count on them: a later version of the web app won't open activities there |
 | The desktop app on macOS and Linux, and phones | **Not yet there** |
 
 Something that worked there does not work here? Open an issue with the command and the code.
