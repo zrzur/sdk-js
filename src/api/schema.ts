@@ -2381,7 +2381,7 @@ export type paths = {
         put?: never;
         /**
          * Preview a Server Layout
-         * @description Read the layout (categories, channels, roles) out of a Discord server template: by its link, or from the template's text. Nothing is created and nothing is kept.
+         * @description Read the layout (categories, channels, roles) out of a server template of another platform: by its link, or from the template's text. Nothing is created and nothing is kept.
          */
         post: operations["server_import_preview"];
         delete?: never;
@@ -8257,7 +8257,7 @@ export type components = {
             join_by_link: boolean;
             /** @description Whether anyone may write to a public bot and press Start in its direct message (`Start` interactions, bot links with `?start=`) */
             bot_dms: boolean;
-            /** @description Whether a server can be built from a Discord server template */
+            /** @description Whether a server can be built from a server template of another platform */
             server_import: boolean;
             /** @description Whether such a template can be read by its link (else its text is pasted) */
             server_import_link: boolean;
@@ -11922,7 +11922,7 @@ export type components = {
              */
             can_manage?: boolean;
             /**
-             * @description The user's server-wide permissions as a decimal string (exact for every bit). Zrzur's bit layout, not Discord's: Manage Server is `1 << 1`, Administrator `1 << 46`. Channel overrides are not included.
+             * @description The user's server-wide permissions as a decimal string (exact for every bit). Zrzur's own bit layout: Manage Server is `1 << 1`, Administrator `1 << 46`. Channel overrides are not included.
              * @default
              */
             permissions?: string;

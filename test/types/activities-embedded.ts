@@ -1,8 +1,8 @@
 import type { CommandResponse } from "../../src/activities/embedded.js";
-import { DiscordSDK, Events } from "../../src/activities/embedded.js";
+import { EmbeddedAppSDK, Events } from "../../src/activities/embedded.js";
 import { RoomApp } from "../../src/activities/index.js";
 
-const sdk = new DiscordSDK("01J");
+const sdk = new EmbeddedAppSDK("01J");
 void sdk.subscribe(Events.SPEAKING_START, ({ user_id }) => user_id.length);
 void sdk.subscribe("ACTIVITY_LAYOUT_MODE_UPDATE", (e) => e.layout_mode + 1);
 export const people: Promise<string[]> = sdk.commands

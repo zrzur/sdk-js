@@ -1,6 +1,7 @@
 # Getting started
 
-This page takes you from nothing to a running bot with one slash command.
+This page takes you from nothing to a running bot with one slash command. With an AI: copy
+[this prompt](prompt-bot.md), add what your bot should do, and it builds the bot by our rules.
 
 ## 1. Create the bot
 

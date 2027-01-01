@@ -1,6 +1,6 @@
-# Coming from Discord
+# Moving an activity to Zrzur
 
-You have an activity that runs on Discord, or you know its Embedded App SDK. This page
+You have an activity that was made for another chat platform and runs in a frame there. This page
 says what you change, and what each command, event, scope and parameter does on Zrzur.
 
 - [Three ways](#three-ways)
@@ -10,31 +10,22 @@ says what you change, and what each command, event, scope and parameter does on 
 - [What is proven, and what is not](#what-is-proven-and-what-is-not)
 
 The words: a *guild* is a **server** here, a *channel* a **room**, *rich presence* what
-the profile shows. Zrzur has nothing to do with Discord Inc.; the names are theirs.
+the profile shows.
 
 ## Three ways
 
-**1. Change nothing in the page.** Zrzur speaks the same messages, so a page that
-bundles `@discord/embedded-app-sdk` runs as it is. Put your Zrzur bot's id where
-the client id was. Check yourself whether the terms of that library allow your use.
+**1. Change nothing in the page.** Zrzur understands the messages that pages in a frame
+commonly use (`[op, { cmd, args, nonce }]`). Put your Zrzur bot's id where the client id
+was, and try it in the test room. Check yourself whether the terms of the library in your page allow your use.
 
-**2. Change one import.** Our adapter has the same names and none of Discord's code:
-
-```js
-// import { DiscordSDK, Events } from "@discord/embedded-app-sdk";
-import { DiscordSDK, Events } from "@zrzur/sdk/activities/embedded";
-```
-
-A build tool can do it without a changed line, for one source that is built for both:
+**2. Change one import.** Our adapter is our own code and has the commands and events below.
+Give its class the name that your page already uses, and the rest stays:
 
 ```js
-// vite.config.js
-export default {
-  resolve: { alias: { "@discord/embedded-app-sdk": "@zrzur/sdk/activities/embedded" } },
-};
+import { EmbeddedAppSDK as YourOldName, Events } from "@zrzur/sdk/activities/embedded";
 ```
 
-It has everything the package exports, apart from `Responses` (its zod checkers). Three
+Three
 things are better: `ready()` fails with a reason instead of waiting for ever, a refused
 `subscribe` asks again the next time, and your console stays in your page.
 
@@ -42,9 +33,9 @@ things are better: `ready()` fails with a reason instead of waiting for ever, a 
 [`joinRoom`](activities.md#first-game-in-five-minutes) brings the connection, the shared
 state and the rejoining with it, and `RoomApp` has shorter calls:
 
-| Discord's library | `@zrzur/sdk/activities` |
+| The adapter | `@zrzur/sdk/activities` |
 |---|---|
-| `new DiscordSDK(id)`, `await sdk.ready()` | `const app = await new RoomApp(id).ready()` |
+| `new EmbeddedAppSDK(id)`, `await sdk.ready()` | `const app = await new RoomApp(id).ready()` |
 | `authorize`, your server, `authenticate` | `app.launchToken`: who it is, without a question. `app.signIn()` only for the account |
 | `getActivityInstanceConnectedParticipants`, its event | `app.participants`, `app.on("participants", …)` |
 | `subscribe("SPEAKING_START", …)` and `STOP` | `app.on("speaking", ({ id, speaking }) => …)` |
@@ -76,8 +67,8 @@ for the real app, [your own computer in it](activities.md#in-the-real-app-from-y
 | App id | Your Zrzur bot's id. It is text with letters |
 | Ids | They are text. `BigInt(id)` fails, and a number column is too small |
 | Token exchange on your server | The address: `https://api.zrzur.com/oauth2/token`. The fields stay |
-| Calls to Discord's API | Zrzur's API; the answers look different |
-| Pictures from Discord's CDN | Use `avatar_url`: `` `<img src="${user.avatar_url}">` `` |
+| Calls to the other platform's API | Zrzur's API; the answers look different |
+| Pictures from its CDN | Use `avatar_url`: `` `<img src="${user.avatar_url}">` `` |
 | URL mappings | Enter the same ones for your activity. `/.proxy/` in addresses works and is not needed |
 | Permissions | Register `voice.read`, `place.read` and `presence.write` for what you use, each with its reason |
 | Shop | Hide it when `getSkus()` is empty |
@@ -136,12 +127,12 @@ with the code named; the game goes on.
 | `ORIENTATION_UPDATE`, `THERMAL_STATE_UPDATE` | Partly | Once: landscape, and cool. A desktop has no more to say |
 | `ENTITLEMENT_CREATE`, `ACTIVITY_JOIN`, `QUEST_ENROLLMENT_STATUS_UPDATE` | Partly | You can subscribe; they never come |
 
-Discord's library asks for each event only once, even when the first try was refused.
-With it, sign in and ask for permissions first, and subscribe after that.
+Some libraries ask for each event only once, even when the first try was refused.
+With one of those, sign in and ask for permissions first, and subscribe after that.
 
 ## Scopes and permissions
 
-On Discord a scope opens both the sign-in and the commands. On Zrzur the sign-in is about
+Elsewhere a scope may open both the sign-in and the commands. On Zrzur the sign-in is about
 the **account**, and what the page may see or do is a **permission** the start card asks
 for (or `ZRZUR_ASK_PERMISSIONS`, `app.askPermissions()`).
 
@@ -180,7 +171,7 @@ from a page the person is using. So open them from a press, and take a no as an 
 - **An id says who it is in your game, not on Zrzur.** The same person has another number in
   every activity. After `authenticate` with `identify`, `user.id` is the account's, and it is
   **not** the one in the list of participants. That one is `user.activity_user_id` beside it.
-  (Discord's own library leaves out fields it doesn't know: with it, keep the id from
+  (A library may leave out fields it doesn't know: with such a one, keep the id from
   `getCurrentUser()` before the sign-in.)
 - **No password of anybody, ever.** Sign-in is Zrzur's box.
 - **Nothing comes from other hosts**, not even with a mapping you forgot. See
@@ -197,9 +188,9 @@ don't know.
 
 | | |
 |---|---|
-| Every answer and event above, read by Discord's library 2.5.0 and its own checks | Proven by a test with the words the desktop app really says |
+| Every answer and event above, read by a library that checks every field | Proven by a test with the words the desktop app really says |
 | A page with that library, unchanged, in the test room: hello, people, place, voices, profile, picture, sharing, sign-in, links | Proven in a browser, and the same with the adapter |
-| A finished game made for Discord, by somebody else, in the desktop app | **Not yet proven** |
+| A finished game made for another platform, by somebody else, in the desktop app | **Not yet proven** |
 | Picture, sharing and profile boxes with a real page | **Not yet proven**: tested without a window |
 | The web app, in Chrome and Edge | Proven on our own test stack, where the host set up a domain for activities. **Not yet proven** behind a public one |
 | Firefox and Safari | **Not proven.** They can't hold a page to its own address as strictly as Chrome and Edge, so don't count on them: a later version of the web app won't open activities there |

@@ -166,7 +166,7 @@ export async function startHost({ appId, target, port = 4170, registered = ["voi
   // as at the real gateway; only the test room, which shows several people at once, may also be around the page
   const rules = (host) =>
     `default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' ws://${host} data: blob:; frame-src 'self' blob:; worker-src 'self' blob:; manifest-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' ${here.room}; webrtc 'block'; ${SANDBOX}`;
-  /** `/.proxy/…` is how pages made for Discord call their server */
+  /** `/.proxy/…` is how pages that moved here may call their server */
   const pathOf = (url) => (url.startsWith("/.proxy/") ? url.slice(7) : url);
   const headersFor = (request) => {
     const headers = { host: to.host };

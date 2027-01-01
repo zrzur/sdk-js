@@ -5,6 +5,8 @@ a drawing board, a quiz. You write the page and its rules, your own server runs
 them, and Zrzur brings the people: their names, their language, and who is
 together.
 
+**With an AI:** copy [this prompt](prompt-activity.md), add your idea, and it builds the game by our rules.
+
 ## First game in five minutes
 
 You need [Node.js](https://nodejs.org) 22.13 or newer and Chrome or Edge. No bot,
@@ -671,12 +673,11 @@ most 20 in ten seconds. For promotions, the owner makes up to 50 that stay,
 in the Developer Portal under **Activity**, **Links with a picture of their own**. The app leaves addresses
 in the words out, and what [Rules and limits](#rules-and-limits) says holds for pictures too.
 
-## Bringing a Discord activity
+## Moving an activity from another platform
 
-Zrzur speaks the same messages as Discord's Embedded App SDK. A page with that library
-runs unchanged, in the test room too (`zrzur-activity dev`), or with our adapter
-`@zrzur/sdk/activities/embedded`, for which one import changes. What you change, and every
-command, event and scope: [Coming from Discord](coming-from-discord.md).
+A page that was made for a frame in another chat app needs one changed import, our adapter
+`@zrzur/sdk/activities/embedded`. The test room (`zrzur-activity dev`) shows what works. What
+you change, and every command, event and scope: [Moving an activity](moving-an-activity.md).
 
 ## Rules and limits
 

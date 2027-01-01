@@ -36,8 +36,9 @@ the page shows the REST call or the raw gateway packet instead.
 17. [Build a complete bot](complete-bot.md): a moderation and utility bot, step by step.
 18. [API reference index](api-reference.md): every route a bot can call, with the permission it needs, and the routes that refuse bots.
 19. [Activities](activities.md): a web page that people open together in a voice room. First game in five minutes.
-    [Coming from Discord](coming-from-discord.md): what you change, and every command and event.
+    [Moving an activity](moving-an-activity.md): what you change, and every command and event.
     [A professional game](activities-professional.md): engines, files, input, network, saving, review.
+20. Prompts for AI, to copy: [build a game](prompt-activity.md) and [build a bot](prompt-bot.md), with our rules in them.
 
 ## Words used in this guide
 

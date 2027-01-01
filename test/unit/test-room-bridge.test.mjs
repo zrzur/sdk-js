@@ -52,7 +52,7 @@ test("rubbish does nothing, a flood ends the page", async () => {
   assert.deepEqual(b.asked.at(-1), ["close", "too many messages"]);
 });
 
-test("what is not offered is refused with Discord's numbers", async () => {
+test("what is not offered is refused with the usual numbers", async () => {
   const b = open();
   await b.hello();
   const code = async (...a) => (await b.cmd(...a))[0].data.code;
