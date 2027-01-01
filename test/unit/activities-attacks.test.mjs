@@ -222,7 +222,7 @@ test("one who takes nothing: neither files nor messages fill the memory", async 
   assert.equal(server.rooms.get("LAZY").people[0].connected, false, "let go");
   const now = process.memoryUsage();
   assert.ok(now.arrayBuffers - before.arrayBuffers < 60 << 20, `${(now.arrayBuffers - before.arrayBuffers) >> 20} MB`);
-  // the files: after 30 seconds in which nothing was taken, the server hangs up
+  // the files: 15 to 30 seconds after the last byte that was taken, the server hangs up
   await wait(33_000);
   lazy.io.resume();
   await within(lazy.closed, 3000, "files that nobody takes");

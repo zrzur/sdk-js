@@ -448,8 +448,9 @@ export async function serveActivity<S = unknown>(
     },
   );
   server.maxConnections = MAX_CONNECTIONS;
-  // whoever asks for a file and never takes it
-  server.setTimeout(30_000);
+  // whoever asks for a file and never takes it. Node gives a connection that
+  // took a little at first a second turn (always on Linux): 30 seconds at most
+  server.setTimeout(15_000);
   server.on("upgrade", (request, io, head) => {
     // first of all: an error that nobody hears ends the whole program
     io.on("error", () => io.destroy());
