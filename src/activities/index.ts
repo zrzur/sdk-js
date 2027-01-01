@@ -3,7 +3,7 @@
  * things it may ask the app for. Runs in the browser only, needs nothing else,
  * and is one file, so a page without a build step can load it as it is.
  *
- * It speaks the same messages as Discord's Embedded App SDK (`[op, { cmd, args,
+ * It speaks the messages that pages in a frame commonly use (`[op, { cmd, args,
  * evt, nonce }]` between the page and the window around it) and contains none
  * of its code.
  *
@@ -74,7 +74,7 @@ export interface SignInCode {
   codeVerifier: string;
 }
 
-/** Numbers in `ActivityError.code` that Zrzur answers (as on Discord) */
+/** Numbers in `ActivityError.code` that Zrzur answers */
 export const ActivityErrorCode = {
   /** Something in the command is wrong, or another question is still open */
   InvalidPayload: 4000,

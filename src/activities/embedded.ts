@@ -1,14 +1,12 @@
 /**
- * For a page that was written against Discord's Embedded App SDK: the same
- * names and calls, spoken to Zrzur. Change the import and keep the rest.
+ * For a page that was made for a frame in another chat app: the usual commands
+ * and events, spoken to Zrzur. Change the import and keep the rest.
  *
  * ```js
- * // import { DiscordSDK, Events } from "@discord/embedded-app-sdk";
- * import { DiscordSDK, Events } from "@zrzur/sdk/activities/embedded";
+ * import { EmbeddedAppSDK as YourOldName, Events } from "@zrzur/sdk/activities/embedded";
  * ```
  *
- * Written for Zrzur; none of Discord's code is in it, and Zrzur has nothing to
- * do with Discord. A new page is better off with `RoomApp` from
+ * Written for Zrzur. A new page is better off with `RoomApp` from
  * `@zrzur/sdk/activities`. Runs in the browser only, needs nothing else, and is
  * one file.
  */
@@ -179,6 +177,7 @@ export const Commands = names(
   "GET_QUEST_ENROLLMENT_STATUS",
   "GET_RELATIONSHIPS",
   "GET_ROLES",
+  "SHARE_INTERACTION",
   "GET_SKUS_EMBEDDED",
   "GET_USER",
   "INITIATE_IMAGE_UPLOAD",
@@ -373,6 +372,11 @@ export interface CommandTypes {
   getRelationships(): Promise<{ relationships: Relationship[] }>;
   /** Refused with 4002: Zrzur does not tell a server's roles */
   getRoles(args: { guild_id: string }): Promise<never>;
+  /** Refused with 4002: use `shareLink` */
+  shareInteraction(args: {
+    command: string;
+    [field: string]: unknown;
+  }): Promise<never>;
   /** Always empty: nothing is for sale on Zrzur */
   getSkus(): Promise<{ skus: never[] }>;
   getUser(args: { id: string }): Promise<User | null>;
@@ -442,6 +446,7 @@ const COMMANDS: {
   getQuestEnrollmentStatus: "GET_QUEST_ENROLLMENT_STATUS",
   getRelationships: "GET_RELATIONSHIPS",
   getRoles: "GET_ROLES",
+  shareInteraction: "SHARE_INTERACTION",
   getSkus: "GET_SKUS_EMBEDDED",
   getUser: "GET_USER",
   initiateImageUpload: "INITIATE_IMAGE_UPLOAD",
@@ -527,8 +532,8 @@ export interface SdkConfiguration {
 
 type Listener<E extends EventName> = (data: EventPayloads[E]) => unknown;
 
-/** The names and members a page written for Discord uses */
-export interface IDiscordSDK {
+/** The names and members such a page uses */
+export interface IEmbeddedAppSDK {
   readonly clientId: string;
   readonly instanceId: string;
   readonly customId: string | null;
@@ -591,7 +596,7 @@ function commandsOf(send: (cmd: string, args: unknown) => Promise<unknown>) {
 }
 
 /** The page's side. Make one, as early as possible, with your bot's id. */
-export class DiscordSDK implements IDiscordSDK {
+export class EmbeddedAppSDK implements IEmbeddedAppSDK {
   readonly instanceId: string = "";
   readonly customId: string | null = null;
   readonly referrerId: string | null = null;
@@ -806,7 +811,7 @@ const PLAYER: User = Object.freeze({
  * with harmless values. `emitEvent` plays an event. The test room is closer to
  * the real thing.
  */
-export class DiscordSDKMock implements IDiscordSDK {
+export class EmbeddedAppSDKMock implements IEmbeddedAppSDK {
   readonly platform: Platform = Platform.DESKTOP;
   readonly instanceId = "mock-instance";
   readonly customId = null;

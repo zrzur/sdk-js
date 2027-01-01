@@ -1,11 +1,11 @@
-// The adapter for pages written against Discord's library: its names, spoken
+// The adapter for pages made for another platform: its names, spoken
 // to Zrzur.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
 import { ORIGIN, answering, host, say } from "./helpers/framed.mjs";
 
-const { Common, DiscordSDK, DiscordSDKMock, Events, PermissionUtils, Permissions, PriceUtils, RPCErrorCodes, attemptRemap, patchUrlMappings } = await import("../../lib/activities/embedded.js");
+const { Common, EmbeddedAppSDK, EmbeddedAppSDKMock, Events, PermissionUtils, Permissions, PriceUtils, RPCErrorCodes, attemptRemap, patchUrlMappings } = await import("../../lib/activities/embedded.js");
 
 const READY = [1, { cmd: "DISPATCH", evt: "READY", data: { v: 1, config: { api_endpoint: "", environment: "production" } }, nonce: null }];
 let answers;
@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 test("says hello as the bridge wants it, and reads the page's address", async () => {
-  const sdk = new DiscordSDK("APP");
+  const sdk = new EmbeddedAppSDK("APP");
   await sdk.ready();
   const [{ message, to }] = host.posted;
   assert.equal(to, ORIGIN);
@@ -28,23 +28,23 @@ test("says hello as the bridge wants it, and reads the page's address", async ()
 });
 
 test("every command goes out under its own name", async () => {
-  const sdk = new DiscordSDK("APP");
+  const sdk = new EmbeddedAppSDK("APP");
   for (const call of Object.values(sdk.commands)) await call({});
   const sent = host.posted.filter(({ message }) => message[0] === 1).map(({ message }) => message[1].cmd);
-  assert.equal(sent.length, 36);
-  assert.equal(new Set(sent).size, 35);
+  assert.equal(sent.length, 37);
+  assert.equal(new Set(sent).size, 36);
   assert.ok(sent.includes("GET_SKUS_EMBEDDED") && sent.includes("ENCOURAGE_HW_ACCELERATION"));
 });
 
 test("a refusal has its number and says of what", async () => {
-  const sdk = new DiscordSDK("APP");
+  const sdk = new EmbeddedAppSDK("APP");
   answers.START_PURCHASE = ["ERROR", { code: 4000, message: "Nothing is for sale" }];
   await assert.rejects(sdk.commands.startPurchase({ sku_id: "1" }), (e) => e instanceof Error && e.code === RPCErrorCodes.INVALID_PAYLOAD && /START_PURCHASE: Nothing is for sale/.test(e.message));
   await assert.rejects(sdk.commands.captureLog({ level: "log", message: "x".repeat(70_000) }), /64 KB/);
 });
 
 test("events: asked for once, tried again after a no, ended with the last", async () => {
-  const sdk = new DiscordSDK("APP");
+  const sdk = new EmbeddedAppSDK("APP");
   const seen = [];
   const hear = (e) => seen.push(e.user_id);
   answers.SUBSCRIBE = ["ERROR", { code: 4006, message: "Not allowed" }];
@@ -63,7 +63,7 @@ test("events: asked for once, tried again after a no, ended with the last", asyn
 
 test("only the window around the page is heard", async () => {
   answering(() => []);
-  const sdk = new DiscordSDK("APP");
+  const sdk = new EmbeddedAppSDK("APP");
   let ready = false;
   sdk.ready().then(() => (ready = true));
   say(READY, { origin: "https://evil.example" });
@@ -77,7 +77,7 @@ test("only the window around the page is heard", async () => {
 test("a refused hello ends the waiting with its reason", async (t) => {
   t.mock.method(console, "error", () => {});
   answering((_, op) => (op === 0 ? [[2, { code: 4000, message: "Invalid client id" }]] : []));
-  const sdk = new DiscordSDK("OTHER");
+  const sdk = new EmbeddedAppSDK("OTHER");
   await assert.rejects(sdk.ready(), { code: 4000, message: "Invalid client id" });
   await assert.rejects(sdk.commands.getSkus(), { code: 4000 });
 });
@@ -85,7 +85,7 @@ test("a refused hello ends the waiting with its reason", async (t) => {
 test("outside of Zrzur it says what is missing", () => {
   const inside = globalThis.location;
   globalThis.location = new URL(`${ORIGIN}/`);
-  assert.throws(() => new DiscordSDK("APP"), /frame_id.*test room/);
+  assert.throws(() => new EmbeddedAppSDK("APP"), /frame_id.*test room/);
   globalThis.location = inside;
 });
 
@@ -99,7 +99,7 @@ test("rights, prices and numbers", () => {
 });
 
 test("the stand-in answers, takes own answers and plays events", async () => {
-  const mock = new DiscordSDKMock("APP", "SERVER", "ROOM");
+  const mock = new EmbeddedAppSDKMock("APP", "SERVER", "ROOM");
   await mock.ready();
   assert.equal((await mock.commands.getActivityInstanceConnectedParticipants()).participants.length, 1);
   mock._updateCommandMocks({ getSkus: async () => ({ skus: [1] }) });

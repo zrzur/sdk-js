@@ -15,9 +15,9 @@ const ASK_AGAIN_MS = 3000;
 /** So many times "no" to one kind of box, and it does not come again */
 const REFUSALS = 2;
 
-/** What a page may learn when somebody signs in: Discord's names, and ours */
+/** What a page may learn when somebody signs in: the usual names, and ours */
 const SCOPES = protocol.scopes;
-/** Asked for too by Discord's pages; most stand for a permission here */
+/** Asked for too by pages that moved here; most stand for a permission here */
 const NO_SCOPES = new Set(protocol.scopesWithoutEffect);
 const LAYOUTS = { focused: 0, small: 1, grid: 2 };
 /** What the profile shows changes at most this often */
@@ -123,7 +123,7 @@ export class Bridge {
    * `askSignIn(scopes)`, `code(scopes, challenge)`, `checkToken(token)`, `close(reason)`, and
    * `closeBox()`: the page that asked is gone, so its open box goes too, as a no.
    * Also, if they are there: `place` ({ server: {id, name}, room: {id, name, topic, type}, nick, color, rights };
-   * a private chat has `server: null`, and `type` is Discord's: 0 text, 1 private chat, 2 voice),
+   * a private chat has `server: null`, and `type` is a number: 0 text, 1 private chat, 2 voice),
    * `friends()` (ids of those who are friends and allowed it too), `awayFriends` ({ id, name } of those who play it but are not here), `address` (the page's), `choosePicture()`, `sharePicture(url)`, `share(words, { custom_id, link_id, referrer_id })`,
    * `openProfile(id)` and `show(playing)`, and `launch` ({ custom_id, referrer_id }: by which link they came).
    */
@@ -238,7 +238,7 @@ export class Bridge {
     const launch_token = await this.#o.launchToken();
     if (opened !== this.#opens) return;
     this.#hello = true;
-    // Discord's library takes no empty picture here
+    // some libraries take no empty picture here
     const { avatar: _, ...user } = userOf(this.#o.me);
     this.#frame("DISPATCH", "READY", {
       v: 1,
@@ -287,7 +287,7 @@ export class Bridge {
   async #do(cmd, args, evt) {
     const o = this.#o;
     const rule = Object.hasOwn(protocol.commands, cmd) ? protocol.commands[cmd] : { refused: 4002 };
-    if (rule.refused) throw new Refused(rule.refused, rule.refused === 4002 ? "Invalid command: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all" : "Nothing is for sale on Zrzur: getSkus() is empty, hide the shop then");
+    if (rule.refused) throw new Refused(rule.refused, rule.refused === 4002 ? "Invalid command: Zrzur doesn't have it. Go on without; the guide Moving an activity lists all" : "Nothing is for sale on Zrzur: getSkus() is empty, hide the shop then");
     this.#need(rule.needs);
     const { server, room } = o.place;
     const one = (id) => o.people.find((p) => p.id === id);
@@ -295,7 +295,7 @@ export class Bridge {
       case "SUBSCRIBE":
       case "UNSUBSCRIBE": {
         const event = typeof evt === "string" && Object.hasOwn(protocol.events, evt) ? protocol.events[evt] : null;
-        if (!event) throw new Refused(4004, "Invalid event: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all");
+        if (!event) throw new Refused(4004, "Invalid event: Zrzur doesn't have it. Go on without; the guide Moving an activity lists all");
         if (cmd === "UNSUBSCRIBE") this.#events.delete(evt);
         else {
           this.#need(event.needs);
@@ -451,7 +451,7 @@ export class Bridge {
         return { opened: true };
       }
     }
-    throw new Refused(4002, "Invalid command: Zrzur doesn't have it. Go on without; the guide Coming from Discord lists all");
+    throw new Refused(4002, "Invalid command: Zrzur doesn't have it. Go on without; the guide Moving an activity lists all");
   }
 
   #need(what) {

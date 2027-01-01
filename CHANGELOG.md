@@ -18,12 +18,12 @@ For Zrzur 27.1.0. New features and corrections: nothing is removed.
 - The test room for activities: `zrzur-activity dev` shows an activity to two people side by side, without a bot or an account, and again after every save. `--place chat` and `--place private` show it as it is in a text channel and in a private chat. It has the rules of Zrzur's gateway (sandbox, closed browser features, full screen only after a press), so nothing works there that fails in Zrzur by its rules. Also as `startHost()` from `@zrzur/sdk/activities/test-room`.
 - `serveActivity()` says how long each file may be kept: files with a hash in their name for good, so that a large game loads once; pages never. See [Large games: load once](docs/guide/activities.md#large-games-load-once).
 - `create-zrzur-activity` (in this repository, not published yet): copies a starter, a game for two in 99 lines and seven languages.
-- `@zrzur/sdk/activities/embedded`: an adapter for pages written against Discord's Embedded App SDK. The same names, none of its code; one import changes.
+- `@zrzur/sdk/activities/embedded`: an adapter for pages that were made for a frame in another chat app. Our own code; one import changes.
 - In `RoomApp`: `place()`, `followVoice()`, `setPlaying()`, `choosePicture()`, `sharePicture()`, `share()` and `openProfile()`.
 - `followFriends()`, and `RELATIONSHIP_UPDATE` comes: when a friend who plays the activity too comes or goes.
 - Links to an activity with a title, a line and a picture of their own: `client.createActivityLink()`, `client.deleteActivityLink()`, `share(words, { linkId })`, and `link_id` in the adapter. `getContext().launch` says by which link somebody came.
 - Bot guide: [Activities](docs/guide/activities.md).
-- Guides: [Coming from Discord](docs/guide/coming-from-discord.md) and [A professional game](docs/guide/activities-professional.md).
+- Guides: [Moving an activity](docs/guide/moving-an-activity.md) and [A professional game](docs/guide/activities-professional.md).
 - Forums, in `@zrzur/sdk/solid`: `channel.fetchPosts()` gives a page of posts with their first messages, by last activity or by date, filtered by tags and by words of the title (server 27.1). `thread.pinned`, `editThread({ pinned })` and `createThread({ attachments })`.
 
 ### Changed

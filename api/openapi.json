@@ -8449,7 +8449,7 @@
           "Server Information"
         ],
         "summary": "Preview a Server Layout",
-        "description": "Read the layout (categories, channels, roles) out of a Discord server template: by its link, or from the template's text. Nothing is created and nothing is kept.",
+        "description": "Read the layout (categories, channels, roles) out of a server template of another platform: by its link, or from the template's text. Nothing is created and nothing is kept.",
         "operationId": "server_import_preview",
         "requestBody": {
           "content": {
@@ -27851,7 +27851,7 @@
             "type": "boolean"
           },
           "server_import": {
-            "description": "Whether a server can be built from a Discord server template",
+            "description": "Whether a server can be built from a server template of another platform",
             "type": "boolean"
           },
           "server_import_link": {
@@ -38686,7 +38686,7 @@
             "type": "boolean"
           },
           "permissions": {
-            "description": "The user's server-wide permissions as a decimal string (exact for every bit). Zrzur's bit layout, not Discord's: Manage Server is `1 << 1`, Administrator `1 << 46`. Channel overrides are not included.",
+            "description": "The user's server-wide permissions as a decimal string (exact for every bit). Zrzur's own bit layout: Manage Server is `1 << 1`, Administrator `1 << 46`. Channel overrides are not included.",
             "default": "",
             "type": "string"
           }

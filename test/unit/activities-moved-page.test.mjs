@@ -1,5 +1,5 @@
-// `zrzur-activity dev` with a page made for Discord: once with Discord's own
-// library, unchanged (skipped without it, see activities-parity), and once with
+// `zrzur-activity dev` with a page made for another platform: once with the
+// library it came with, unchanged (skipped without it, see activities-parity), and once with
 // our adapter, where only the import is another one.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { browserPath, openBrowser, until } from "./helpers/browser.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
-const library = process.env.DISCORD_SDK ?? here("../../../activities-lab/vendor/embedded-app-sdk/output");
+const library = process.env.EMBEDDED_LIBRARY ?? here("../../../activities-lab/vendor/embedded-app-sdk/output");
 const page = /^http:\/\/p1\.activity\.localhost:\d+\/\?/;
 const room = /^http:\/\/room\./;
 const results = here("../../test-results");
@@ -22,8 +22,10 @@ const server = (folder, file) => `
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 const html = \`<!doctype html><meta charset="utf-8"><title>Game</title><script type="module">
-import { DiscordSDK, Events, PermissionUtils, Permissions } from "/lib/${file}";
-const sdk = window.sdk = new DiscordSDK("\${process.env.ZRZUR_BOT_ID}");
+import * as all from "/lib/${file}";
+const { Events, PermissionUtils, Permissions } = all;
+const Sdk = Object.values(all).find((v) => typeof v === "function" && v.prototype?.ready && !v.prototype.emitEvent);
+const sdk = window.sdk = new Sdk("\${process.env.ZRZUR_BOT_ID}");
 window.seen = [];
 await sdk.ready();
 for (const evt of ["ACTIVITY_INSTANCE_PARTICIPANTS_UPDATE", "VOICE_STATE_UPDATE", "THERMAL_STATE_UPDATE", "ENTITLEMENT_CREATE"])
@@ -40,9 +42,9 @@ createServer((request, response) => {
 }).listen(process.env.PORT, process.env.HOST);
 `;
 
-for (const [name, folder, file] of [["Discord's own library", library, "index.mjs"], ["our adapter", here("../../lib/activities"), "embedded.js"]]) {
-  const skip = !browserPath ? "no browser" : !existsSync(join(folder, file)) ? "no library (DISCORD_SDK)" : false;
-  test(`dev with a page made for Discord: ${name}`, { skip, timeout: 60_000 }, async () => {
+for (const [name, folder, file] of [["the library it came with", library, "index.mjs"], ["our adapter", here("../../lib/activities"), "embedded.js"]]) {
+  const skip = !browserPath ? "no browser" : !existsSync(join(folder, file)) ? "no library (EMBEDDED_LIBRARY)" : false;
+  test(`dev with a page that moved here: ${name}`, { skip, timeout: 60_000 }, async () => {
     const at = mkdtempSync(join(results, "page-"));
     writeFileSync(join(at, "server.mjs"), server(folder, file));
     let said = "";
@@ -65,7 +67,7 @@ for (const [name, folder, file] of [["Discord's own library", library, "index.mj
       assert.equal(await browser.in(page, "speak()"), true);
       assert.deepEqual(await call("getSkus()"), { skus: [] });
       assert.equal(await call('startPurchase({ sku_id: "1" })'), 4000);
-      const friends = async () => (await call("getRelationships()")).relationships.map((r) => r.user.id); // Discord's library drops `here`
+      const friends = async () => (await call("getRelationships()")).relationships.map((r) => r.user.id); // that library drops `here`
       assert.deepEqual(await friends(), ["1002", "2001"]);
       await browser.in(room, `document.querySelector('[data-person="1002"] [data-do="forget"]').click()`);
       assert.deepEqual(await friends(), ["2001"], "a friend who took it back is not named, though here");
