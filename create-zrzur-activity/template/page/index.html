@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8" /><title>Four in a row</title>
+<style> /* Only enough to play. Throw it away: how your game looks is up to you */
+  :root { color-scheme: dark; --cell: min(13vmin, (100vw - 72px) / 7, (96vh - 110px) / 6); } /* the board fits every window */
+  body { height: 100vh; margin: 0; display: grid; grid-template-rows: auto auto 44px; place-content: center; justify-items: center; gap: 2vh; background: #10121c; color: #eceef8; font: 600 18px system-ui, sans-serif; }
+  button { border: 0; border-radius: 12px; padding: 0 22px; background: #343a55; color: inherit; font: inherit; cursor: pointer; }
+  #board { display: flex; direction: ltr; }
+  #board button { padding: 4px; background: none; }
+  #board button:enabled:is(:hover, :focus-visible) { background: #1e2236; }
+  i { display: block; box-sizing: border-box; width: calc(var(--cell) * 0.84); height: calc(var(--cell) * 0.84); margin: calc(var(--cell) * 0.08); border-radius: 50%; background: radial-gradient(#3a4060 18%, transparent 20%); }
+  .p0 { color: #ff7a59; } i.p0 { background: currentColor; }
+  .p1 { color: #4cc9b0; } i.p1 { border: calc(var(--cell) * 0.23) solid; background: none; }
+</style>
+<div id="say" role="status"></div><div id="board"></div>
+<button id="again" hidden></button>
+<script type="module">
+  import { APP_ID, joinRoom } from "./zrzur.js";
+  const TEXTS = {
+    en: { mine: "Your turn", theirs: "{name} plays", alone: "Waiting for a second player", won: "{name} wins", draw: "Nobody wins", again: "Play again", lost: "Connection lost, trying again", over: "The game is over" },
+    ar: { mine: "دورك", theirs: "الدور على {name}", alone: "بانتظار لاعب ثانٍ", won: "الفائز: {name}", draw: "انتهت بالتعادل", again: "لعبة جديدة", lost: "انقطع الاتصال، نحاول من جديد", over: "انتهت اللعبة" },
+    de: { mine: "Du bist dran", theirs: "{name} ist dran", alone: "Warten auf eine zweite Person", won: "{name} gewinnt", draw: "Unentschieden", again: "Noch einmal", lost: "Verbindung verloren, neuer Versuch", over: "Das Spiel ist vorbei" },
+    fr: { mine: "À toi de jouer", theirs: "Au tour de {name}", alone: "En attente d’un deuxième joueur", won: "{name} gagne", draw: "Match nul", again: "Rejouer", lost: "Connexion perdue, nouvel essai", over: "La partie est terminée" },
+    es: { mine: "Tu turno", theirs: "Turno de {name}", alone: "Esperando a otra persona", won: "Gana {name}", draw: "Empate", again: "Jugar otra vez", lost: "Conexión perdida, reintentando", over: "La partida ha terminado" },
+    ru: { mine: "Твой ход", theirs: "Ходит {name}", alone: "Ждём второго игрока", won: "Победа: {name}", draw: "Ничья", again: "Ещё раз", lost: "Связь потеряна, пробуем снова", over: "Игра окончена" },
+    "zh-Hans": { mine: "轮到你了", theirs: "轮到 {name}", alone: "正在等待第二位玩家", won: "{name} 获胜", draw: "平局", again: "再来一局", lost: "连接已断开，正在重试", over: "游戏已结束" },
+  };
+  const [say, board, again] = ["say", "board", "again"].map((id) => document.getElementById(id));
+  const room = await joinRoom(APP_ID);
+  for (let x = 0; x < 7; x++) {
+    const column = document.createElement("button");
+    column.ariaLabel = x + 1;
+    column.append(...Array.from({ length: 6 }, () => document.createElement("i")));
+    column.onclick = () => room.send({ drop: x }); // to message() in server.mjs
+    board.append(column);
+  }
+  again.onclick = () => room.send({ again: true });
+  room.on("change", draw);
+  draw();
+  function draw() {
+    const { cells, players, turn, winner } = room.state;
+    const texts = room.texts(TEXTS);
+    const name = room.people.find((person) => person.id === players[winner ?? turn])?.name;
+    const myTurn = winner === null && !players.includes(null) && players[turn] === room.me.id;
+    let line = winner === "nobody" ? "draw" : winner !== null ? "won" : myTurn ? "mine" : "theirs";
+    if (players.includes(null)) line = "alone";
+    if (room.connection !== "open") line = room.connection; // "lost" or "over"
+    say.className = name ? `p${winner ?? turn}` : "";
+    say.textContent = texts[line].replace("{name}", () => `\u2068${name}\u2069`); // the marks keep a name whole beside Arabic
+    [...board.children].forEach((column, x) => {
+      column.disabled = !myTurn || room.connection !== "open";
+      [...column.children].forEach((cell, y) => (cell.className = `p${cells[y * 7 + x]}`));
+    });
+    again.textContent = texts.again;
+    again.hidden = winner === null || !players.includes(room.me.id) || room.connection !== "open";
+  }
+</script>

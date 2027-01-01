@@ -35,6 +35,9 @@ the page shows the REST call or the raw gateway packet instead.
 16. [Server features](server-features.md): scheduled events, tournaments, teams and tickets through REST and raw packets.
 17. [Build a complete bot](complete-bot.md): a moderation and utility bot, step by step.
 18. [API reference index](api-reference.md): every route a bot can call, with the permission it needs, and the routes that refuse bots.
+19. [Activities](activities.md): a web page that people open together in a voice room. First game in five minutes.
+    [Coming from Discord](coming-from-discord.md): what you change, and every command and event.
+    [A professional game](activities-professional.md): engines, files, input, network, saving, review.
 
 ## Words used in this guide
 

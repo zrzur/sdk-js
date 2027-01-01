@@ -73,6 +73,9 @@ the event with structures (`Message`, `GuildMember`, …).
 | `GuildScheduledEventCreate` | `guildScheduledEventCreate` | `event` (API JSON) | `ServerEventCreate` |
 | `GuildScheduledEventUpdate` | `guildScheduledEventUpdate` | `null, event` (API JSON) | `ServerEventUpdate` |
 | `GuildScheduledEventDelete` | `guildScheduledEventDelete` | `{ _id, server }` | `ServerEventDelete` |
+| `RoomAppSessionStart` (Zrzur only) | `roomAppSessionStart` | `session` | somebody opened the bot's [activity](activities.md#sessions-in-the-bot) |
+| `RoomAppSessionUpdate` (Zrzur only) | `roomAppSessionUpdate` | `oldSession, newSession` (old is `null` when not known) | somebody came into it, or left |
+| `RoomAppSessionEnd` (Zrzur only) | `roomAppSessionEnd` | `session`, without people | it is over |
 | `Start` (Zrzur only) | `start` | `interaction` | a person pressed Start in their DM with the bot |
 
 Notes:

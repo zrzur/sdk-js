@@ -12,10 +12,10 @@ import type {
   UserSticker,
   UserStickerList,
 } from "../api/types.js";
+import { withoutTrailingSlashes } from "../core/trailingSlash.js";
 
 import type { Client } from "./Client.js";
 import type { Server } from "./classes/Server.js";
-import { withoutTrailingSlashes } from "./lib/trailingSlash.js";
 
 export type {
   DataCreateSticker,

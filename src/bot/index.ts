@@ -68,6 +68,15 @@ export {
   verifySignature,
 } from "./http.js";
 export {
+  LAUNCH_TOKEN_SECONDS,
+  type Launch,
+  type LaunchKeySet,
+  LaunchTokenError,
+  type LaunchTokenProblem,
+  type VerifyLaunchTokenOptions,
+  verifyLaunchToken,
+} from "./launch-token.js";
+export {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -243,6 +252,12 @@ export {
   type MessagePayload,
   type PollData,
 } from "./structures/payload.js";
+export {
+  type ActivityLink,
+  type ActivityLinkInput,
+  type RoomAppPerson,
+  RoomAppSession,
+} from "./structures/room-app.js";
 export {
   ActivityType,
   ClientUser,

@@ -15,19 +15,19 @@ function packagesOf(entry) {
   const visit = (file) => {
     if (seen.has(file)) return;
     seen.add(file);
-    const source = readFileSync(file, "utf8");
+    const source = readFileSync(file, "utf8").replace(/\/\*\*[^]*?\*\//g, ""); // examples in comments are no imports
     for (const [, spec] of source.matchAll(/(?:import|export)[^"']*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g)) {
       if (!spec) continue;
       if (spec.startsWith(".")) visit(resolve(dirname(file), spec));
-      else packages.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
+      else if (!spec.startsWith("node:")) packages.add(spec.startsWith("@") ? spec.split("/").slice(0, 2).join("/") : spec.split("/")[0]);
     }
   };
   visit(join(root, entry));
   return packages;
 }
 
-test("package exports the three entry points (and the lazy voice requests, and the desktop RPC)", () => {
-  assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./bot", "./package.json", "./rpc", "./solid", "./solid/stickers", "./solid/voiceExtras"]);
+test("package exports the three entry points (and the one for activities, the lazy voice requests, and the desktop RPC)", () => {
+  assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./activities", "./activities/embedded", "./activities/server", "./activities/test-room", "./bot", "./package.json", "./rpc", "./solid", "./solid/stickers", "./solid/voiceExtras"]);
   assert.equal(pkg.description, "The official Zrzur library for apps and bots");
   assert.equal(pkg.license, "MIT");
   assert.equal(pkg.dependencies["solid-js"], undefined, "SolidJS is a peer dependency only");
@@ -37,6 +37,7 @@ test("package exports the three entry points (and the lazy voice requests, and t
 for (const [entry, file] of [
   ["@zrzur/sdk", "lib/index.js"],
   ["@zrzur/sdk/bot", "lib/bot/index.js"],
+  ["@zrzur/sdk/activities/server", "lib/activities/server.js"],
 ]) {
   test(`${entry} works without SolidJS`, async () => {
     const packages = [...packagesOf(file)];

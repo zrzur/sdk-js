@@ -64,6 +64,11 @@ import type { Guild } from "./structures/guild.js";
 import { Message as MessageStructure } from "./structures/message.js";
 import { type MessagePayload, prepareMessage } from "./structures/payload.js";
 import {
+  type ActivityLink,
+  type ActivityLinkInput,
+  RoomAppSession,
+} from "./structures/room-app.js";
+import {
   type BotActivity,
   ClientUser,
   type PresenceData,
@@ -1363,6 +1368,64 @@ export class Client {
       },
     );
     return this.#withHelpers(edited, components);
+  }
+
+  /** Running sessions of the bot's activity, as the gateway last told them */
+  readonly _roomAppSessions = new Map<string, APITypes.RoomAppSession>();
+
+  /**
+   * Where a session of the bot's activity runs and who is in it. Throws an
+   * `ApiError` (404) once it is over, or when it is not the bot's own.
+   */
+  async fetchRoomAppSession(sessionId: string): Promise<RoomAppSession> {
+    const session = await this.rest.req(
+      "get",
+      `/applications/${this.#selfId()}/room_sessions/${sessionId}`,
+    );
+    return new RoomAppSession(this, session);
+  }
+
+  /**
+   * A link to the bot's activity with a title, a line and a picture of its own,
+   * such as "Your turn, Lina" with the board. In a message it is shown as a
+   * card. Good for 30 days. A page sends one with `app.share(words, { linkId })`.
+   */
+  async createActivityLink(input: ActivityLinkInput): Promise<ActivityLink> {
+    const { picture } = input;
+    const made = await this.rest.req(
+      "post",
+      `/bots/${this.#selfId()}/room_app_links`,
+      {
+        title: input.title,
+        description: input.description ?? "",
+        picture: picture
+          ? await this.rest.uploadFile(
+              "banners",
+              picture.data,
+              picture.name,
+              picture.type,
+            )
+          : null,
+        custom_id: input.customId ?? null,
+      },
+    );
+    return {
+      id: made._id,
+      path: `/activities/${made.app}?link=${made._id}`,
+      title: made.title,
+      description: made.description ?? "",
+      customId: made.custom_id ?? null,
+      createdAt: new Date(made.created_at),
+      expiresAt: made.until ? new Date(made.until) : null,
+    };
+  }
+
+  /** Take a link back before it runs out. Its card becomes the usual one */
+  async deleteActivityLink(linkId: string): Promise<void> {
+    await this.rest.req(
+      "delete",
+      `/bots/${this.#selfId()}/room_app_links/${linkId}`,
+    );
   }
 
   #selfId() {

@@ -15,6 +15,19 @@
       "types": "./lib/bot/index.d.ts",
       "default": "./lib/bot/index.js"
     },
+    "./activities": {
+      "types": "./lib/activities/index.d.ts",
+      "default": "./lib/activities/index.js"
+    },
+    "./activities/embedded": {
+      "types": "./lib/activities/embedded.d.ts",
+      "default": "./lib/activities/embedded.js"
+    },
+    "./activities/server": {
+      "types": "./lib/activities/server.d.ts",
+      "default": "./lib/activities/server.js"
+    },
+    "./activities/test-room": "./test-room/index.mjs",
     "./solid": {
       "types": "./lib/solid/index.d.ts",
       "default": "./lib/solid/index.js"
@@ -32,6 +45,9 @@
       "default": "./lib/rpc/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "zrzur-activity": "test-room/cli.mjs"
   },
   "repository": {
     "type": "git",
@@ -64,6 +80,7 @@
   "files": [
     "lib",
     "!lib/**/*.map",
+    "test-room",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
@@ -78,6 +95,7 @@
     "chat",
     "api",
     "gateway",
+    "activities",
     "websocket",
     "slash-commands",
     "typescript"

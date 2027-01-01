@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Activity test room</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="room.css" />
+    <script type="module" src="room.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Test room</h1>
+      <p>Every box is one person's Zrzur. Nothing here is a real account.</p>
+      <button id="more">Another person</button>
+      <button id="end">End the session</button>
+    </header>
+    <p id="problem" role="alert" hidden></p>
+    <main id="people"></main>
+    <template id="person">
+      <section>
+        <div class="bar">
+          <strong></strong>
+          <button data-do="speak" aria-pressed="false">Speaks</button>
+          <button data-do="mute" aria-pressed="false">Muted</button>
+          <select data-do="language" aria-label="Language"></select>
+          <select data-do="layout" aria-label="Layout">
+            <option value="focused">Whole room</option>
+            <option value="small">Small picture</option>
+            <option value="grid">Grid</option>
+          </select>
+          <button data-do="forget">Take permissions back</button>
+          <button data-do="reload">Reload</button>
+          <button data-do="leave">Leave</button>
+        </div>
+        <div class="page"></div>
+        <p class="playing"></p>
+        <details>
+          <summary>Messages</summary>
+          <pre></pre>
+        </details>
+      </section>
+    </template>
+  </body>
+</html>

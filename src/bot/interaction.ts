@@ -382,7 +382,7 @@ export class Interaction {
   }
   isContextMenuCommand() {
     return (
-      this.raw.type === "Command" && this.raw.command?.type !== "ChatInput"
+      this.isUserContextMenuCommand() || this.isMessageContextMenuCommand()
     );
   }
   isUserContextMenuCommand() {
@@ -871,6 +871,18 @@ export class Interaction {
       { modal: toModal(modal) },
       { replied: true },
     );
+  }
+
+  /**
+   * Open the bot's activity for the person who pressed: a command, a button, a
+   * menu or a form. Zrzur shows them its start card first, and opens the page
+   * in the voice room they are in. Only for them, as an answer to their press.
+   */
+  async launchActivity() {
+    if (!this.isRepliable())
+      throw new TypeError("An autocomplete can't open an activity");
+    await this.#callback("LaunchActivity", {}, { replied: true });
+    return new InteractionResponse(this);
   }
 
   /** Autocomplete: up to 25 suggestions */

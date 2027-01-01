@@ -116,6 +116,7 @@ Its `type` is one of:
 | `DeferredUpdate` | `deferUpdate` | components, and forms opened from a component |
 | `Modal` | `showModal` | commands and components (not forms, not autocomplete) |
 | `AutocompleteResult` | `respond` | autocomplete only |
+| `LaunchActivity` | `launchActivity` | everything but autocomplete |
 
 The callback routes need no bot token: the interaction's token is the key.
 
@@ -132,6 +133,7 @@ The callback routes need no bot token: the interaction's token is the key.
 | `deferUpdate()` | Components only: acknowledge now, change the message later with `editReply`. |
 | `showModal(modal)` | Opens a form. See [Modals](modals.md). |
 | `respond(choices)` | Autocomplete only. |
+| `launchActivity()` | Opens the bot's activity for the person who pressed. See [Activities](activities.md). |
 
 The options of `reply`, `editReply`, `followUp` and `update` are `content`,
 `embeds`, `components`, `flags` (or `ephemeral: true`), `allowedMentions`

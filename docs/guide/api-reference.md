@@ -53,6 +53,12 @@ server's route code. Paths are relative to the API address
 | `PATCH` | `/applications/{application_id}/servers/{server_id}/commands/{command_id}` | Edit Server Command | the bot itself (or its owner); a server's commands need the bot in that server |
 | `DELETE` | `/applications/{application_id}/servers/{server_id}/commands/{command_id}` | Delete Server Command | the bot itself (or its owner); a server's commands need the bot in that server |
 
+## Activities
+
+| Method | Path | What | Permission |
+|---|---|---|---|
+| `GET` | `/applications/{application_id}/room_sessions/{session_id}` | Fetch Activity Session | the bot itself |
+
 ## Command permissions in a server
 
 | Method | Path | What it does | Permission |
