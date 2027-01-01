@@ -224,7 +224,8 @@ test("A13: Authenticated without Ready does not hang: the gateway drops and trie
   gateway.connect("ws://ws.test", "t");
   await tick();
   last().push({ type: "Authenticated" });
-  await tick(80);
+  // a busy computer takes longer than the 30 ms it waits for Ready
+  for (let i = 0; all.length < 2 && i < 100; i++) await tick(20);
   assert.ok(all.length >= 2, "a new connection was opened");
   gateway.close();
 });

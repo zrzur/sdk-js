@@ -106,6 +106,7 @@ with the code named; the game goes on.
 | `openInviteDialog` | Yes | |
 | `inviteUserEmbedded` | Partly | Opens the same box: the person chooses whom |
 | `shareLink` | Partly | The person sees and may change the words. `custom_id` is 1 to 64 of `A-Z a-z 0-9 . _ ~ -`. Without `link_id` the link joins what runs in the room and never starts it; in a private chat, and with the `link_id` of [a link your server made](activities.md#links-with-a-picture-of-their-own), it opens the activity where the person is |
+| `shareInteraction` | No | 4002. Share a link with `shareLink` or a picture with `openShareMomentDialog` instead |
 | `initiateImageUpload` | Yes | `image_url` is a `data:` address with the picture itself: nothing is put on a server. PNG or JPEG, up to 1920 pixels and 2 MB |
 | `openShareMomentDialog` | Partly | Only pictures at your own address. The person sees it and chooses the chat |
 | `openUserProfile` | Yes | For people in the activity |
@@ -200,6 +201,8 @@ don't know.
 | A page with that library, unchanged, in the test room: hello, people, place, voices, profile, picture, sharing, sign-in, links | Proven in a browser, and the same with the adapter |
 | A finished game made for Discord, by somebody else, in the desktop app | **Not yet proven** |
 | Picture, sharing and profile boxes with a real page | **Not yet proven**: tested without a window |
-| Phones and the web app | **Not yet there**: activities run in the desktop app for Windows |
+| The web app, in Chrome and Edge | Proven on our own test stack, where the host set up a domain for activities. **Not yet proven** behind a public one |
+| Firefox and Safari | **Not proven.** They can't hold a page to its own address as strictly as Chrome and Edge, so don't count on them: a later version of the web app won't open activities there |
+| The desktop app on macOS and Linux, and phones | **Not yet there** |
 
 Something that worked there does not work here? Open an issue with the command and the code.
