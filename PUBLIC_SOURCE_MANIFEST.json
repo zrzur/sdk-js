@@ -94,8 +94,8 @@
     },
     {
       "path": "create-zrzur-activity/index.mjs",
-      "sha256": "0d18f1fbc4626ad449548ffa277399ab525d943295f450041b4a3233f5342978",
-      "bytes": 2448,
+      "sha256": "751d43e3633f735051c6347569a66eca6f36d149ada948832d1243d2d1c824fb",
+      "bytes": 2606,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -442,8 +442,8 @@
     },
     {
       "path": "src/activities/embedded.ts",
-      "sha256": "d4e7f4dc5076cfc11856a3e71292c5201054fcca57cb2ae438012e865d99941e",
-      "bytes": 33149,
+      "sha256": "4f4284e08c4c3233b64727fe5b4ae3fd7635d054c253ee8e07f601ecb3758e42",
+      "bytes": 33392,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -604,8 +604,8 @@
     },
     {
       "path": "src/bot/launch-token.ts",
-      "sha256": "2def589847674fdedab8411b8f14946fcf9108819279e98a799b134a5af69292",
-      "bytes": 9343,
+      "sha256": "e25f81a7ed6d81a2a3d543e0c4998c57e8345b87b79e31d89d9501af261ca5ae",
+      "bytes": 9417,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -738,6 +738,12 @@
       "path": "src/core/regex.ts",
       "sha256": "a2c75b6b615a5f1ffafdd1fb3e74607c079545fa21cd2cb93cf913f2f58de392",
       "bytes": 439,
+      "category": "product-source-or-build-manifest"
+    },
+    {
+      "path": "src/core/trailingSlash.ts",
+      "sha256": "5a2a020147354e362f4fe660989bb352ea505b3e2d499194292fa0debd018789",
+      "bytes": 350,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1072,20 +1078,14 @@
     },
     {
       "path": "src/solid/lib/proxy.ts",
-      "sha256": "c12a4cbe9fc76e6483cb3f6ad2e10cb898c75ff8f067c1854d61a2d71ed9efd7",
-      "bytes": 1327,
+      "sha256": "380500389054e0d43cdea7f075b17f019d569e1cf3c99c6cd2c0f4f15cb020ef",
+      "bytes": 1336,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "src/solid/lib/proxyTicket.ts",
       "sha256": "b062d3a79ade4c24fce4b936289bae8ef2acb2867de4069dd4b659af48142c53",
       "bytes": 1808,
-      "category": "product-source-or-build-manifest"
-    },
-    {
-      "path": "src/solid/lib/trailingSlash.ts",
-      "sha256": "5a2a020147354e362f4fe660989bb352ea505b3e2d499194292fa0debd018789",
-      "bytes": 350,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1108,8 +1108,8 @@
     },
     {
       "path": "src/solid/stickers.ts",
-      "sha256": "75ac2e7086b51d16a1d7372e63d4856f9ac9755efd942ae19f4e9f1c0133f4e4",
-      "bytes": 3753,
+      "sha256": "4f832a6e197c520d56e20114fbab1eb491aafb63c32dc536d4cfd253bcdd8259",
+      "bytes": 3755,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1120,8 +1120,8 @@
     },
     {
       "path": "src/solid/voiceExtras.ts",
-      "sha256": "a04a07f3db560721e2b6eef1726ac6422f59b3ecbaff0856daa359226932d455",
-      "bytes": 10002,
+      "sha256": "d51a40f6ed9621366cb534eab2b6b6661368017ea5933ecd78414b697cefaec5",
+      "bytes": 10004,
       "category": "product-source-or-build-manifest"
     },
     {
