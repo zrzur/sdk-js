@@ -4,6 +4,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+
+- A third prompt to copy into an AI: [a game and its bot in one project](docs/guide/prompt-game-and-bot.md).
+
 ## [2.6.0] - 2027-01-01
 
 For Zrzur 27.1.0. New features and corrections: nothing is removed.
