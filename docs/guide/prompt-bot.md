@@ -7,6 +7,9 @@ language works: write your idea in yours.
 What it makes is yours, and you answer for what your bot does. Try it on a server of your own
 first. **Never paste your bot's token into an AI chat.**
 
+`package.json` in the box takes the library from [the release on GitHub](https://github.com/zrzur/sdk-js/releases/tag/v27.1.0).
+As soon as 2.6.0 is on npm, `"^2.6.0"` works there too.
+
 ~~~~text
 You are building a complete bot for Zrzur, an open-source group chat app with servers, channels and
 roles. Answer me in the language I write in. My idea is at the end. If it is missing or unclear, ask
@@ -24,7 +27,7 @@ FILES
 package.json         { "type": "module", "engines": { "node": ">=22.13" },
                        "scripts": { "deploy": "node --env-file=.env deploy-commands.mjs",
                                     "start": "node --env-file=.env bot.mjs" },
-                       "dependencies": { "@zrzur/sdk": "^2.6.0" } }
+                       "dependencies": { "@zrzur/sdk": "https://github.com/zrzur/sdk-js/releases/download/v27.1.0/zrzur-sdk-2.6.0.tgz" } }
 deploy-commands.mjs  registers the commands, run once after a change
 bot.mjs              the bot (split larger bots into files)
 .env.example         ZRZUR_BOT_TOKEN=
@@ -77,7 +80,8 @@ HOW ZRZUR WORKS
 - channelTypes of a command's option or a menu: only GuildText and GuildVoice.
 - Mentions: <@userId>, role <%roleId>, custom emoji :emojiId:. allowedMentions does not
   hold anybody back (only repliedUser works): take mentions and @everyone out of user text yourself.
-- No sharding, no OAuth2 invite address with scopes: client.generateInvite() gives the invite link.
+- No sharding, no OAuth2 invite address with scopes: client.generateInvite() gives the invite link, without permissions in it: say in the
+  README which role permissions the bot needs on the server.
 
 BUTTONS AND FORMS
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, LabelBuilder, ModalBuilder, TextInputStyle } from "@zrzur/sdk/bot";
@@ -91,7 +95,17 @@ const form = new ModalBuilder().setCustomId("ticket:form").setTitle("Your questi
 await interaction.showModal(form);
 // interaction.isModalSubmit() && interaction.customId === "ticket:form":
 const text = interaction.fields.getTextInputValue("text");
-Options of a command: interaction.options.getString("name", true), getInteger, getBoolean, getUser, getMember, getChannel, getRole.
+Options of a command are added with addStringOption, addIntegerOption, addBooleanOption, addUserOption, addChannelOption, addRoleOption:
+new SlashCommandBuilder().setName("results").setDescription("Where results go")
+  .setDescriptionLocalizations({ ar: "...", de: "...", fr: "...", es: "...", ru: "...", "zh-Hans": "..." })
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)      // hides it from everybody else
+  .addChannelOption((o) => o.setName("channel").setDescription("The channel").addChannelTypes(ChannelType.GuildText).setRequired(true))
+Choices: o.addChoices({ name: "Blue", value: "blue" }). Limits: setMinValue, setMaxValue, setMinLength, setMaxLength.
+Read them: interaction.options.getString("name", true), getInteger, getBoolean, getUser, getMember, getChannel, getRole.
+An empty option gives null. interaction.guildId is the server's id, null in a private chat.
+Write to a channel later: const channel = await client.channels.fetch(id); if (channel?.isTextBased()) await channel.send({ content });
+Already answered? interaction.replied || interaction.deferred: then followUp, else reply.
+ChannelType, PermissionFlagsBits and everything else of the bot comes from "@zrzur/sdk/bot".
 A moment in everybody's own time: <t:SECONDS:R>.
 
 LIMITS
@@ -122,7 +136,8 @@ RULES OF ZRZUR. A bot that breaks one is stopped:
 - No collecting or selling of messages, profiles or member lists, no profiles of people across
   servers, no training of AI with messages without everybody's clear consent.
 - Keep as little data as possible, say what is kept and for how long in a privacy notice, and
-  delete it when a person asks or the bot is removed from the server (Events.GuildDelete).
+  delete it when a person asks or the bot is removed from the server (Events.GuildDelete, with the guild;
+  it is not sent for an outage).
 - The owner answers for everything the bot posts, also text made by AI.
 - Nothing illegal, hateful, sexual or harmful to children. No gambling for money.
 - Do not look like an official Zrzur bot and do not use the Zrzur logo.
@@ -158,3 +173,4 @@ Who may use which command:
 - Step by step: [Getting started](getting-started.md) and [Build a complete bot](complete-bot.md).
 - Keep it running: [Gateway and production](gateway-and-production.md).
 - For a game instead of a bot: [A prompt for a game](prompt-activity.md).
+- For a game and a bot in one project: [A prompt for both](prompt-game-and-bot.md).

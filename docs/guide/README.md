@@ -38,7 +38,7 @@ the page shows the REST call or the raw gateway packet instead.
 19. [Activities](activities.md): a web page that people open together in a voice room. First game in five minutes.
     [Moving an activity](moving-an-activity.md): what you change, and every command and event.
     [A professional game](activities-professional.md): engines, files, input, network, saving, review.
-20. Prompts for AI, to copy: [build a game](prompt-activity.md) and [build a bot](prompt-bot.md), with our rules in them.
+20. Prompts for AI, to copy: [build a game](prompt-activity.md), [build a bot](prompt-bot.md) and [both in one project](prompt-game-and-bot.md), with our rules in them.
 
 ## Words used in this guide
 

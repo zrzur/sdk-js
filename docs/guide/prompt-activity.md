@@ -7,6 +7,9 @@ works: write your idea in yours.
 What it makes is yours, and you answer for it. Play it in the test room, read the code, and
 look at [Safety](activities.md#safety) before other people open it.
 
+`package.json` in the box takes the library from [the release on GitHub](https://github.com/zrzur/sdk-js/releases/tag/v27.1.0).
+As soon as 2.6.0 is on npm, `"^2.6.0"` works there too.
+
 ~~~~text
 You are building a complete multiplayer game (an "activity") for Zrzur, an open-source group chat
 app. People in a voice room or a chat open it together. Answer me in the language I write in.
@@ -28,7 +31,7 @@ package.json      { "name": "my-game", "private": true, "type": "module",
                     "engines": { "node": ">=22.13" },
                     "scripts": { "dev": "zrzur-activity dev",
                                  "start": "node --env-file-if-exists=.env server.mjs" },
-                    "dependencies": { "@zrzur/sdk": "^2.6.0" } }
+                    "dependencies": { "@zrzur/sdk": "https://github.com/zrzur/sdk-js/releases/download/v27.1.0/zrzur-sdk-2.6.0.tgz" } }
 server.mjs        the rules
 page/index.html   what people see (more files may lie in page/)
 .env.example      ZRZUR_BOT_ID=      (the Application ID of my bot in the Developer Portal; only for
@@ -55,6 +58,8 @@ serveActivity({
 - room.end(): ends it for everybody.
 - Rooms live in memory. Save what must survive a restart in a file or database on the server.
 - Do not write a WebSocket server, sign-in or reconnecting yourself: serveActivity does it.
+- It reads ZRZUR_BOT_ID, PORT (4180) and HOST (127.0.0.1) from the environment. The web server with the
+  certificate passes everything on to that port, WebSockets too.
 
 THE PAGE (page/index.html)
 <script type="module">
@@ -142,3 +147,4 @@ How it should look:
 - The test room, step by step: [First game in five minutes](activities.md#first-game-in-five-minutes).
 - From your computer to everybody: [From your computer into Zrzur](activities.md#from-your-computer-into-zrzur).
 - For a bot instead of a game: [A prompt for a bot](prompt-bot.md).
+- For a game and a bot in one project: [A prompt for both](prompt-game-and-bot.md).
