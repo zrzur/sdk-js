@@ -151,7 +151,7 @@
       "@humanfs/node@~0.16": "~0.16.8",
       "js-yaml@^4": "^4.3.3",
       "markdown-it@^14": "^14.3.3",
-      "minimatch@^10": "^11.0.1",
+      "minimatch@^10": "^11.0.25",
       "cross-spawn@^7": "^7.1.0"
     }
   }
