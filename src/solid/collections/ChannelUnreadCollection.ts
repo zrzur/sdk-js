@@ -103,6 +103,18 @@ export class ChannelUnreadCollection extends ClassCollection<
   }
 
   /**
+   * Take back the mentions of messages that were deleted: a badge must
+   * never lead to a message that is no longer there.
+   */
+  dropMentions(id: string, messageIds: string[]): void {
+    if (!this.has(id)) return;
+    const mentions = this.get(id)!.messageMentionIds;
+    batch(() => {
+      for (const messageId of messageIds) mentions.delete(messageId);
+    });
+  }
+
+  /**
    * Load unread information from server. Existing entries are overwritten
    * with the server's data, entries the server no longer lists are cleared;
    * what this device changed while the request was in flight is kept: an ack

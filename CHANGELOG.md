@@ -20,6 +20,7 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 - Links to an activity with a title, a line and a picture of their own: `client.createActivityLink()`, `client.deleteActivityLink()`, `share(words, { linkId })`, and `link_id` in the adapter. `getContext().launch` says by which link somebody came.
 - Bot guide: [Activities](docs/guide/activities.md).
 - Guides: [Coming from Discord](docs/guide/coming-from-discord.md) and [A professional game](docs/guide/activities-professional.md).
+- Forums, in `@zrzur/sdk/solid`: `channel.fetchPosts()` gives a page of posts with their first messages, by last activity or by date, filtered by tags and by words of the title (server 27.1). `thread.pinned`, `editThread({ pinned })` and `createThread({ attachments })`.
 
 ### Changed
 
@@ -28,6 +29,7 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ### Fixed
 
+- `Client`: a deleted message, or many at once, takes its mention out of the unread state.
 - A bot that leaves a server, or is kicked or banned, forgets the server with its channels and emojis and emits `guildDelete`, once (#52, by @bfrontend).
 
 ## [2.5.0] - 2026-12-19

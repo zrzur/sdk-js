@@ -172,3 +172,23 @@ test("an older ack from another device does not move the read point back", async
     restore();
   }
 });
+
+test("a deleted message takes its mention with it, one or many", async () => {
+  const { client, restore } = await readyClient();
+  try {
+    const channel = client.channels.get(C1);
+    for (const id of [M2, M3, M4])
+      await client.events.emit("event", message(id, OTHER, { mentions: [ME] }));
+    assert.equal(channel.mentions.size, 3);
+    await client.events.emit("event", { type: "MessageDelete", id: M2, channel: C1 });
+    assert.deepEqual([...channel.mentions], [M3, M4]);
+    await client.events.emit("event", {
+      type: "BulkMessageDelete",
+      channel: C1,
+      ids: [M3, M4],
+    });
+    assert.equal(channel.mentions.size, 0);
+  } finally {
+    restore();
+  }
+});
