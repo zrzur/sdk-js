@@ -28,7 +28,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "8345f3bcb9cd67ce06723be8da5064e05193b1bc887198aa69d3214b1ab59d4f",
+      "sha256": "e6b9649cdc08151f89f1da42365b5786e64be06a3823110601b93810064cba2c",
       "bytes": 2224,
       "category": "reviewed-build-and-ci"
     },
@@ -412,13 +412,13 @@
     },
     {
       "path": "package.json",
-      "sha256": "dc72a1b89b4ea83d5e15c913a1fb8b985a160546130183bf8f0bababde439464",
+      "sha256": "a683e2b4224ff24a976b4157b1f94d1aa20c6d967f4cc4fd6026efc9b0aaf166",
       "bytes": 4469,
       "category": "product-source-or-build-manifest"
     },
     {
       "path": "pnpm-lock.yaml",
-      "sha256": "087df9dee358eb8570c24ee5cd1788e46474acbbfeb98a31a2af1c60913c7d71",
+      "sha256": "b008a2097167c9245562ef1390cb68eba41ddbe74955bcae5830f7f45643e044",
       "bytes": 59990,
       "category": "product-source-or-build-manifest"
     },
