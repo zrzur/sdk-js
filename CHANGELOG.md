@@ -4,6 +4,10 @@ All notable changes to `@zrzur/sdk` are listed here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [2.6.0] - 2027-01-01
+
+For Zrzur 27.1.0. New features and corrections: nothing is removed.
+
 ### Added
 
 - Activities (proposals 0067, 0072): a web page that people open together in a voice room, a text channel, a private chat or a group, from a bot. New entry point `@zrzur/sdk/activities` for the page: `RoomApp` (`ready()`, `user`, `participants`, `launchToken`, `language`, `direction`, `layout`, `permissions`, events, `askPermissions()`, `signIn()`, `openLink()`, `invite()`, `newLaunchToken()`, `close()`) and `ActivityError`. One file, browser only, no dependencies.
@@ -313,6 +317,7 @@ First release as `@zrzur/sdk`, the client library for the Zrzur API. It continue
 - Ownership transfer with an MFA ticket: `Server.transferOwnership(userId, ticket)`.
 - Category permissions: `Server.setCategoryPermissions()`, `Channel.permissionsSynced`, `Channel.syncedCategory`, `Channel.syncPermissions()`; the permission calculator uses the category's overrides for synced channels.
 
+[2.6.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.6.0
 [2.5.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.5.0
 [2.4.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.4.0
 [2.3.0]: https://www.npmjs.com/package/@zrzur/sdk/v/2.3.0
