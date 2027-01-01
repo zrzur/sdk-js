@@ -2,7 +2,7 @@
 // Copies the starter under a new name: node create-zrzur-activity/index.mjs my-game
 // Meant to become `npm create zrzur-activity my-game`.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -44,9 +44,13 @@ if (values.sdk) {
   // packed as npm would, so that everything is the same as after a release
   const sdk = resolve(values.sdk);
   if (!existsSync(join(sdk, "lib/activities/server.js"))) fail(`No built @zrzur/sdk in ${sdk}. Run "pnpm build" there first.`);
-  const words = ["pack", "--ignore-scripts", "--json", "--pack-destination", "."];
-  const out = process.platform === "win32" ? execFileSync("cmd", ["/c", "npm", ...words, sdk], { cwd: folder }) : execFileSync("npm", [...words, sdk], { cwd: folder });
-  project.dependencies["@zrzur/sdk"] = `file:${[JSON.parse(out)].flat()[0].filename}`;
+  // from inside its folder: no path goes through a shell, whatever is in its name
+  const words = ["npm", "pack", "--ignore-scripts", "--json"];
+  const [command, ...rest] = process.platform === "win32" ? ["cmd", "/c", ...words] : words;
+  const file = basename([JSON.parse(execFileSync(command, rest, { cwd: sdk }))].flat()[0].filename);
+  copyFileSync(join(sdk, file), join(folder, file));
+  rmSync(join(sdk, file));
+  project.dependencies["@zrzur/sdk"] = `file:${file}`;
 }
 writeFileSync(at, `${JSON.stringify(project, null, 2)}\n`);
 

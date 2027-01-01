@@ -1,4 +1,4 @@
-import { withoutTrailingSlashes } from "./trailingSlash.js";
+import { withoutTrailingSlashes } from "../../core/trailingSlash.js";
 
 /**
  * Address to load an outside image (embed icons, masquerade avatars)

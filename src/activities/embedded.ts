@@ -25,6 +25,13 @@ type Fields = Record<string, unknown>;
 const isFields = (value: unknown): value is Fields =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** A loop, not `/\/+$/`, which is slow on a long run of slashes */
+const withoutTrailingSlashes = (address: string) => {
+  let end = address.length;
+  while (end > 0 && address[end - 1] === "/") end--;
+  return address.slice(0, end);
+};
+
 /** `{ A: "A", B: "B" }` */
 const names = <const T extends readonly string[]>(...all: T) =>
   Object.freeze(Object.fromEntries(all.map((name) => [name, name]))) as {
@@ -928,7 +935,7 @@ export function attemptRemap({
     return url;
   if (url.host === location.host) return url;
   for (const { prefix, target } of mappings) {
-    const bare = target.replace(/^[a-z]+:\/\//i, "").replace(/\/+$/, "");
+    const bare = withoutTrailingSlashes(target.replace(/^[a-z]+:\/\//i, ""));
     const slash = bare.indexOf("/");
     const host = slash < 0 ? bare : bare.slice(0, slash);
     const path = slash < 0 ? "" : bare.slice(slash);

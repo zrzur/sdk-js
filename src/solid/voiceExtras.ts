@@ -15,11 +15,11 @@ import type {
   SoundboardSound,
 } from "../api/types.js";
 import type { StageChange } from "../core/protocol.js";
+import { withoutTrailingSlashes } from "../core/trailingSlash.js";
 
 import type { Client } from "./Client.js";
 import type { Channel } from "./classes/Channel.js";
 import type { Server } from "./classes/Server.js";
-import { withoutTrailingSlashes } from "./lib/trailingSlash.js";
 
 export type {
   DataAddLibrarySound,

@@ -3,6 +3,8 @@
  * The page gets the token from Zrzur and hands it to its server, which checks
  * it here with Zrzur's public key. Works in every runtime with WebCrypto.
  */
+import { withoutTrailingSlashes } from "../core/trailingSlash.js";
+
 import { DEFAULT_API_URL } from "./defaults.js";
 
 /** Longest life of a token, in seconds */
@@ -200,7 +202,7 @@ export async function verifyLaunchToken(
   const refuse = (reason: LaunchTokenProblem, message: string): never => {
     throw new LaunchTokenError(reason, message);
   };
-  const api = (options.apiUrl ?? DEFAULT_API_URL).replace(/\/+$/, "");
+  const api = withoutTrailingSlashes(options.apiUrl ?? DEFAULT_API_URL);
   const parts =
     typeof token === "string" && token.length <= MAX_LENGTH
       ? token.split(".")
@@ -255,7 +257,7 @@ export async function verifyLaunchToken(
     !Number.isSafeInteger(exp)
   )
     return refuse("malformed", "A field of the launch token is missing");
-  if (iss.replace(/\/+$/, "") !== api)
+  if (withoutTrailingSlashes(iss) !== api)
     return refuse("issuer", `The token is from ${iss}, not from ${api}`);
   if (aud !== options.appId)
     return refuse("app", "The token is for another activity");
