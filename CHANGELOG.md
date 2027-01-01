@@ -23,6 +23,7 @@ For Zrzur 27.1.0. New features and corrections: nothing is removed.
 - `followFriends()`, and `RELATIONSHIP_UPDATE` comes: when a friend who plays the activity too comes or goes.
 - Links to an activity with a title, a line and a picture of their own: `client.createActivityLink()`, `client.deleteActivityLink()`, `share(words, { linkId })`, and `link_id` in the adapter. `getContext().launch` says by which link somebody came.
 - Bot guide: [Activities](docs/guide/activities.md).
+- Prompts to copy into an AI, with our rules in them: [build a game](docs/guide/prompt-activity.md) and [build a bot](docs/guide/prompt-bot.md).
 - Guides: [Moving an activity](docs/guide/moving-an-activity.md) and [A professional game](docs/guide/activities-professional.md).
 - Forums, in `@zrzur/sdk/solid`: `channel.fetchPosts()` gives a page of posts with their first messages, by last activity or by date, filtered by tags and by words of the title (server 27.1). `thread.pinned`, `editThread({ pinned })` and `createThread({ attachments })`.
 
