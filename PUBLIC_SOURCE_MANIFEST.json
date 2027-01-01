@@ -460,8 +460,8 @@
     },
     {
       "path": "src/activities/server.ts",
-      "sha256": "c83089e36176d3e4a33e725dc5aff9ca4a4e44dfc992d4593e56965758d8a065",
-      "bytes": 17148,
+      "sha256": "3cd9db509d26080354f2a27d2e070fbf9ae2680b86c6b996ec91868560d6dfe2",
+      "bytes": 17258,
       "category": "product-source-or-build-manifest"
     },
     {
@@ -1198,8 +1198,8 @@
     },
     {
       "path": "test/unit/activities-attacks.test.mjs",
-      "sha256": "d3ae38d40a4db40d140f6f2cbf6bfc8dd0c3fcc3655ad13d42bd3dc547d5e469",
-      "bytes": 12642,
+      "sha256": "77a86f03bf52938f6541ed5d812ada9801a0f8bd7113c1c5f6029e191af65677",
+      "bytes": 12650,
       "category": "synthetic-test-source-or-fixture"
     },
     {
