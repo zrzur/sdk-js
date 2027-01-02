@@ -172,8 +172,8 @@
     },
     {
       "path": "docs/guide/activities.md",
-      "sha256": "d136324e8a7cd9c405763b031f48348592203108734e5be0b253ce92abbc88f8",
-      "bytes": 34360,
+      "sha256": "e28a06d85bae6653cad5a356d95343632a6e4e22151c0f0500e135200f7b3cc4",
+      "bytes": 34444,
       "category": "public-documentation"
     },
     {
@@ -262,8 +262,8 @@
     },
     {
       "path": "docs/guide/prompt-activity.md",
-      "sha256": "82fb30f1164e0ca3dd9ea0beb566b0a0776c0235edce106ce220b8e62893c162",
-      "bytes": 9473,
+      "sha256": "5419b459d5ea7d03a1dce478e505370489d69111aa145f5ba0f05ce21292d66d",
+      "bytes": 9485,
       "category": "public-documentation"
     },
     {
