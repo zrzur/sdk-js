@@ -214,7 +214,8 @@ in your language, means that it works.
 
 ### 2. The Developer Portal
 
-In Zrzur, open the Developer Portal. Make a bot if you have none
+In the Zrzur **desktop app** (27.1 or newer), open the Developer Portal: the **Activity** tab is not in
+the browser yet. Make a bot if you have none
 ([Getting started](getting-started.md)). It gives your game its name, its picture and
 its id. It needs no code and does not have to run.
 

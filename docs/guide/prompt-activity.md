@@ -129,7 +129,7 @@ THEN GIVE ME
 2. how to test: npm install, npm run dev. A test room opens in the browser with two people side by
    side; no account is needed. Messages there about "webrtc" or "Permissions-Policy" are normal. List what I should try, also a reload and a person who leaves,
 3. how to publish: run it on a server with https (npm start behind a web server with a
-   certificate), then in the Developer Portal (https://developers.zrzur.com): create a bot, open
+   certificate), then in the Developer Portal of the Zrzur desktop app (not the browser): create a bot, open
    Activity, enter the https address, prove it with the line that Zrzur shows
    (page/.well-known/zrzur-verification.txt), let up to 10 testers in, and send it to review. Terms,
    privacy and support pages are needed for that, on any https address of mine, and a cover of at
